@@ -12,6 +12,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -58,6 +59,16 @@ class FloatingControl(
     // No FLAG_SECURE: tested on Android 16, it does not leave our windows out of screenshots but
     // paints them black (and a secure dimmer turns the whole screenshot black).
 
+    // Colours: the phone's own (Material You) palette on Android 12+, so the bar matches the app
+    // screen; warm amber fallback on older Android. One style for every button and slider.
+    private fun sys(id: Int, fallback: Long): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getColor(id) else fallback.toInt()
+    private val accent = sys(android.R.color.system_accent1_200, 0xFFFFB870)
+    private val onAccent = sys(android.R.color.system_accent1_800, 0xFF4A2800)
+    private val buttonFill = sys(android.R.color.system_accent2_700, 0xFF52443A)
+    private val buttonText = sys(android.R.color.system_accent2_100, 0xFFF2DFD1)
+    private val panelFill = (sys(android.R.color.system_neutral1_900, 0xFF1C1B1F) and 0x00FFFFFF) or 0xF2000000.toInt()
+
     private val bubbleSize = dp(56)
     private val handleW = dp(14)
     private val handleH = dp(72)
@@ -81,7 +92,7 @@ class FloatingControl(
     private val bubble = TextView(context).apply {
         textSize = 15f
         gravity = Gravity.CENTER
-        setTextColor(0xFFFFFFFF.toInt())
+        setTextColor(onAccent)
         contentDescription = "Volume"
     }
 
@@ -97,54 +108,72 @@ class FloatingControl(
         y = dp(56)
     }
 
-    private val label = TextView(context).apply {
-        textSize = 18f
+    // Fixed grid, the same for both rows: [button 44][slider][button 44][value 56][button 44].
+    private fun valueLabel() = TextView(context).apply {
+        textSize = 17f
         setTextColor(0xFFFFFFFF.toInt())
         isSingleLine = true // "100%" must never wrap into "1/0/0/%"
-        minWidth = dp(60)
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        layoutParams = LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT)
+        setPadding(0, 0, dp(4), 0)
+    }
+    private fun slider() = SeekBar(context).apply {
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        progressTintList = android.content.res.ColorStateList.valueOf(accent)
+        thumbTintList = android.content.res.ColorStateList.valueOf(accent)
+        progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x66FFFFFF)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { minHeight = dp(4); maxHeight = dp(4) }
+    }
+    /** Round button; every button on the bar looks the same. */
+    private fun roundButton(symbol: String, size: Float, description: String) = TextView(context).apply {
+        text = symbol
+        textSize = size
         gravity = Gravity.CENTER
-        setPadding(dp(4), 0, dp(8), 0)
+        includeFontPadding = false // keeps the symbol optically centred in the circle
+        setTextColor(buttonText)
+        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(buttonFill) }
+        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(4), 0, dp(4), 0) }
+        contentDescription = description
     }
 
-    private val seek = SeekBar(context).apply {
-        max = 100
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-    }
+    private val label = valueLabel()
+
+    private val seek = slider().apply { max = 100 }
 
     // Two rows: volume (- slider + % settings) and dimmer (moon slider %).
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(8), dp(6), dp(8), dp(6))
-        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xF5202020.toInt()) }
+        background = GradientDrawable().apply {
+            cornerRadius = dp(28).toFloat()
+            setColor(panelFill) // almost opaque: home-screen icons must not show through
+            setStroke(dp(1), 0x26FFFFFF) // faint outline so the bar stands out on dark apps too
+        }
     }
     private fun row() = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
     }
     private val volumeRow = row()
-    private val dimRow = row().apply { setPadding(0, dp(6), 0, 0) }
+    private val dimRow = row().apply { setPadding(0, dp(4), 0, 0) }
 
-    private val dimSeek = SeekBar(context).apply {
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    private val divider = View(context).apply {
+        setBackgroundColor(0x1FFFFFFF)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+            setMargins(dp(8), dp(6), dp(8), dp(2))
+        }
     }
-    private val dimLabel = TextView(context).apply {
-        textSize = 15f
-        setTextColor(0xFFFFFFFF.toInt())
-        isSingleLine = true
-        minWidth = dp(60)
-        gravity = Gravity.CENTER
-        setPadding(dp(4), 0, dp(8), 0)
+
+    private val dimSeek = slider()
+
+    /** Empty space of a given width, so the dimmer row lines up with the volume row above it. */
+    private fun spacer(widthDp: Int) = View(context).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(widthDp), 1).apply { setMargins(dp(4), 0, dp(4), 0) }
     }
+    private val dimLabel = valueLabel()
 
     /** Opens the full app (settings). */
-    private val settingsButton = TextView(context).apply {
-        text = "⚙"
-        textSize = 20f
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        setTextColor(0xFFFFFFFF.toInt())
-        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(2), 0, dp(2), 0) }
-        contentDescription = "Settings"
+    private val settingsButton = roundButton("⚙", 20f, "Settings").apply {
         setOnClickListener {
             hidePanel()
             context.startActivity(
@@ -156,13 +185,7 @@ class FloatingControl(
     private var panelAdded = false
     private val hideRunnable = Runnable { hidePanel() }
 
-    private val dimButton = TextView(context).apply {
-        text = "☾"
-        textSize = 20f
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(2), 0, dp(2), 0) }
-        contentDescription = "Dimmer"
+    private val dimButton = roundButton("☾", 20f, "Dimmer").apply {
         setOnClickListener {
             performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             VolumeService.start(context, if (dimmer.isShowing) VolumeService.ACTION_DIM_OFF else VolumeService.ACTION_DIM_ON)
@@ -177,10 +200,14 @@ class FloatingControl(
         volumeRow.addView(repeatButton("+", +1))
         volumeRow.addView(label)
         volumeRow.addView(settingsButton)
+        // Same columns as the volume row: [moon][slider][  ][value][  ] under [-][slider][+][value][gear]
         dimRow.addView(dimButton)
         dimRow.addView(dimSeek)
+        dimRow.addView(spacer(44))
         dimRow.addView(dimLabel)
+        dimRow.addView(spacer(44))
         panel.addView(volumeRow)
+        panel.addView(divider)
         panel.addView(dimRow)
         dimSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -223,11 +250,9 @@ class FloatingControl(
 
     private fun styleDimButton() {
         val on = dimmer.isShowing
-        dimButton.setTextColor(if (on) 0xFF202020.toInt() else 0xFFFFFFFF.toInt())
-        dimButton.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            if (on) setColor(0xFFFFB74D.toInt()) else { setColor(0x00000000); setStroke(dp(1), 0x80FFFFFF.toInt()) }
-        }
+        // Same button as the others; filled with the accent colour while the dimmer is on.
+        dimButton.setTextColor(if (on) onAccent else buttonText)
+        dimButton.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) accent else buttonFill) }
     }
 
     fun update(percent: Int) {
@@ -273,10 +298,10 @@ class FloatingControl(
         bubble.background = GradientDrawable().apply {
             if (docked) {
                 cornerRadius = dp(7).toFloat()
-                setColor(0x991B5E20.toInt()) // see-through: present but out of the way
+                setColor((accent and 0x00FFFFFF) or 0x99000000.toInt()) // see-through: present but out of the way
             } else {
                 shape = GradientDrawable.OVAL
-                setColor(0xE01B5E20.toInt())
+                setColor((accent and 0x00FFFFFF) or 0xE6000000.toInt())
             }
         }
         bubble.width = if (docked) handleW else bubbleSize
@@ -379,15 +404,7 @@ class FloatingControl(
     }
 
     /** A round button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
-    private fun repeatButton(text: String, delta: Int): TextView = TextView(context).apply {
-        this.text = text
-        textSize = 24f
-        gravity = Gravity.CENTER
-        includeFontPadding = false // keeps the symbol optically centred in the circle
-        setTextColor(0xFF202020.toInt())
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE0E0E0.toInt()) }
-        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(4), 0, dp(4), 0) }
-        contentDescription = if (delta < 0) "−1%" else "+1%"
+    private fun repeatButton(text: String, delta: Int): TextView = roundButton(text, 24f, if (delta < 0) "−1%" else "+1%").apply {
         val repeat = object : Runnable {
             override fun run() {
                 engine.step(delta)
@@ -417,7 +434,8 @@ class FloatingControl(
         @Volatile var panelVisible = false
             private set
 
-        private const val HIDE_AFTER_MS = 5_000L
+        /** Long enough to read and set both sliders; any touch on the bar restarts it. */
+        private const val HIDE_AFTER_MS = 8_000L
         private const val FIRST_REPEAT_MS = 400L
         private const val REPEAT_MS = 90L
     }

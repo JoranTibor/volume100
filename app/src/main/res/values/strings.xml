@@ -32,9 +32,9 @@
     <string name="mode_per_app_help">The official route: only apps that announce their sound (Spotify, most music players) get fine steps. Use this if fine steps stop working after an Android update. Start music after switching.</string>
     <string name="keys_title">Hardware volume buttons (optional)</string>
     <string name="keys_disclosure" formatted="false">Volume100 can take over the volume buttons so each press moves media volume by 1, 2 or 5%. For this Android asks you to turn on an accessibility service. It only sees presses of the two volume buttons: it cannot read the screen, what you type or anything else, and nothing is stored or sent. Works while the screen is on; during calls and ringing the buttons work as normal.</string>
-    <string name="keys_switch">Use the volume buttons for fine steps</string>
+    <string name="keys_switch">Fine steps with volume buttons</string>
     <string name="keys_switch_help">Turn off any time, here or in Android settings.</string>
-    <string name="keys_step">Step per press:</string>
+    <string name="keys_step">Step per press</string>
     <string name="keys_not_enabled">Not active yet: turn on "Volume100" in Accessibility.</string>
     <string name="keys_restricted_help">Is it greyed out? Go to Settings > Apps > Volume100, tap ⋮ (top right) and choose "Allow restricted settings". Android asks this for apps not from the Play Store.</string>
     <string name="keys_open_settings">Open accessibility settings</string>
@@ -49,8 +49,8 @@
     <string name="dim_title">Screen dimmer</string>
     <string name="dim_switch">Dim the screen</string>
     <string name="dim_switch_help">Darker than the lowest brightness, in every app. Touches keep working.</string>
-    <string name="dim_level">Darker: %1$d%%</string>
-    <string name="warm_level">Warm filter (less blue light): %1$d%%</string>
+    <string name="dim_level">Darker · %1$d%%</string>
+    <string name="warm_level">Warm filter (less blue light) · %1$d%%</string>
     <string name="dim_keep_on">Keep the screen on</string>
     <string name="dim_keep_on_help">The screen does not switch off by itself while dimming is on.</string>
     <string name="dim_limit_help" formatted="false">Android allows at most about 80% darker, otherwise taps would no longer reach the app below. The status bar and pull-down menu are not dimmed. Even darker: use Android\'s own "Extra dim" together with this.</string>
@@ -83,7 +83,16 @@
     <string name="sleep_notification_text">Media stops at %1$s</string>
     <string name="sleep_plus">+%1$d min</string>
     <string name="sleep_stop">Stop</string>
-    <string name="sleep_fade">Fade out:</string>
-    <string name="sleep_fade_none">None</string>
+    <string name="sleep_fade">Fade out</string>
+    <string name="sleep_fade_none">Off</string>
     <string name="sleep_fade_seconds">%1$d s</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="dim_status_on">On · %1$d%% darker</string>
+    <string name="dim_status_schedule">Schedule %1$s–%2$s</string>
+    <string name="keys_status_on">On · %1$d%% per press</string>
+    <string name="advanced_title">Advanced and device check</string>
+    <string name="sleep_fade_minutes">%1$d min</string>
+    <string name="more_info">More info</string>
+    <string name="less_info">Less info</string>
 </resources>

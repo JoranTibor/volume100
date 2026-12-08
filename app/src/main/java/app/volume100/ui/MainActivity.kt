@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         engine.start()
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            Volume100Theme {
                 Surface(Modifier.fillMaxSize()) {
                     if (showKeysConsent.value) KeysConsentDialog(::onKeysConsent)
                     if (showDimConsent.value) DimConsentDialog(::onDimConsent)
@@ -448,80 +448,91 @@ private fun VolumeScreen(
     Column(
         Modifier
             .safeDrawingPadding()
-            .padding(20.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleMedium)
-        Text("${s.percent}%", fontSize = 64.sp)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepButton("−", "−1%") { onStep(-1) }
-            // No "steps": with 99 steps Material draws 99 tick marks on the track. We round instead.
-            Slider(
-                value = s.percent.toFloat(),
-                onValueChange = { onPercent(it.roundToInt()) },
-                valueRange = 0f..100f,
-                modifier = Modifier.weight(1f),
-            )
-            StepButton("+", "+1%") { onStep(+1) }
-        }
-        OutlinedButton(onClick = onToggleTone) {
-            Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.controls_title), style = MaterialTheme.typography.titleSmall)
-                SwitchRow(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
-                HorizontalDivider()
-                SwitchRow(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
-                HorizontalDivider()
-                Text(stringResource(R.string.tile_help), style = MaterialTheme.typography.bodySmall)
+        Text(
+            "Volume100",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
+        )
+        // Hero: the volume itself.
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleSmall)
+                Text("${s.percent}%", fontSize = 72.sp, style = MaterialTheme.typography.displayLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StepButton("−", "−1%") { onStep(-1) }
+                    // No "steps": with 99 steps Material draws 99 tick marks on the track. We round instead.
+                    CleanSlider(
+                        value = s.percent.toFloat(),
+                        onValueChange = { onPercent(it.roundToInt()) },
+                        valueRange = 0f..100f,
+                        modifier = Modifier.weight(1f),
+                    )
+                    StepButton("+", "+1%") { onStep(+1) }
+                }
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = onToggleTone,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
+                ) {
+                    Text((if (tonePlaying) "■  " else "♪  ") + stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
+                }
+                if (s.effectName != null && !s.effectHasControl) {
+                    Text(stringResource(R.string.effect_lost), color = MaterialTheme.colorScheme.error)
+                }
             }
         }
-        KeysCard(keys)
+        SectionCard(
+            symbol = "⊕",
+            title = stringResource(R.string.controls_title),
+            status = if (serviceOn) stringResource(R.string.status_on) else stringResource(R.string.status_off),
+            active = serviceOn,
+        ) {
+            SettingSwitch(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
+            HorizontalDivider()
+            SettingSwitch(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
+            HorizontalDivider()
+            HelpText(stringResource(R.string.tile_help))
+        }
         SleepCard(sleep)
         DimmerCard(dim)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleSmall)
-                ChoiceRow(stringResource(R.string.mode_global), stringResource(R.string.mode_global_help), s.mode == Prefs.MODE_GLOBAL) { onMode(Prefs.MODE_GLOBAL) }
-                ChoiceRow(stringResource(R.string.mode_per_app), stringResource(R.string.mode_per_app_help), s.mode == Prefs.MODE_PER_APP) { onMode(Prefs.MODE_PER_APP) }
+        KeysCard(keys)
+        SectionCard(symbol = "⋯", title = stringResource(R.string.advanced_title), startExpanded = false) {
+            FieldLabel(stringResource(R.string.mode_title))
+            ChoiceRow(stringResource(R.string.mode_global), stringResource(R.string.mode_global_help), s.mode == Prefs.MODE_GLOBAL) { onMode(Prefs.MODE_GLOBAL) }
+            ChoiceRow(stringResource(R.string.mode_per_app), stringResource(R.string.mode_per_app_help), s.mode == Prefs.MODE_PER_APP) { onMode(Prefs.MODE_PER_APP) }
+            HorizontalDivider()
+            FieldLabel(stringResource(R.string.diagnostics))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                KeyValue("Phone", "${deviceName()} · Android ${Build.VERSION.RELEASE}")
+                KeyValue("Output", DeviceCurveReader.typeName(s.curve.deviceType))
+                KeyValue("Steps", "${s.curve.curve.maxIndex} · curve ${if (s.curve.fromDevice) "measured" else "estimated"}")
+                KeyValue("Effect", "${s.effectName ?: "-"} · control ${if (s.effectHasControl) "yes" else "no"}")
+                KeyValue("Now", "step ${s.target.systemIndex} · ${"%+.1f".format(s.target.gainDb)} dB")
             }
-        }
-        if (s.effectName != null && !s.effectHasControl) {
-            Text(stringResource(R.string.effect_lost), color = MaterialTheme.colorScheme.error)
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.diagnostics), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\n" +
-                        "Output: ${DeviceCurveReader.typeName(s.curve.deviceType)}\n" +
-                        "Steps: ${s.curve.curve.maxIndex} · Curve: ${if (s.curve.fromDevice) "measured" else "estimated"}\n" +
-                        "Effect: ${s.effectName ?: "-"} · Control: ${s.effectHasControl}\n" +
-                        "Now: step ${s.target.systemIndex} ${"%+.1f".format(s.target.gainDb)} dB",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                )
-                OutlinedButton(onClick = onCopy) { Text(stringResource(R.string.copy_diagnostics)) }
-            }
+            OutlinedButton(onClick = onCopy) { Text(stringResource(R.string.copy_diagnostics)) }
         }
         SupportCard()
-        Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall)
-        Text("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodySmall)
+        // Same left edge as the text inside the cards.
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            HelpText(stringResource(R.string.privacy_note))
+            HelpText("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}")
+        }
     }
 }
 
-@Composable
-private fun SwitchRow(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(help, style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
+/** "Motorola motorola edge 50 fusion" -> "motorola edge 50 fusion": no doubled brand name. */
+private fun deviceName(): String =
+    if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}"
 
 /** Everything the "hardware buttons" card needs. */
 data class KeysUi(
@@ -535,40 +546,37 @@ data class KeysUi(
 
 @Composable
 private fun KeysCard(k: KeysUi) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.keys_title), style = MaterialTheme.typography.titleSmall)
-            // Prominent disclosure, required by Google Play for accessibility use outside disability apps.
-            Text(stringResource(R.string.keys_disclosure), style = MaterialTheme.typography.bodySmall)
-            SwitchRow(stringResource(R.string.keys_switch), stringResource(R.string.keys_switch_help), k.wanted, k.onWanted)
-            if (k.wanted) {
-                Text(stringResource(R.string.keys_step))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf(1, 2, 5).forEach { n ->
-                        val m = Modifier.weight(1f)
-                        if (n == k.step) Button(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
-                        else OutlinedButton(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
-                    }
-                }
-                if (!k.serviceEnabled) {
-                    Text(stringResource(R.string.keys_not_enabled), color = MaterialTheme.colorScheme.error)
-                    Text(stringResource(R.string.keys_restricted_help), style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = k.openSettings) { Text(stringResource(R.string.keys_open_settings)) }
-                } else {
-                    Text(stringResource(R.string.keys_enabled), style = MaterialTheme.typography.bodySmall)
+    SectionCard(
+        symbol = "±",
+        title = stringResource(R.string.keys_title),
+        status = if (k.wanted && k.serviceEnabled) stringResource(R.string.keys_status_on, k.step) else null,
+        active = k.wanted && k.serviceEnabled,
+        startExpanded = k.wanted,
+    ) {
+        // Prominent disclosure, required by Google Play for accessibility use outside disability apps:
+        // always visible until the user has switched the feature on; after that it folds away.
+        if (k.wanted && k.serviceEnabled) MoreInfo(stringResource(R.string.keys_disclosure))
+        else HelpText(stringResource(R.string.keys_disclosure))
+        SettingSwitch(stringResource(R.string.keys_switch), stringResource(R.string.keys_switch_help), k.wanted, k.onWanted)
+        if (k.wanted) {
+            FieldLabel(stringResource(R.string.keys_step))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(1, 2, 5).forEach { n ->
+                    androidx.compose.material3.FilterChip(
+                        selected = n == k.step,
+                        onClick = { k.onStep(n) },
+                        label = { Text("$n%", maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ChoiceRow(title: String, help: String, selected: Boolean, onClick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.RadioButton(selected = selected, onClick = onClick)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(help, style = MaterialTheme.typography.bodySmall)
+            if (!k.serviceEnabled) {
+                Text(stringResource(R.string.keys_not_enabled), color = MaterialTheme.colorScheme.error)
+                HelpText(stringResource(R.string.keys_restricted_help))
+                OutlinedButton(onClick = k.openSettings) { Text(stringResource(R.string.keys_open_settings)) }
+            } else {
+                HelpText(stringResource(R.string.keys_enabled))
+            }
         }
     }
 }

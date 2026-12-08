@@ -60,64 +60,45 @@ data class DimmerUi(
 )
 
 @Composable
-private fun ToggleRow(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(help, style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
 fun DimmerCard(d: DimmerUi) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.dim_title), style = MaterialTheme.typography.titleSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.dim_switch), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.dim_switch_help), style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked = d.on, onCheckedChange = d.onSwitch)
-            }
-            Text(stringResource(R.string.dim_level, d.level.coerceAtMost(d.maxLevel)))
-            Slider(
+    val status = when {
+        d.on -> stringResource(R.string.dim_status_on, d.level.coerceAtMost(d.maxLevel))
+        d.scheduleOn -> stringResource(R.string.dim_status_schedule, DimSchedule.hhmm(d.scheduleStart), DimSchedule.hhmm(d.scheduleEnd))
+        else -> null
+    }
+    SectionCard(symbol = "☾", title = stringResource(R.string.dim_title), status = status, active = d.on) {
+        run {
+            SettingSwitch(stringResource(R.string.dim_switch), stringResource(R.string.dim_switch_help), d.on, d.onSwitch)
+            FieldLabel(stringResource(R.string.dim_level, d.level.coerceAtMost(d.maxLevel)))
+            CleanSlider(
                 value = d.level.coerceAtMost(d.maxLevel).toFloat(),
                 onValueChange = { d.onLevel(it.roundToInt()) },
                 valueRange = 0f..d.maxLevel.toFloat(),
             )
-            Text(stringResource(R.string.warm_level, d.warm))
-            Slider(
+            FieldLabel(stringResource(R.string.warm_level, d.warm))
+            CleanSlider(
                 value = d.warm.toFloat(),
                 onValueChange = { d.onWarm(it.roundToInt()) },
                 valueRange = 0f..100f,
             )
             HorizontalDivider()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.dim_keep_on), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.dim_keep_on_help), style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked = d.keepOn, onCheckedChange = d.onKeepOn)
-            }
+            SettingSwitch(stringResource(R.string.dim_keep_on), stringResource(R.string.dim_keep_on_help), d.keepOn, d.onKeepOn)
             HorizontalDivider()
-            ToggleRow(stringResource(R.string.dim_advanced), stringResource(R.string.dim_advanced_help), d.advanced, d.onAdvanced)
+            SettingSwitch(stringResource(R.string.dim_advanced), stringResource(R.string.dim_advanced_help), d.advanced, d.onAdvanced)
             if (d.advanced) {
                 if (d.advancedActive) {
-                    Text(stringResource(R.string.dim_advanced_active), style = MaterialTheme.typography.bodySmall)
+                    HelpText(stringResource(R.string.dim_advanced_active))
                 } else {
                     Text(stringResource(R.string.dim_advanced_not_enabled), color = MaterialTheme.colorScheme.error)
-                    Text(stringResource(R.string.keys_restricted_help), style = MaterialTheme.typography.bodySmall)
+                    HelpText(stringResource(R.string.keys_restricted_help))
                     OutlinedButton(onClick = d.openAccessibility) { Text(stringResource(R.string.keys_open_settings)) }
                 }
             } else {
-                Text(stringResource(R.string.dim_limit_help), style = MaterialTheme.typography.bodySmall)
+                HelpText(stringResource(R.string.dim_limit_help))
                 d.openExtraDim?.let { open -> OutlinedButton(onClick = open) { Text(stringResource(R.string.dim_open_extra_dim)) } }
             }
             HorizontalDivider()
-            ToggleRow(stringResource(R.string.dim_schedule), stringResource(R.string.dim_schedule_help), d.scheduleOn, d.onSchedule)
+            SettingSwitch(stringResource(R.string.dim_schedule), stringResource(R.string.dim_schedule_help), d.scheduleOn, d.onSchedule)
             if (d.scheduleOn) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = d.onPickStart, modifier = Modifier.weight(1f)) {
@@ -136,26 +117,17 @@ fun DimmerCard(d: DimmerUi) {
                 )
                 OutlinedButton(onClick = d.onTimerStop) { Text(stringResource(R.string.dim_timer_stop)) }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(false to R.string.dim_timer_off_after, true to R.string.dim_timer_on_in).forEach { (on, res) ->
-                        val m = Modifier.weight(1f)
-                        if (d.timerTurnsOn == on) Button(onClick = { d.onTimerTurnsOn(on) }, modifier = m) { Text(stringResource(res), maxLines = 1) }
-                        else OutlinedButton(onClick = { d.onTimerTurnsOn(on) }, modifier = m) { Text(stringResource(res), maxLines = 1) }
+                        androidx.compose.material3.FilterChip(
+                            selected = d.timerTurnsOn == on,
+                            onClick = { d.onTimerTurnsOn(on) },
+                            label = { Text(stringResource(res), maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = d.timerMinutes,
-                        onValueChange = { v -> d.onTimerMinutes(v.filter { it.isDigit() }.take(4)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.width(110.dp),
-                    )
-                    Text(stringResource(R.string.dim_timer_minutes), modifier = Modifier.weight(1f))
-                    Button(onClick = d.onTimerStart, enabled = (d.timerMinutes.toIntOrNull() ?: 0) > 0) {
-                        Text(stringResource(R.string.dim_timer_start))
-                    }
-                }
+                MinutesRow(d.timerMinutes, d.onTimerMinutes, stringResource(R.string.dim_timer_minutes), stringResource(R.string.dim_timer_start), d.onTimerStart)
             }
         }
     }

@@ -30,10 +30,9 @@ const val DONATE_URL = "https://ko-fi.com/jorantibor"
 @Composable
 fun SupportCard() {
     val context = LocalContext.current
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.support_title), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.support_text), style = MaterialTheme.typography.bodySmall)
+    SectionCard("♥", stringResource(R.string.support_title), startExpanded = false) {
+        run {
+            HelpText(stringResource(R.string.support_text))
             OutlinedButton(onClick = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONATE_URL)))

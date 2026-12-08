@@ -31,7 +31,7 @@
     <string name="keys_disclosure" formatted="false">Volume100 kan de volumeknoppen overnemen, zodat elke druk het mediavolume 1, 2 of 5% verandert. Daarvoor vraagt Android om een toegankelijkheidsdienst aan te zetten. Die ziet alleen het indrukken van de twee volumeknoppen: niet je scherm, niet wat je typt en verder niets, en er wordt niets bewaard of verstuurd. Werkt met het scherm aan; tijdens bellen en overgaan werken de knoppen gewoon zoals altijd.</string>
     <string name="keys_switch">Volumeknoppen voor fijne stappen</string>
     <string name="keys_switch_help">Altijd weer uit te zetten, hier of in de Android-instellingen.</string>
-    <string name="keys_step">Stap per druk:</string>
+    <string name="keys_step">Stap per druk</string>
     <string name="keys_not_enabled">Nog niet actief: zet "Volume100" aan bij Toegankelijkheid.</string>
     <string name="keys_restricted_help">Is het grijs? Ga naar Instellingen > Apps > Volume100, tik op ⋮ (rechtsboven) en kies "Beperkte instellingen toestaan". Android vraagt dit bij apps die niet uit de Play Store komen.</string>
     <string name="keys_open_settings">Toegankelijkheid openen</string>
@@ -45,8 +45,8 @@
     <string name="dim_title">Schermdimmer</string>
     <string name="dim_switch">Scherm dimmen</string>
     <string name="dim_switch_help">Donkerder dan de laagste helderheid, in elke app. Tikken blijft gewoon werken.</string>
-    <string name="dim_level">Donkerder: %1$d%%</string>
-    <string name="warm_level">Warm filter (minder blauw licht): %1$d%%</string>
+    <string name="dim_level">Donkerder · %1$d%%</string>
+    <string name="warm_level">Warm filter (minder blauw licht) · %1$d%%</string>
     <string name="dim_keep_on">Scherm aan houden</string>
     <string name="dim_keep_on_help">Het scherm gaat niet vanzelf uit zolang het dimmen aan staat.</string>
     <string name="dim_limit_help" formatted="false">Android staat maximaal ongeveer 80% donkerder toe, anders komen tikken niet meer bij de app eronder. De statusbalk en het uitklapmenu worden niet gedimd. Nog donkerder: gebruik daarnaast Android\'s eigen "Extra dimmen".</string>
@@ -79,7 +79,16 @@
     <string name="sleep_notification_text">Media stopt om %1$s</string>
     <string name="sleep_plus">+%1$d min</string>
     <string name="sleep_stop">Stop</string>
-    <string name="sleep_fade">Uitfaden:</string>
-    <string name="sleep_fade_none">Geen</string>
+    <string name="sleep_fade">Uitfaden</string>
+    <string name="sleep_fade_none">Uit</string>
     <string name="sleep_fade_seconds">%1$d s</string>
+    <string name="status_on">Aan</string>
+    <string name="status_off">Uit</string>
+    <string name="dim_status_on">Aan · %1$d%% donkerder</string>
+    <string name="dim_status_schedule">Schema %1$s–%2$s</string>
+    <string name="keys_status_on">Aan · %1$d%% per druk</string>
+    <string name="advanced_title">Geavanceerd en toestelcheck</string>
+    <string name="sleep_fade_minutes">%1$d min</string>
+    <string name="more_info">Meer uitleg</string>
+    <string name="less_info">Minder uitleg</string>
 </resources>
