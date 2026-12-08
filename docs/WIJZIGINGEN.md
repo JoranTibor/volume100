@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Wat is er nieuw
 
-De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub.
+*[English version](en/CHANGELOG.md)*
+
+De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
+nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
 ## 8 december 2026, avond (nieuwe layout)
 
@@ -30,7 +33,8 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - **App-icoon opent een balk** met volume en dimmer boven elke app. Nog eens tikken (of ⚙) opent
   alle instellingen.
 - **Knop vasthouden**: met de echte volumeknoppen en met − / + gaat het volume door tot je loslaat.
-- Zwevende knop: paneel minder doorzichtig, het bolletje verdwijnt zolang het paneel open is.
+- Zwevende knop: paneel minder doorzichtig, het bolletje verdwijnt zolang het paneel open is
+  ('s avonds weer veranderd: het blijft nu zichtbaar).
 - Nieuwe testsleutel: wie een versie van vóór 9 december had, moet de app één keer verwijderen.
 
 ## Eerder op 8 december 2026

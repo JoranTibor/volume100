@@ -32,7 +32,7 @@ of aanpast, voegt eerst die regel toe. Vóór de eerste release komt er ook een 
 ## Architectuur
 
 ```
-volume-app/
+volume100/
 ├── core/   pure Kotlin, geen Android: de rekenkern (getest op elke computer)
 │   ├── VolumeCurve      dB per systeemstap, gemeten of geschat
 │   ├── PercentMapper    0..100% → (systeemstap, demping in dB)

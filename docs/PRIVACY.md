@@ -23,7 +23,7 @@ overleg met JT, en de reden staat erbij.
 ## Wat er op de telefoon bewaard wordt
 
 Alleen de instellingen van de app zelf (volume-%, aan/uit-schakelaars, plek van de zwevende knop,
-stapgrootte). Niet in een cloudback-up en niet meegekopieerd naar een nieuwe telefoon
+stapgrootte, dimmer- en timerinstellingen). Niet in een cloudback-up en niet meegekopieerd naar een nieuwe telefoon
 ([`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml)).
 
 ## Sleutels (ondertekening)
