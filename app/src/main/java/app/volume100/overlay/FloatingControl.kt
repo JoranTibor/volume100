@@ -422,7 +422,8 @@ class FloatingControl(
                     hideTrash()
                     when {
                         dropOnTrash -> dismissBubble()
-                        !moved && dockSide != 0 -> { undock(); showPanel() }
+                        // Tapping the edge handle opens the bar but keeps the handle at the edge (pull it out to undock).
+                        !moved && dockSide != 0 -> togglePanel()
                         !moved -> togglePanel()
                         dockSide == 0 && shouldDock(vx) != 0 -> dock(shouldDock(vx))
                         else -> savePosition()
