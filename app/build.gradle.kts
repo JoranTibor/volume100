@@ -31,12 +31,24 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Play Store upload key. Never in the repo: GitHub Actions decodes it from repository
+        // secrets (see .github/workflows/release.yml). Absent locally, so release builds stay unsigned.
+        val uploadStore = providers.environmentVariable("UPLOAD_KEYSTORE_PATH").orNull
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = providers.environmentVariable("UPLOAD_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("UPLOAD_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("UPLOAD_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }
 
