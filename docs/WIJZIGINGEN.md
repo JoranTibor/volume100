@@ -3,7 +3,17 @@
 
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub.
 
-## 8 december 2026 (testversie 5 en later)
+## 8 december 2026, avond (nieuwe layout)
+
+- **Nieuw uiterlijk**: de app gebruikt de kleuren van je telefoon (Android 12+). Bovenaan een
+  grote volumekaart; daaronder kaarten die je met één tik in- en uitklapt, met de status in de kop
+  (bijv. "Aan · 60% donkerder").
+- **Balk** (app-icoon of zwevende knop): alle knoppen in één stijl, volume- en dimmerregel netjes
+  onder elkaar, minder doorzichtig, dikkere schuifbalken en blijft 8 seconden staan.
+- Duidelijkere koppen, ruimte tussen tekst en schakelaars, uitfaden als Uit / 30 s / 1 min / 2 min,
+  lange uitleg achter "Meer uitleg", toestelcheck als nette lijst.
+
+## 8 december 2026 (testversie 5 en 6)
 
 - **Slaaptimer**: muziek, podcasts en video's stoppen na een ingestelde tijd. Eerst wordt het
   volume in stapjes van 1% zachter, dan pauzeert het afspelen en gaat het volume terug. In de

@@ -14,6 +14,10 @@ Fusion with Android 16.
 
 ## Features
 
+**Look**
+- Uses your phone's own colours (Material You, Android 12+). Foldable sections with their status
+  in the header; the slider bar matches the app.
+
 **Volume**
 - Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
 - Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for

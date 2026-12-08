@@ -98,7 +98,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | --- | --- | --- | --- |
 | 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%**, **+1%**, **Schuif**. De knoppen werken ook terwijl je in een andere app zit |
 | 12 | Zwevende knop | Zet **Zwevende knop** aan. Android opent "Weergeven boven andere apps": zet Volume100 aan en ga terug | Ronde groene knop met het percentage, ook boven YouTube/Spotify |
-| 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; na 5 seconden verdwijnt de schuif |
+| 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; na 8 seconden verdwijnt de schuif |
 | 14 | Knop verplaatsen | Sleep de ronde knop | Hij blijft waar je hem loslaat, ook na het herstarten van de app |
 | 15 | Snelmenu-tegel | Veeg 2x omlaag, potlood, sleep **Volume** naar je tegels. Tik erop | Tegel toont het percentage; tikken opent de schuif bovenin |
 | 16 | Achtergrond | Zet 3%, veeg de app weg uit "recente apps", wacht 1 minuut | Blijft 3%. (In fase 1 kon het hier harder worden) |
