@@ -38,4 +38,8 @@
     <string name="keys_enabled">Actief. Druk op een volumeknop om het te proberen.</string>
     <string name="key_service_summary" formatted="false">Volumeknoppen in fijne stappen van 1/2/5%</string>
     <string name="key_service_description">Laat de volumeknoppen het mediavolume in fijne stappen regelen. Alleen de volumeknoppen worden gelezen, verder niets op je scherm.</string>
+    <string name="keys_consent_title">Volumeknoppen gebruiken?</string>
+    <string name="keys_consent_agree">Akkoord</string>
+    <string name="keys_consent_decline">Niet nu</string>
+    <string name="service_refused">Android stond starten op de achtergrond niet toe. Open de app en probeer het opnieuw.</string>
 </resources>

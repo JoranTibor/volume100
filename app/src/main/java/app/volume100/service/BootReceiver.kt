@@ -15,7 +15,9 @@ import app.volume100.settings.Prefs
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val reason = when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, "android.intent.action.QUICKBOOT_POWERON" -> VolumeService.REASON_BOOT
+            // Only actions that Android alone may send. Other apps can address this receiver directly,
+            // so anything else (such as the vendor signal QUICKBOOT_POWERON) is ignored.
+            Intent.ACTION_BOOT_COMPLETED -> VolumeService.REASON_BOOT
             Intent.ACTION_MY_PACKAGE_REPLACED -> VolumeService.REASON_UPDATE
             else -> return
         }

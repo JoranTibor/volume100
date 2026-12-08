@@ -57,7 +57,7 @@ class VolumeKeyService : AccessibilityService() {
             if (event.repeatCount == 0) {
                 engine.start()
                 // Show our slider instead of the system volume popup (if the floating control is allowed).
-                VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+                if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
             }
             engine.step(delta * size)
             tick()
