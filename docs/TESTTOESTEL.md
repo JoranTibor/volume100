@@ -105,7 +105,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 
 | # | Test | Hoe | Wat je verwacht |
 | --- | --- | --- | --- |
-| 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%**, **+1%**, **Schuif**. De knoppen werken ook terwijl je in een andere app zit |
+| 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%** en **+1%**. De knoppen werken ook terwijl je in een andere app zit |
 | 12 | Zwevende knop | Zet **Zwevende knop** aan. Android opent "Weergeven boven andere apps": zet Volume100 aan en ga terug | Ronde knop met het percentage, ook boven YouTube/Spotify |
 | 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; de schuif verdwijnt bij een tik ernaast, een tik op de ronde knop of na 8 seconden |
 | 14 | Knop verplaatsen | Sleep de ronde knop | Hij blijft waar je hem loslaat, ook na het herstarten van de app |

@@ -25,7 +25,8 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
 - Mediavolume 0-100% in stappen van 1%, ook onder de zachtste stand van de telefoon.
 - Tik op het app-icoon: er verschijnt een schuifbalk boven elke app. Tik nog eens op het icoon (of op
   ⚙ in de balk) voor alle instellingen.
-- Zwevende knop boven andere apps; veeg hem naar de schermrand om hem weg te stoppen als dun lipje.
+- Zwevende knop boven andere apps; veeg hem naar de schermrand om hem weg te stoppen als dun lipje,
+  of sleep hem naar het ✕ om hem te sluiten.
 - Optioneel: de echte volumeknoppen veranderen het volume per 1, 2 of 5%. Houd een knop (of − / +
   op het scherm) vast en het volume blijft bewegen tot je loslaat.
 - Melding met −1% / +1%, een snelmenu-tegel, blijft werken na herstarten.

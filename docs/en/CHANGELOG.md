@@ -21,6 +21,9 @@ Dutch one. Keep both files in step.
 - The floating button stays visible while the bar is open; tap it to close the bar.
 - Screenshot with power + volume down: the bar only appears afterwards, so it is no longer in the
   picture.
+- Floating button gone completely: drag it onto the ✕ at the bottom of the screen. Turn it on again
+  in the app.
+- The notification no longer has a "Slider" button (it did not work from the lock screen).
 
 ## 8 December 2026 (test versions 5 and 6)
 
