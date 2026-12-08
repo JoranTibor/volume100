@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Donation texts: only in the GitHub/F-Droid build, never in the Play Store build. -->
+<resources>
+    <string name="support_title">Support Volume100</string>
+    <string name="support_text">Volume100 is free and open source, and stays that way. No ads, ever, and your data is never sold. Donating is always optional: you get exactly the same app without it. Want to say thanks anyway? The button opens Ko-fi in your browser; the app itself never goes online.</string>
+    <string name="support_button">Donate via Ko-fi</string>
+</resources>
