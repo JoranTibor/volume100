@@ -35,17 +35,23 @@ data class VolumeTarget(
  * interpolated in dB, which sounds even to the ear.
  *
  * Below the lowest hardware step (the part a stock phone cannot reach) we keep the lowest step and
- * attenuate further, down to [quietRangeDb] below it.
+ * attenuate further, down to [quietRangeDb] below it. By default that is exactly one hardware gap
+ * (the gap between step 1 and 2), so each 1% in the quiet zone is as big as elsewhere on the scale.
+ * Measured on a Motorola Edge 50 Fusion: every 1% is then 0.45-0.9 dB; with a fixed 18 dB quiet
+ * zone the bottom percentages jumped 2.7 dB each.
  *
  * Safety property: above the quiet zone, |gainDb| is at most one hardware gap. If the effect dies,
  * the volume jumps by at most one normal button press.
  */
 class PercentMapper(
     val curve: VolumeCurve,
-    val quietRangeDb: Float = DEFAULT_QUIET_RANGE_DB,
+    quietRangeDb: Float? = null,
 ) {
+    /** How far below the lowest hardware step 1% goes. Null = one hardware gap (even steps). */
+    val quietRangeDb: Float = quietRangeDb ?: curve.gapBelow(2)
+
     init {
-        require(quietRangeDb >= 0f) { "quietRangeDb must be >= 0" }
+        require(this.quietRangeDb >= 0f) { "quietRangeDb must be >= 0" }
     }
 
     fun map(percent: Int): VolumeTarget {
@@ -83,8 +89,5 @@ class PercentMapper(
 
     companion object {
         const val MAX_PERCENT = 100
-
-        /** How far below the lowest hardware step 1% may go. Tunable per device later. */
-        const val DEFAULT_QUIET_RANGE_DB = 18f
     }
 }

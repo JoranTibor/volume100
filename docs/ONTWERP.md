@@ -45,7 +45,7 @@ volume-app/
 ```
 
 Waarom twee modules: de rekenkern is het hart van de app en moet kloppen op elk toestel. Zonder
-Android-code kunnen we hem snel en automatisch testen (nu 8 tests, allemaal groen).
+Android-code kunnen we hem snel en automatisch testen (nu 10 tests, waaronder de echte Motorola-meting, allemaal groen).
 
 ### Hoe 1% werkt
 
@@ -56,17 +56,19 @@ Android-code kunnen we hem snel en automatisch testen (nu 8 tests, allemaal groe
    klinkt.
 3. Kies de systeemstap op of net boven het doel en demp het verschil digitaal.
 4. Onder de laagste systeemstap (wat een gewone telefoon niet kan) blijven we op stap 1 en dempen
-   verder, standaard tot 18 dB eronder. Zo is 1% echt zacht.
+   verder, standaard met precies één stapgrootte (de afstand tussen stap 1 en 2). Zo is elke 1%
+   overal even groot, ook onderaan. Een diepere "extra stille" zone kan later als instelling.
 
-Voorbeeld met 15 geschatte stappen:
+Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is 0,45-0,9 dB):
 
 | Percentage | Systeemstap | Demping | Totaal t.o.v. 100% |
 | --- | --- | --- | --- |
-| 1% | 1 | -15,3 dB | -38,8 dB |
-| 6% | 1 | -1,8 dB | -25,3 dB |
-| 7% | 2 | -5,7 dB | -23,2 dB |
-| 20% | 3 | 0 dB | -14,0 dB |
-| 37% | 6 | -0,7 dB | -8,7 dB |
+| 1% | 1 | -4,9 dB | -62,9 dB |
+| 6% | 1 | -0,6 dB | -58,6 dB |
+| 7% | 2 | -5,5 dB | -57,7 dB |
+| 20% | 3 | 0 dB | -46,3 dB |
+| 37% | 6 | -1,9 dB | -34,6 dB |
+| 50% | 8 | -1,9 dB | -27,4 dB |
 | 100% | 15 | 0 dB | 0 dB |
 
 ### Veiligheidsregels
@@ -91,7 +93,7 @@ Voorbeeld met 15 geschatte stappen:
 | Fase | Wat | Status |
 | --- | --- | --- |
 | 0. Basis | Projectskelet, licentie, credits, CI | Klaar in dit ontwerp, Android-build nog niet gedraaid |
-| 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Code staat, testen op de Motorola |
+| 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
 | 2. Schermbediening | Foreground service, zwevende schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) | Gepland |
 | 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5% | Gepland |
 | 4. Onboarding en privacy | Uitleg per permissie, "beperkte instellingen" op Android 13+ | Gepland |
@@ -101,7 +103,7 @@ Voorbeeld met 15 geschatte stappen:
 ## Bekende beperkingen van fase 1
 
 - De motor leeft zolang het app-proces leeft. Ruimt Android de app op, dan valt de demping weg (in
-  de stille zone kan het dan tot ~18 dB harder worden). Fase 2 lost dit op met een foreground service.
+  de stille zone hooguit één stap, op de Motorola ~6 dB). Fase 2 lost dit op met een foreground service.
 - Wisselen tussen speaker en koptelefoon: de curve wordt opnieuw gelezen als je de app opent. Fase 2
   luistert hier automatisch naar.
 - Alleen mediavolume. Bellen en systeemgeluiden vallen buiten de demping.

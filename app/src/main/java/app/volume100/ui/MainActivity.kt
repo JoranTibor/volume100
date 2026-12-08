@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.volume100.R
 import app.volume100.Volume100App
+import app.volume100.audio.DeviceCurveReader
 import app.volume100.audio.EngineState
 import app.volume100.audio.TestTone
 import kotlin.math.roundToInt
@@ -105,7 +106,7 @@ class MainActivity : ComponentActivity() {
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
             appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Media steps: min ${am.getStreamMinVolume(AudioManager.STREAM_MUSIC)}, max ${c.curve.maxIndex}")
-            appendLine("Output device type: ${c.deviceType}")
+            appendLine("Output: ${DeviceCurveReader.typeName(c.deviceType)}")
             appendLine("Curve: ${if (c.fromDevice) "measured by Android" else "estimated (device gave no dB values)"}")
             appendLine("Effect: ${s.effectName ?: "none"}, control: ${s.effectHasControl}")
             appendLine("Now: ${s.percent}% = step ${s.target.systemIndex} + ${"%.1f".format(s.target.gainDb)} dB")
@@ -158,6 +159,7 @@ private fun VolumeScreen(
                 Text(stringResource(R.string.diagnostics), style = MaterialTheme.typography.titleSmall)
                 Text(
                     "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\n" +
+                        "Output: ${DeviceCurveReader.typeName(s.curve.deviceType)}\n" +
                         "Steps: ${s.curve.curve.maxIndex} · Curve: ${if (s.curve.fromDevice) "measured" else "estimated"}\n" +
                         "Effect: ${s.effectName ?: "-"} · Control: ${s.effectHasControl}\n" +
                         "Now: step ${s.target.systemIndex} ${"%+.1f".format(s.target.gainDb)} dB",
