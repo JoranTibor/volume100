@@ -58,6 +58,10 @@ class VolumeKeyService : AccessibilityService() {
         }
     }
 
+    private val showPanel = Runnable {
+        if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+    }
+
     private fun stopHold() {
         holdDelta = 0
         handler.removeCallbacks(holdRepeat)
@@ -102,7 +106,11 @@ class VolumeKeyService : AccessibilityService() {
             KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
                 engine.start()
                 // Show our slider instead of the system volume popup (if the floating control is allowed).
-                if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+                // A moment later, not at once: the screenshot shortcut (power + volume down) also
+                // presses volume down, and Android takes the picture right away. Showing the bar
+                // after SHOW_PANEL_DELAY_MS keeps it out of that screenshot.
+                handler.removeCallbacks(showPanel)
+                handler.postDelayed(showPanel, SHOW_PANEL_DELAY_MS)
                 engine.step(delta * prefs.keyStep)
                 tick()
                 stopHold()
@@ -134,6 +142,7 @@ class VolumeKeyService : AccessibilityService() {
 
     private companion object {
         const val FIRST_REPEAT_MS = 400L
+        const val SHOW_PANEL_DELAY_MS = 350L
         const val REPEAT_MS = 90L
     }
 }

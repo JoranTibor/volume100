@@ -103,8 +103,6 @@ class FloatingControl(
 
     // Fixed width (most of the screen) so the slider, buttons and percentage always fit on one line.
     private val panelParams = overlayParams().apply {
-        // Tell us about touches outside the bar, so a tap next to it closes it at once.
-        flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         width = (context.resources.displayMetrics.widthPixels * 0.9f).toInt()
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         y = dp(56)
@@ -188,8 +186,25 @@ class FloatingControl(
         }
     }
     private var panelAdded = false
-    /** When a tap outside closed the bar; a tap on the bubble at that moment must not reopen it. */
-    private var closedByOutsideAt = 0L
+
+    // Invisible full-screen layer under the bar while it is open: a tap next to the bar (also on the
+    // bubble) only closes the bar and does not reach the app below. It catches the touch itself, so
+    // Android's rule against touches passing through overlays does not apply.
+    private val scrimParams = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+    )
+    private val scrim = View(context).apply {
+        setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) closePanel()
+            true // swallow the whole tap
+        }
+    }
+    private var scrimAdded = false
     private val hideRunnable = Runnable { hidePanel() }
 
     private val dimButton = roundButton("☾", 20f, "Dimmer").apply {
@@ -202,15 +217,6 @@ class FloatingControl(
     }
 
     init {
-        panel.setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) {
-                closedByOutsideAt = android.os.SystemClock.uptimeMillis()
-                closePanel()
-                true
-            } else {
-                false
-            }
-        }
         volumeRow.addView(repeatButton("−", -1))
         volumeRow.addView(seek)
         volumeRow.addView(repeatButton("+", +1))
@@ -259,8 +265,10 @@ class FloatingControl(
         handler.removeCallbacksAndMessages(null)
         if (bubbleAdded) runCatching { wm.removeView(bubble) }
         if (panelAdded) runCatching { wm.removeView(panel) }
+        if (scrimAdded) runCatching { wm.removeView(scrim) }
         bubbleAdded = false
         panelAdded = false
+        scrimAdded = false
         panelVisible = false
     }
 
@@ -284,10 +292,10 @@ class FloatingControl(
             dimSeek.max = dimmer.maxDimPercent
             dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
             dimLabel.text = "${dimSeek.progress}%"
+            // Scrim first, so the bar lies on top of it. The bubble stays visible; tapping it closes the bar.
+            scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
             panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
             panelVisible = panelAdded
-            // The bubble would show the same number twice; hide it while the panel is open.
-            if (panelAdded && bubbleAdded) bubble.visibility = View.INVISIBLE
         }
         scheduleHide()
     }
@@ -300,9 +308,10 @@ class FloatingControl(
 
     private fun hidePanel() {
         if (panelAdded) runCatching { wm.removeView(panel) }
+        if (scrimAdded) runCatching { wm.removeView(scrim) }
         panelAdded = false
+        scrimAdded = false
         panelVisible = false
-        bubble.visibility = View.VISIBLE
         if (!showBubble) onClosed()
     }
 
@@ -404,7 +413,6 @@ class FloatingControl(
                     tracker = null
                     when {
                         !moved && dockSide != 0 -> { undock(); showPanel() }
-                        !moved && !panelAdded && android.os.SystemClock.uptimeMillis() - closedByOutsideAt < 600 -> Unit
                         !moved -> togglePanel()
                         dockSide == 0 && shouldDock(vx) != 0 -> dock(shouldDock(vx))
                         else -> savePosition()
