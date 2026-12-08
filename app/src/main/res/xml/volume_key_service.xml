@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only key filtering. No accessibility events, no window content: the service cannot read the screen. -->
+<!-- Only key filtering. No accessibility event types, no window content: the service cannot read
+     the screen. Kept this narrow on purpose (privacy review, 8 Dec 2026). -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged"
-    android:packageNames="app.volume100"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagRequestFilterKeyEvents"
     android:canRequestFilterKeyEvents="true"
