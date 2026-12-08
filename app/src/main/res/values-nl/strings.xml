@@ -73,4 +73,13 @@
     <string name="dim_timer_stop">Timer stoppen</string>
     <string name="dim_timer_off_at">Dimmer gaat uit om %1$s</string>
     <string name="dim_timer_on_at">Dimmer gaat aan om %1$s</string>
+    <string name="sleep_title">Slaaptimer</string>
+    <string name="sleep_help">Stopt muziek, podcasts en video\'s na een ingestelde tijd. Het volume wordt eerst zachtjes lager, dan pauzeert het afspelen en gaat het volume terug naar waar het was.</string>
+    <string name="sleep_notification_title">Slaaptimer: %1$d min</string>
+    <string name="sleep_notification_text">Media stopt om %1$s</string>
+    <string name="sleep_plus">+%1$d min</string>
+    <string name="sleep_stop">Stop</string>
+    <string name="sleep_fade">Uitfaden:</string>
+    <string name="sleep_fade_none">Geen</string>
+    <string name="sleep_fade_seconds">%1$d s</string>
 </resources>

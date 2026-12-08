@@ -123,6 +123,9 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 30 | Geavanceerd dimmen | Kaart Schermdimmer: zet **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord** | Statusbalk en meldingen worden ook gedimd; schuif gaat tot 95% |
 | 31 | Schema | Zet **Op vaste tijden** aan, kies Van = over 2 minuten, Tot = over 4 minuten | Dimmer gaat vanzelf aan en weer uit |
 | 32 | Timer | Timer: **Uit na**, 2 minuten, **Start** (dimmer aan) | Melding toont "uit om ..", na 2 minuten gaat de dimmer uit |
+| 33 | Slaaptimer | Muziek aan (Spotify/YouTube). Kaart **Slaaptimer**: tik 15, zet het getal op 1, uitfaden 30 s, **Start** | Melding "Slaaptimer: 1 min" met +5 / +15 / Stop. Na 30 s wordt het geluid in kleine stapjes zachter, na 1 min pauzeert de muziek |
+| 34 | Volume terug | Druk daarna weer op play | Muziek speelt op het volume van vóór de timer (niet stil) |
+| 35 | Verlengen | Start opnieuw 1 minuut, tik tijdens het uitfaden op **+5 min** in de melding | Volume springt meteen terug, eindtijd 5 minuten later |
 
 ### Terugmelden
 

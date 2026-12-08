@@ -86,6 +86,25 @@ class MainActivity : ComponentActivity() {
     private val timerTurnsOn = mutableStateOf(false)
     private val timerMinutes = mutableStateOf("60")
     private val dimListener: () -> Unit = { refreshDimState() }
+    private val sleepAt = mutableStateOf(0L)
+    private val sleepMinutes = mutableStateOf("30")
+    private val sleepFade = mutableStateOf(30)
+    private val uiTick = object : Runnable {
+        override fun run() {
+            sleepAt.value = prefs.sleepAt
+            refreshDimState()
+            window.decorView.postDelayed(this, 5_000L)
+        }
+    }
+
+    private fun sleepCommand(action: String, minutes: Int = 0) {
+        val ok = try {
+            startForegroundService(Intent(this, VolumeService::class.java).setAction(action).putExtra(VolumeService.EXTRA_MINUTES, minutes))
+            true
+        } catch (e: IllegalStateException) { false }
+        if (!ok) Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+        window.decorView.postDelayed({ sleepAt.value = prefs.sleepAt }, 300)
+    }
 
     private fun refreshDimState() {
         dimOn.value = dimmer.isShowing
@@ -163,6 +182,19 @@ class MainActivity : ComponentActivity() {
                                 onTimerStop = { prefs.dimTimerAt = 0L; dimTimersChanged() },
                                 clock = { android.text.format.DateFormat.getTimeFormat(this@MainActivity).format(java.util.Date(it)) },
                             ),
+                            sleep = SleepUi(
+                                endsAt = sleepAt.value,
+                                minutes = sleepMinutes.value,
+                                fadeSeconds = sleepFade.value,
+                                onMinutes = { sleepMinutes.value = it },
+                                onFade = { prefs.sleepFadeSeconds = it; sleepFade.value = it },
+                                onStart = {
+                                    sleepMinutes.value.toIntOrNull()?.coerceIn(1, 24 * 60)?.let { sleepCommand(VolumeService.ACTION_SLEEP_START, it) }
+                                },
+                                onExtend = { sleepCommand(VolumeService.ACTION_SLEEP_EXTEND, it) },
+                                onStop = { sleepCommand(VolumeService.ACTION_SLEEP_CANCEL) },
+                                clock = { android.text.format.DateFormat.getTimeFormat(this@MainActivity).format(java.util.Date(it)) },
+                            ),
                         )
                     }
                 }
@@ -189,6 +221,10 @@ class MainActivity : ComponentActivity() {
         keyStep.value = prefs.keyStep
         refreshDimState()
         timerMinutes.value = prefs.dimTimerMinutes.toString()
+        sleepMinutes.value = prefs.sleepMinutes.toString()
+        sleepFade.value = prefs.sleepFadeSeconds
+        window.decorView.removeCallbacks(uiTick)
+        uiTick.run()
         dimLevel.value = prefs.dimLevel
         warmLevel.value = prefs.warmLevel
         dimKeepOn.value = prefs.dimKeepScreenOn
@@ -341,6 +377,7 @@ class MainActivity : ComponentActivity() {
         if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
         dimmer.removeListener(dimListener)
+        window.decorView.removeCallbacks(uiTick)
         tone.stop() // never leave the test tone running in the background
         tonePlaying.value = false
         super.onStop()
@@ -400,6 +437,7 @@ private fun VolumeScreen(
     keys: KeysUi,
     onMode: (String) -> Unit,
     dim: DimmerUi,
+    sleep: SleepUi,
 ) {
     Column(
         Modifier
@@ -435,6 +473,7 @@ private fun VolumeScreen(
             }
         }
         KeysCard(keys)
+        SleepCard(sleep)
         DimmerCard(dim)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

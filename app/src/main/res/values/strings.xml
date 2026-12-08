@@ -77,4 +77,13 @@
     <string name="dim_timer_stop">Stop timer</string>
     <string name="dim_timer_off_at">Dimmer turns off at %1$s</string>
     <string name="dim_timer_on_at">Dimmer turns on at %1$s</string>
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_help">Stops music, podcasts and videos after a set time. The volume fades out first, then playback pauses and the volume goes back to where it was.</string>
+    <string name="sleep_notification_title">Sleep timer: %1$d min</string>
+    <string name="sleep_notification_text">Media stops at %1$s</string>
+    <string name="sleep_plus">+%1$d min</string>
+    <string name="sleep_stop">Stop</string>
+    <string name="sleep_fade">Fade out:</string>
+    <string name="sleep_fade_none">None</string>
+    <string name="sleep_fade_seconds">%1$d s</string>
 </resources>

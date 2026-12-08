@@ -18,12 +18,14 @@ link, original file). Keep the original copyright and license notices.
 | [DhwaniControl](https://f-droid.org/packages/io.github.rajnishkmehta.dhwanicontrol/) | rajnishkmehta | Apache-2.0 | Idea: quick settings tile and floating button for broken buttons (edge swipe still planned) | `app/.../service/VolumeTileService.kt`, `app/.../overlay/FloatingControl.kt` |
 | [Red Moon](https://github.com/LibreShift/red-moon) | LibreShift contributors (based on Shades, MIT) | GPL-3.0-or-later | Idea: dim below the lowest brightness with a see-through overlay, with an optional warm (red) filter. No code copied | `core/.../DimFilter.kt`, `app/.../overlay/ScreenDimmer.kt` |
 | [MidnightBeam](https://github.com/MadeinTaly/midnightbeam) | MadeinTaly | MIT | Idea: click-through dimming overlay with live strength and colour temperature, and an optional accessibility overlay to dim above the status bar. No code copied | `app/.../overlay/ScreenDimmer.kt` |
+| [SleepTimer](https://github.com/SimonMarquis/SleepTimer) | Simon Marquis | Apache-2.0 | Approach of the sleep timer: lower the media volume step by step, send a "pause" media key, put the volume back; extend/cancel from the notification. No code copied | `core/.../SleepFade.kt`, `app/.../service/SleepTimer.kt` |
+| [Sleep Timer](https://github.com/Xitee1/sleep-timer) | Xitee | GPL-3.0-or-later | Idea: adjustable fade-out length and showing the exact end time. No code copied | `app/.../service/SleepTimer.kt` |
 
 Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
 which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT
 license requires.
 
-The screen dimmer is our own design. Features were compared with dimmer apps in the Play Store,
+The screen dimmer and sleep timer are our own design. Features were compared with dimmer and sleep-timer apps in the Play Store,
 but no name, text, artwork or code from closed-source apps is used.
 
 granular-volume asks that modified versions use their own name and icon. This app therefore does

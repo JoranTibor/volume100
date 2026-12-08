@@ -103,6 +103,10 @@ class VolumeService : Service() {
 
     private val timerRunnable = Runnable { checkDimTimers() }
 
+    private val sleepTimer by lazy {
+        SleepTimer(this, handler, engine, prefs) { if (!stillNeeded() && floating == null) stopSelf() }
+    }
+
     private fun setDim(on: Boolean) {
         prefs.dimWanted = on
         if (on) dimmer.show() else dimmer.hide()
@@ -112,7 +116,7 @@ class VolumeService : Service() {
 
     /** The service may stop when nothing needs it: no volume service, no dimmer, no schedule, no timer. */
     private fun stillNeeded() =
-        prefs.serviceWanted || dimmer.isShowing || prefs.dimScheduleOn || prefs.dimTimerAt > 0L
+        prefs.serviceWanted || dimmer.isShowing || prefs.dimScheduleOn || prefs.dimTimerAt > 0L || prefs.sleepAt > 0L
 
     private val listener: (EngineState) -> Unit = { s ->
         floating?.update(s.percent)
@@ -168,6 +172,9 @@ class VolumeService : Service() {
             ACTION_DIM_ON -> setDim(true)
             ACTION_DIM_OFF -> setDim(false)
             ACTION_DIM_REFRESH -> dimmer.refresh()
+            ACTION_SLEEP_START -> sleepTimer.start(intent.getIntExtra(EXTRA_MINUTES, prefs.sleepMinutes))
+            ACTION_SLEEP_EXTEND -> sleepTimer.extend(intent.getIntExtra(EXTRA_MINUTES, 5))
+            ACTION_SLEEP_CANCEL -> sleepTimer.cancel()
             ACTION_DIM_SCHEDULE_CHANGED -> {
                 lastScheduleActive = null // re-evaluate as if just started
                 lastDimNotified = null
@@ -179,6 +186,8 @@ class VolumeService : Service() {
         if (prefs.dimWanted && !dimmer.isShowing) dimmer.show()
         handler.removeCallbacks(dimTick)
         dimTick.run() // checks schedule + timer now, then every 30 s
+        // A sleep timer that was running when Android restarted the service: plan it again.
+        if (intent?.action == null && prefs.sleepAt > 0L) sleepTimer.reschedule()
         if (!engineStarted) {
             // After a reboot the audio system may not be ready; wait like VolumeLockr does.
             val delay = when (intent?.getStringExtra(EXTRA_REASON)) {
@@ -230,6 +239,7 @@ class VolumeService : Service() {
         removeFloating()
         dimmer.removeListener(dimListener)
         runCatching { unregisterReceiver(clockReceiver) }
+        sleepTimer.release()
         dimmer.hide()
         prefs.dimWanted = false
         engine.stop()
@@ -316,11 +326,15 @@ class VolumeService : Service() {
         const val ACTION_DIM_REFRESH = "app.volume100.DIM_REFRESH"
         /** Schedule or timer settings changed: check them now (also starts the service when needed). */
         const val ACTION_DIM_SCHEDULE_CHANGED = "app.volume100.DIM_SCHEDULE_CHANGED"
+        const val ACTION_SLEEP_START = "app.volume100.SLEEP_START"
+        const val ACTION_SLEEP_EXTEND = "app.volume100.SLEEP_EXTEND"
+        const val ACTION_SLEEP_CANCEL = "app.volume100.SLEEP_CANCEL"
+        const val EXTRA_MINUTES = "minutes"
         const val EXTRA_REASON = "reason"
         const val REASON_BOOT = "boot"
         const val REASON_UPDATE = "update"
 
-        private const val CHANNEL_ID = "volume_control"
+        const val CHANNEL_ID = "volume_control"
         private const val NOTIFICATION_ID = 1
         private const val BOOT_DELAY_MS = 60_000L
 

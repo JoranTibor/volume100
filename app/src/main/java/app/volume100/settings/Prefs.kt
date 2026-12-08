@@ -105,6 +105,21 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_TIMER_MIN, 60)
         set(v) = sp.edit().putInt(KEY_TIMER_MIN, v).apply()
 
+    /** Sleep timer: wall-clock end time (ms), 0 = not running. */
+    var sleepAt: Long
+        get() = sp.getLong(KEY_SLEEP_AT, 0L)
+        set(v) = sp.edit().putLong(KEY_SLEEP_AT, v).apply()
+
+    /** Last sleep-timer length in minutes (default 30). */
+    var sleepMinutes: Int
+        get() = sp.getInt(KEY_SLEEP_MIN, 30)
+        set(v) = sp.edit().putInt(KEY_SLEEP_MIN, v).apply()
+
+    /** How long the volume fades out before the media is paused (seconds). */
+    var sleepFadeSeconds: Int
+        get() = sp.getInt(KEY_SLEEP_FADE, 30)
+        set(v) = sp.edit().putInt(KEY_SLEEP_FADE, v).apply()
+
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -129,5 +144,8 @@ class Prefs(context: Context) {
         private const val KEY_TIMER_AT = "dim_timer_at"
         private const val KEY_TIMER_ON = "dim_timer_turns_on"
         private const val KEY_TIMER_MIN = "dim_timer_minutes"
+        private const val KEY_SLEEP_AT = "sleep_at"
+        private const val KEY_SLEEP_MIN = "sleep_minutes"
+        private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
     }
 }
