@@ -70,6 +70,13 @@ class MainActivity : ComponentActivity() {
     private val keysEnabled = mutableStateOf(false)
     private val keyStep = mutableStateOf(2)
     private val showKeysConsent = mutableStateOf(false)
+    private val dimmer by lazy { (application as Volume100App).dimmer }
+    private val dimOn = mutableStateOf(false)
+    private val dimLevel = mutableStateOf(40)
+    private val warmLevel = mutableStateOf(0)
+    private val dimKeepOn = mutableStateOf(false)
+    private val hideFromScreenshots = mutableStateOf(false)
+    private val dimListener: () -> Unit = { dimOn.value = dimmer.isShowing }
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -102,6 +109,22 @@ class MainActivity : ComponentActivity() {
                                 openSettings = ::openAccessibilitySettings,
                             ),
                             onMode = engine::setMode,
+                            dim = DimmerUi(
+                                on = dimOn.value,
+                                level = dimLevel.value,
+                                maxLevel = dimmer.maxDimPercent,
+                                warm = warmLevel.value,
+                                keepOn = dimKeepOn.value,
+                                onSwitch = ::setDim,
+                                onLevel = { prefs.dimLevel = it; dimLevel.value = it; dimmer.refresh() },
+                                onWarm = { prefs.warmLevel = it; warmLevel.value = it; dimmer.refresh() },
+                                onKeepOn = { prefs.dimKeepScreenOn = it; dimKeepOn.value = it; dimmer.refresh() },
+                                openExtraDim = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    { openExtraDim() }
+                                } else null,
+                            ),
+                            hideFromScreenshots = hideFromScreenshots.value,
+                            onHideFromScreenshots = ::setHideFromScreenshots,
                         )
                     }
                 }
@@ -115,6 +138,7 @@ class MainActivity : ComponentActivity() {
         engine.start() // no-op when already running (e.g. by the service)
         engine.recheckDevice() // output may have changed (headphones) while we were away
         engine.addListener(listener)
+        dimmer.addListener(dimListener)
         refreshControls()
     }
 
@@ -125,6 +149,13 @@ class MainActivity : ComponentActivity() {
         keysWanted.value = prefs.keysWanted
         keysEnabled.value = isKeyServiceEnabled()
         keyStep.value = prefs.keyStep
+        dimOn.value = dimmer.isShowing
+        dimLevel.value = prefs.dimLevel
+        warmLevel.value = prefs.warmLevel
+        dimKeepOn.value = prefs.dimKeepScreenOn
+        hideFromScreenshots.value = prefs.hideFromScreenshots
+        // Came back from "Display over other apps" after switching the dimmer on.
+        if (pendingDim && Settings.canDrawOverlays(this)) { pendingDim = false; setDim(true) }
         if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
     }
 
@@ -183,6 +214,38 @@ class MainActivity : ComponentActivity() {
         return enabled.split(':').any { android.content.ComponentName.unflattenFromString(it) == me }
     }
 
+    private var pendingDim = false
+
+    /** The dimmer lives in the foreground service, so it keeps working in other apps. */
+    private fun setDim(on: Boolean) {
+        if (on && !Settings.canDrawOverlays(this)) {
+            pendingDim = true
+            Toast.makeText(this, R.string.dim_needs_overlay, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return
+        }
+        if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val ok = VolumeService.start(this, if (on) VolumeService.ACTION_DIM_ON else VolumeService.ACTION_DIM_OFF)
+        if (!ok) Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+        if (!on && !prefs.serviceWanted) window.decorView.postDelayed({ engine.start() }, 500)
+    }
+
+    private fun openExtraDim() {
+        runCatching { startActivity(Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS")) }
+            .onFailure { openAccessibilitySettings() }
+    }
+
+    private fun setHideFromScreenshots(on: Boolean) {
+        prefs.hideFromScreenshots = on
+        hideFromScreenshots.value = on
+        dimmer.refresh()
+        if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
+    }
+
     private fun setOverlay(on: Boolean) {
         prefs.overlayWanted = on
         if (on && !Settings.canDrawOverlays(this)) {
@@ -201,6 +264,7 @@ class MainActivity : ComponentActivity() {
         (application as Volume100App).uiVisible = false
         if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
+        dimmer.removeListener(dimListener)
         tone.stop() // never leave the test tone running in the background
         tonePlaying.value = false
         super.onStop()
@@ -259,6 +323,9 @@ private fun VolumeScreen(
     onOverlay: (Boolean) -> Unit,
     keys: KeysUi,
     onMode: (String) -> Unit,
+    dim: DimmerUi,
+    hideFromScreenshots: Boolean,
+    onHideFromScreenshots: (Boolean) -> Unit,
 ) {
     Column(
         Modifier
@@ -290,10 +357,13 @@ private fun VolumeScreen(
                 HorizontalDivider()
                 SwitchRow(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
                 HorizontalDivider()
+                SwitchRow(stringResource(R.string.secure_switch), stringResource(R.string.secure_switch_help), hideFromScreenshots, onHideFromScreenshots)
+                HorizontalDivider()
                 Text(stringResource(R.string.tile_help), style = MaterialTheme.typography.bodySmall)
             }
         }
         KeysCard(keys)
+        DimmerCard(dim)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleSmall)

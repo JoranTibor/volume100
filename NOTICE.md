@@ -16,10 +16,15 @@ link, original file). Keep the original copyright and license notices.
 | [granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) | Rzuss (Granular Volume) | GPL-3.0 | Effect strategy interface with control tracking; DynamicsProcessing as a pure gain block on the global session; reading the real curve with `AudioManager.getStreamVolumeDb`; quiet zone below the lowest hardware step; safety rule that the digital gain never exceeds one hardware gap (and stopping never makes it louder); foreground service of type specialUse; boot/update receiver that only restarts when the user had it on and never crashes on a refused start | `app/.../audio/AttenuationEffect.kt`, `app/.../audio/DynamicsProcessingEffect.kt`, `app/.../audio/DeviceCurveReader.kt`, `app/.../service/VolumeService.kt`, `app/.../service/BootReceiver.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
 | [VolumeLockr](https://github.com/xunnv/VolumeLockr) | xunnv | GPL-3.0 | Idea: start the engine about 60 s after boot because the audio system is still starting | `app/.../service/VolumeService.kt` |
 | [DhwaniControl](https://f-droid.org/packages/io.github.rajnishkmehta.dhwanicontrol/) | rajnishkmehta | Apache-2.0 | Idea: quick settings tile and floating button for broken buttons (edge swipe still planned) | `app/.../service/VolumeTileService.kt`, `app/.../overlay/FloatingControl.kt` |
+| [Red Moon](https://github.com/LibreShift/red-moon) | LibreShift contributors (based on Shades, MIT) | GPL-3.0-or-later | Idea: dim below the lowest brightness with a see-through overlay, with an optional warm (red) filter. No code copied | `core/.../DimFilter.kt`, `app/.../overlay/ScreenDimmer.kt` |
+| [MidnightBeam](https://github.com/MadeinTaly/midnightbeam) | MadeinTaly | MIT | Idea: click-through dimming overlay with live strength and colour temperature. No code copied | `app/.../overlay/ScreenDimmer.kt` |
 
 Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
 which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT
 license requires.
+
+The screen dimmer is our own design. Features were compared with dimmer apps in the Play Store,
+but no name, text, artwork or code from closed-source apps is used.
 
 granular-volume asks that modified versions use their own name and icon. This app therefore does
 not use the names "Quiet Dial" or "Granular Volume" or their artwork.

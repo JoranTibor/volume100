@@ -23,7 +23,9 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import app.volume100.Volume100App
 import app.volume100.audio.VolumeEngine
+import app.volume100.service.VolumeService
 import app.volume100.settings.Prefs
 import kotlin.math.abs
 
@@ -33,6 +35,7 @@ import kotlin.math.abs
  *   left or right edge and it tucks away into a thin handle; tap or pull the handle to bring it back.
  * - the **panel**: [-] slider [+] with the percentage, shown near the top when you tap the bubble or
  *   the handle. Hold - or + to keep stepping. It closes by itself after a few seconds.
+ *   The moon button turns the screen dimmer on and off.
  *
  * @param showBubble false = panel only (opened from the tile, notification or hardware keys)
  */
@@ -49,6 +52,10 @@ class FloatingControl(
     private val density = context.resources.displayMetrics.density
     private fun dp(v: Int) = (v * density).toInt()
     private val screenW get() = context.resources.displayMetrics.widthPixels
+    private val dimmer = (context.applicationContext as Volume100App).dimmer
+
+    /** FLAG_SECURE: Android leaves these windows out of screenshots and screen recordings. */
+    val secure: Boolean = prefs.hideFromScreenshots
 
     private val bubbleSize = dp(56)
     private val handleW = dp(14)
@@ -58,7 +65,8 @@ class FloatingControl(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            (if (secure) WindowManager.LayoutParams.FLAG_SECURE else 0),
         PixelFormat.TRANSLUCENT,
     )
 
@@ -107,16 +115,32 @@ class FloatingControl(
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(8), dp(6), dp(8), dp(6))
-        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xE8202020.toInt()) }
+        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xF5202020.toInt()) }
     }
     private var panelAdded = false
     private val hideRunnable = Runnable { hidePanel() }
+
+    private val dimButton = TextView(context).apply {
+        text = "☾"
+        textSize = 20f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(2), 0, dp(2), 0) }
+        contentDescription = "Dimmer"
+        setOnClickListener {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            VolumeService.start(context, if (dimmer.isShowing) VolumeService.ACTION_DIM_OFF else VolumeService.ACTION_DIM_ON)
+            handler.postDelayed({ styleDimButton() }, 150)
+            scheduleHide()
+        }
+    }
 
     init {
         panel.addView(repeatButton("−", -1))
         panel.addView(seek)
         panel.addView(repeatButton("+", +1))
         panel.addView(label)
+        panel.addView(dimButton)
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -143,6 +167,15 @@ class FloatingControl(
         panelAdded = false
     }
 
+    private fun styleDimButton() {
+        val on = dimmer.isShowing
+        dimButton.setTextColor(if (on) 0xFF202020.toInt() else 0xFFFFFFFF.toInt())
+        dimButton.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            if (on) setColor(0xFFFFB74D.toInt()) else { setColor(0x00000000); setStroke(dp(1), 0x80FFFFFF.toInt()) }
+        }
+    }
+
     fun update(percent: Int) {
         bubble.text = if (dockSide == 0) "$percent%" else ""
         label.text = "$percent%"
@@ -152,7 +185,10 @@ class FloatingControl(
     fun showPanel() {
         if (!panelAdded) {
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
+            styleDimButton()
             panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
+            // The bubble would show the same number twice; hide it while the panel is open.
+            if (panelAdded && bubbleAdded) bubble.visibility = View.INVISIBLE
         }
         scheduleHide()
     }
@@ -160,6 +196,7 @@ class FloatingControl(
     private fun hidePanel() {
         if (panelAdded) runCatching { wm.removeView(panel) }
         panelAdded = false
+        bubble.visibility = View.VISIBLE
         if (!showBubble) onClosed()
     }
 

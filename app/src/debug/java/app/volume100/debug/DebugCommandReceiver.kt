@@ -18,6 +18,8 @@ import app.volume100.settings.Prefs
  *   ... --es cmd sweep --ei cycles 5 --ei delayMs 20
  *   ... --es cmd service --es value on|off      ... --es cmd overlay --es value on|off
  *   ... --es cmd mode --es value global|per_app ... --es cmd keys --es value on|off --ei step 2
+ *   ... --es cmd dim --es value on|off --ei level 60 --ei warm 30 --es keepOn true|false
+ *   ... --es cmd secure --es value on|off   (FLAG_SECURE on our overlay windows)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -50,6 +52,21 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 prefs.keysWanted = value == "on"
                 prefs.keyStep = intent.getIntExtra("step", prefs.keyStep)
             }
+            "dim" -> {
+                if (intent.hasExtra("level")) prefs.dimLevel = intent.getIntExtra("level", prefs.dimLevel)
+                if (intent.hasExtra("warm")) prefs.warmLevel = intent.getIntExtra("warm", prefs.warmLevel)
+                intent.getStringExtra("keepOn")?.let { prefs.dimKeepScreenOn = it == "true" }
+                when (value) {
+                    "on" -> VolumeService.start(context, VolumeService.ACTION_DIM_ON)
+                    "off" -> VolumeService.start(context, VolumeService.ACTION_DIM_OFF)
+                    else -> VolumeService.start(context, VolumeService.ACTION_DIM_REFRESH)
+                }
+            }
+            "secure" -> {
+                prefs.hideFromScreenshots = value == "on"
+                app.dimmer.refresh()
+                VolumeService.start(context, VolumeService.ACTION_REFRESH_OVERLAY)
+            }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")
         }
@@ -72,7 +89,10 @@ class DebugCommandReceiver : BroadcastReceiver() {
             TAG,
             "state percent=${s.percent} wantIndex=${s.target.systemIndex} realIndex=${am.getStreamVolume(AudioManager.STREAM_MUSIC)} " +
                 "gainDb=${"%.2f".format(s.target.gainDb)} effect=${s.effectName} control=${s.effectHasControl} " +
-                "mode=${s.mode} running=${s.running} service=${VolumeService.isRunning}",
+                "mode=${s.mode} running=${s.running} service=${VolumeService.isRunning} " +
+                "dim=${(context.applicationContext as Volume100App).dimmer.isShowing} dimLevel=${Prefs(context).dimLevel} " +
+                "warm=${Prefs(context).warmLevel} maxDim=${(context.applicationContext as Volume100App).dimmer.maxDimPercent} " +
+                "secure=${Prefs(context).hideFromScreenshots}",
         )
     }
 

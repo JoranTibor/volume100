@@ -53,6 +53,31 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_STEP, 2)
         set(v) = sp.edit().putInt(KEY_STEP, v).apply()
 
+    /** Screen dimmer is on (only while the service runs; not restarted after a reboot). */
+    var dimWanted: Boolean
+        get() = sp.getBoolean(KEY_DIM, false)
+        set(v) = sp.edit().putBoolean(KEY_DIM, v).apply()
+
+    /** How much darker than the current brightness, 0..100 (Android caps it at about 80). */
+    var dimLevel: Int
+        get() = sp.getInt(KEY_DIM_LEVEL, 40)
+        set(v) = sp.edit().putInt(KEY_DIM_LEVEL, v).apply()
+
+    /** Warm (blue light) filter strength, 0..100. */
+    var warmLevel: Int
+        get() = sp.getInt(KEY_WARM, 0)
+        set(v) = sp.edit().putInt(KEY_WARM, v).apply()
+
+    /** Keep the screen on while dimming is on. */
+    var dimKeepScreenOn: Boolean
+        get() = sp.getBoolean(KEY_KEEP_ON, false)
+        set(v) = sp.edit().putBoolean(KEY_KEEP_ON, v).apply()
+
+    /** Mark our floating windows as secure, so screenshots and screen recordings leave them out. */
+    var hideFromScreenshots: Boolean
+        get() = sp.getBoolean(KEY_SECURE, false)
+        set(v) = sp.edit().putBoolean(KEY_SECURE, v).apply()
+
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -66,5 +91,10 @@ class Prefs(context: Context) {
         private const val KEY_DOCK = "dock_side"
         private const val KEY_KEYS = "keys_wanted"
         private const val KEY_STEP = "key_step"
+        private const val KEY_DIM = "dim_wanted"
+        private const val KEY_DIM_LEVEL = "dim_level"
+        private const val KEY_WARM = "warm_level"
+        private const val KEY_KEEP_ON = "dim_keep_screen_on"
+        private const val KEY_SECURE = "hide_from_screenshots"
     }
 }
