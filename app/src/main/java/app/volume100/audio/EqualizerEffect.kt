@@ -14,14 +14,14 @@ import kotlin.math.roundToInt
  * Fallback when DynamicsProcessing is missing. Range is limited by the device (often about -15 dB),
  * so the quiet zone below the lowest hardware step may be shallower.
  */
-class EqualizerEffect : AttenuationEffect {
+class EqualizerEffect(private val session: Int = AttenuationEffect.GLOBAL_SESSION) : AttenuationEffect {
 
     override val name = "Equalizer"
     override var onControlChanged: ((granted: Boolean) -> Unit)? = null
     private var eq: Equalizer? = null
 
     override fun initialize(): Boolean = try {
-        eq = Equalizer(AttenuationEffect.PRIORITY, AttenuationEffect.GLOBAL_SESSION).also {
+        eq = Equalizer(AttenuationEffect.PRIORITY, session).also {
             it.enabled = true
             it.setControlStatusListener { _, granted -> onControlChanged?.invoke(granted) }
         }

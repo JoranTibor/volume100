@@ -63,6 +63,9 @@ class MainActivity : ComponentActivity() {
     private val prefs by lazy { Prefs(this) }
     private val serviceOn = mutableStateOf(false)
     private val overlayOn = mutableStateOf(false)
+    private val keysWanted = mutableStateOf(false)
+    private val keysEnabled = mutableStateOf(false)
+    private val keyStep = mutableStateOf(2)
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -85,6 +88,15 @@ class MainActivity : ComponentActivity() {
                             onService = ::setService,
                             overlayOn = overlayOn.value,
                             onOverlay = ::setOverlay,
+                            keys = KeysUi(
+                                wanted = keysWanted.value,
+                                serviceEnabled = keysEnabled.value,
+                                step = keyStep.value,
+                                onWanted = ::setKeys,
+                                onStep = { prefs.keyStep = it; keyStep.value = it },
+                                openSettings = ::openAccessibilitySettings,
+                            ),
+                            onMode = engine::setMode,
                         )
                     }
                 }
@@ -104,6 +116,9 @@ class MainActivity : ComponentActivity() {
     private fun refreshControls() {
         serviceOn.value = prefs.serviceWanted && VolumeService.isRunning
         overlayOn.value = prefs.overlayWanted && Settings.canDrawOverlays(this)
+        keysWanted.value = prefs.keysWanted
+        keysEnabled.value = isKeyServiceEnabled()
+        keyStep.value = prefs.keyStep
         if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
     }
 
@@ -124,6 +139,22 @@ class MainActivity : ComponentActivity() {
         }
         serviceOn.value = on
         overlayOn.value = prefs.overlayWanted
+    }
+
+    private fun setKeys(on: Boolean) {
+        prefs.keysWanted = on
+        keysWanted.value = on
+        if (on && !isKeyServiceEnabled()) openAccessibilitySettings()
+    }
+
+    private fun openAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    }
+
+    private fun isKeyServiceEnabled(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        val me = android.content.ComponentName(this, app.volume100.service.VolumeKeyService::class.java)
+        return enabled.split(':').any { android.content.ComponentName.unflattenFromString(it) == me }
     }
 
     private fun setOverlay(on: Boolean) {
@@ -192,6 +223,8 @@ private fun VolumeScreen(
     onService: (Boolean) -> Unit,
     overlayOn: Boolean,
     onOverlay: (Boolean) -> Unit,
+    keys: KeysUi,
+    onMode: (String) -> Unit,
 ) {
     Column(
         Modifier
@@ -202,16 +235,16 @@ private fun VolumeScreen(
     ) {
         Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleMedium)
         Text("${s.percent}%", fontSize = 64.sp)
-        Slider(
-            value = s.percent.toFloat(),
-            onValueChange = { onPercent(it.roundToInt()) },
-            valueRange = 0f..100f,
-            steps = 99,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { onStep(-1) }) { Text(stringResource(R.string.step_down)) }
-            Button(onClick = { onStep(+1) }) { Text(stringResource(R.string.step_up)) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { onStep(-1) }) { Text("−") }
+            Slider(
+                value = s.percent.toFloat(),
+                onValueChange = { onPercent(it.roundToInt()) },
+                valueRange = 0f..100f,
+                steps = 99,
+                modifier = Modifier.weight(1f),
+            )
+            Button(onClick = { onStep(+1) }) { Text("+") }
         }
         OutlinedButton(onClick = onToggleTone) {
             Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
@@ -224,6 +257,14 @@ private fun VolumeScreen(
                 SwitchRow(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
                 HorizontalDivider()
                 Text(stringResource(R.string.tile_help), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        KeysCard(keys)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleSmall)
+                ChoiceRow(stringResource(R.string.mode_global), stringResource(R.string.mode_global_help), s.mode == Prefs.MODE_GLOBAL) { onMode(Prefs.MODE_GLOBAL) }
+                ChoiceRow(stringResource(R.string.mode_per_app), stringResource(R.string.mode_per_app_help), s.mode == Prefs.MODE_PER_APP) { onMode(Prefs.MODE_PER_APP) }
             }
         }
         if (s.effectName != null && !s.effectHasControl) {
@@ -257,5 +298,54 @@ private fun SwitchRow(title: String, help: String, checked: Boolean, onChange: (
             Text(help, style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Everything the "hardware buttons" card needs. */
+data class KeysUi(
+    val wanted: Boolean,
+    val serviceEnabled: Boolean,
+    val step: Int,
+    val onWanted: (Boolean) -> Unit,
+    val onStep: (Int) -> Unit,
+    val openSettings: () -> Unit,
+)
+
+@Composable
+private fun KeysCard(k: KeysUi) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.keys_title), style = MaterialTheme.typography.titleSmall)
+            // Prominent disclosure, required by Google Play for accessibility use outside disability apps.
+            Text(stringResource(R.string.keys_disclosure), style = MaterialTheme.typography.bodySmall)
+            SwitchRow(stringResource(R.string.keys_switch), stringResource(R.string.keys_switch_help), k.wanted, k.onWanted)
+            if (k.wanted) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.keys_step))
+                    listOf(1, 2, 5).forEach { n ->
+                        if (n == k.step) Button(onClick = { k.onStep(n) }) { Text("$n%") }
+                        else OutlinedButton(onClick = { k.onStep(n) }) { Text("$n%") }
+                    }
+                }
+                if (!k.serviceEnabled) {
+                    Text(stringResource(R.string.keys_not_enabled), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.keys_restricted_help), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = k.openSettings) { Text(stringResource(R.string.keys_open_settings)) }
+                } else {
+                    Text(stringResource(R.string.keys_enabled), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, help: String, selected: Boolean, onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.RadioButton(selected = selected, onClick = onClick)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(help, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }

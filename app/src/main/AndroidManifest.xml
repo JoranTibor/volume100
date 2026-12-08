@@ -18,7 +18,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Phase 3 adds the optional AccessibilityService for the hardware buttons. -->
 
     <application
         android:name=".Volume100App"
@@ -59,6 +58,21 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
+        </service>
+
+        <!-- Phase 3, optional: hardware volume buttons in fine steps. Off until the user turns it
+             on in Android's accessibility settings after reading the in-app explanation. -->
+        <service
+            android:name=".service.VolumeKeyService"
+            android:exported="true"
+            android:label="@string/key_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/volume_key_service" />
         </service>
 
         <receiver

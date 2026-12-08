@@ -25,4 +25,21 @@
     <string name="overlay_switch_help">A round button above other apps. Tap for the slider, drag to move it.</string>
     <string name="overlay_permission_needed">Allow "Display over other apps" for Volume100, then come back.</string>
     <string name="tile_help">Quick settings tile: swipe down twice, tap the pencil and drag "Volume" into your tiles.</string>
+    <string name="mode_title">How fine steps are made</string>
+    <string name="mode_global">All sound at once (recommended)</string>
+    <string name="mode_global_help">One effect on everything the phone plays. Works with every app on this phone.</string>
+    <string name="mode_per_app">Per app (backup for newer Android)</string>
+    <string name="mode_per_app_help">The official route: only apps that announce their sound (Spotify, most music players) get fine steps. Use this if fine steps stop working after an Android update. Start music after switching.</string>
+    <string name="keys_title">Hardware volume buttons (optional)</string>
+    <string name="keys_disclosure" formatted="false">Volume100 can take over the volume buttons so each press moves media volume by 1, 2 or 5%. For this Android asks you to turn on an accessibility service. It only sees presses of the two volume buttons: it cannot read the screen, what you type or anything else, and nothing is stored or sent. Works while the screen is on; during calls and ringing the buttons work as normal.</string>
+    <string name="keys_switch">Use the volume buttons for fine steps</string>
+    <string name="keys_switch_help">Turn off any time, here or in Android settings.</string>
+    <string name="keys_step">Step per press:</string>
+    <string name="keys_not_enabled">Not active yet: turn on "Volume100 buttons" in Accessibility.</string>
+    <string name="keys_restricted_help">Is it greyed out? Go to Settings > Apps > Volume100, tap ⋮ (top right) and choose "Allow restricted settings". Android asks this for apps not from the Play Store.</string>
+    <string name="keys_open_settings">Open accessibility settings</string>
+    <string name="keys_enabled">Active. Press a volume button to try it.</string>
+    <string name="key_service_label">Volume100 buttons</string>
+    <string name="key_service_summary" formatted="false">Volume buttons in fine 1/2/5% steps</string>
+    <string name="key_service_description">Lets the volume buttons change media volume in fine steps. Only the volume buttons are read; nothing else on your screen.</string>
 </resources>

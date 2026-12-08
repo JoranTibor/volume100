@@ -10,8 +10,8 @@ package app.volume100.audio
 import android.media.audiofx.DynamicsProcessing
 import android.util.Log
 
-/** Main effect: flat, uncoloured gain over the whole output mix. API 28+. */
-class DynamicsProcessingEffect : AttenuationEffect {
+/** Main effect: flat, uncoloured gain, on the whole output mix (session 0) or on one app's session. API 28+. */
+class DynamicsProcessingEffect(private val session: Int = AttenuationEffect.GLOBAL_SESSION) : AttenuationEffect {
 
     override val name = "DynamicsProcessing"
     override var onControlChanged: ((granted: Boolean) -> Unit)? = null
@@ -26,7 +26,7 @@ class DynamicsProcessingEffect : AttenuationEffect {
             /* postEqInUse */ false, /* postEqBandCount */ 0,
             /* limiterInUse */ false,
         ).build()
-        dp = DynamicsProcessing(AttenuationEffect.PRIORITY, AttenuationEffect.GLOBAL_SESSION, config).also {
+        dp = DynamicsProcessing(AttenuationEffect.PRIORITY, session, config).also {
             it.enabled = true
             it.setControlStatusListener { _, granted -> onControlChanged?.invoke(granted) }
         }
