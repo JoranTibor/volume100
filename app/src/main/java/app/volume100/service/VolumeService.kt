@@ -71,7 +71,10 @@ class VolumeService : Service() {
     }
 
     private val clockReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = checkDimTimers()
+        override fun onReceive(context: Context, intent: Intent) {
+            // Screen off: close the slider bar, so it is not "still open" (invisible) after unlocking.
+            if (intent.action == Intent.ACTION_SCREEN_OFF) floating?.closePanel() else checkDimTimers()
+        }
     }
 
     private fun checkDimTimers() {
@@ -155,6 +158,7 @@ class VolumeService : Service() {
             this, clockReceiver,
             IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
             },

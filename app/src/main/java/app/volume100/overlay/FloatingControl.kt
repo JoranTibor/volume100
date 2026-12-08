@@ -279,6 +279,12 @@ class FloatingControl(
         scheduleHide()
     }
 
+    /** Closes the slider bar if it is open (the bubble stays). */
+    fun closePanel() {
+        handler.removeCallbacks(hideRunnable)
+        if (panelAdded) hidePanel()
+    }
+
     private fun hidePanel() {
         if (panelAdded) runCatching { wm.removeView(panel) }
         panelAdded = false
