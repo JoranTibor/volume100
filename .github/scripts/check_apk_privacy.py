@@ -5,7 +5,8 @@
   - another app could start a part of the app that is not in allowed-exported.txt
   - an accessibility service asks for more than filtering keys (screen content, gestures, ...)
   - EmojiCompat would contact the Google Play font service at start-up
-Usage: check_apk_privacy.py <aapt2> <apk> <privacy-dir>
+Usage: check_apk_privacy.py <aapt2> <apk> <privacy-dir> debug|release
+In a release build, parts marked debug-only in allowed-exported.txt are not allowed.
 """
 import re
 import subprocess
@@ -145,7 +146,15 @@ def check_accessibility():
 if __name__ == "__main__":
     AAPT2, APK, privacy_dir = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     check_permissions(set(read_list(privacy_dir / "allowed-permissions.txt")))
-    check_manifest(set(read_list(privacy_dir / "allowed-exported.txt")))
+    variant = sys.argv[4] if len(sys.argv) > 4 else "debug"
+    exported = set()
+    for line in read_list(privacy_dir / "allowed-exported.txt"):
+        parts = line.split()
+        if "debug-only" in parts[1:] and variant != "debug":
+            continue
+        exported.add(parts[0])
+    print(f"Checking {APK} ({variant})")
+    check_manifest(exported)
     check_accessibility()
     if errors:
         for e in errors:

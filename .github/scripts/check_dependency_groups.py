@@ -11,8 +11,12 @@ allowed = [l.split("#", 1)[0].strip() for l in Path(sys.argv[1]).read_text().spl
 allowed = [a for a in allowed if a]
 
 
-def ok(group):
+def ok(group, artifact=None):
     for a in allowed:
+        if ":" in a:
+            if artifact is not None and a == f"{group}:{artifact}":
+                return True
+            continue
         if a.endswith(".*") and (group == a[:-2] or group.startswith(a[:-1])):
             return True
         if group == a:
@@ -27,10 +31,10 @@ for f in sys.argv[2:]:
         if m:
             libs.add((m.group(1), m.group(2)))
 
-bad = sorted({g for g, _ in libs if not ok(g)})
+bad = sorted({f"{g}:{a}" for g, a in libs if not ok(g, a)})
 print(f"{len(libs)} libraries from {len({g for g, _ in libs})} groups:")
 for g, a in sorted(libs):
-    print(f"  {'ok ' if ok(g) else 'NEW'} {g}:{a}")
+    print(f"  {'ok ' if ok(g, a) else 'NEW'} {g}:{a}")
 for g in bad:
-    print(f"::error::Library publisher not on the allowed list: {g}")
+    print(f"::error::Library not on the allowed list: {g}")
 sys.exit(1 if bad else 0)
