@@ -23,11 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -182,8 +180,10 @@ fun MoreInfo(text: String) {
     }
 }
 
-/** Slider without the extra dot at the end of the track. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The one slider style of the app. (Hiding the small end dot needs the state-based Slider of this
+ * Material version, which does not fit our value-based screens; left as is.)
+ */
 @Composable
 fun CleanSlider(
     value: Float,
@@ -196,7 +196,6 @@ fun CleanSlider(
         onValueChange = onValueChange,
         valueRange = valueRange,
         modifier = modifier,
-        track = { state -> SliderDefaults.Track(sliderState = state, drawStopIndicator = null) },
     )
 }
 
