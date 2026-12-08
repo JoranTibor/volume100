@@ -20,7 +20,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -83,21 +82,25 @@ class FloatingControl(
 
     // ---------- panel ----------
 
+    // Fixed width (most of the screen) so the slider, buttons and percentage always fit on one line.
     private val panelParams = overlayParams().apply {
+        width = (context.resources.displayMetrics.widthPixels * 0.9f).toInt()
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        y = dp(64)
+        y = dp(56)
     }
 
     private val label = TextView(context).apply {
         textSize = 18f
         setTextColor(0xFFFFFFFF.toInt())
-        minWidth = dp(52)
+        isSingleLine = true // "100%" must never wrap into "1/0/0/%"
+        minWidth = dp(60)
         gravity = Gravity.CENTER
+        setPadding(dp(4), 0, dp(8), 0)
     }
 
     private val seek = SeekBar(context).apply {
         max = 100
-        layoutParams = LinearLayout.LayoutParams(dp(190), LinearLayout.LayoutParams.WRAP_CONTENT)
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
     }
 
     private val panel = LinearLayout(context).apply {
@@ -148,8 +151,7 @@ class FloatingControl(
 
     fun showPanel() {
         if (!panelAdded) {
-            // Open the panel at the height of the bubble, so it appears where you are looking.
-            if (showBubble) panelParams.y = (bubbleParams.y - dp(4)).coerceAtLeast(dp(24))
+            // Always near the top, like Android's own volume popup, so it does not cover the bubble.
             panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
         }
         scheduleHide()
@@ -280,12 +282,16 @@ class FloatingControl(
         }
     }
 
-    /** A button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
-    private fun repeatButton(text: String, delta: Int): Button = Button(context).apply {
+    /** A round button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
+    private fun repeatButton(text: String, delta: Int): TextView = TextView(context).apply {
         this.text = text
-        textSize = 20f
-        minWidth = dp(48)
-        minimumWidth = dp(48)
+        textSize = 24f
+        gravity = Gravity.CENTER
+        includeFontPadding = false // keeps the symbol optically centred in the circle
+        setTextColor(0xFF202020.toInt())
+        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE0E0E0.toInt()) }
+        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(4), 0, dp(4), 0) }
+        contentDescription = if (delta < 0) "−1%" else "+1%"
         val repeat = object : Runnable {
             override fun run() {
                 engine.step(delta)

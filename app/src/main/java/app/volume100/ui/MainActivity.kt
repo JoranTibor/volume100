@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -108,6 +111,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as Volume100App).uiVisible = true
         engine.start() // no-op when already running (e.g. by the service)
         engine.recheckDevice() // output may have changed (headphones) while we were away
         engine.addListener(listener)
@@ -194,6 +198,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        (application as Volume100App).uiVisible = false
+        if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
         tone.stop() // never leave the test tone running in the background
         tonePlaying.value = false
@@ -263,16 +269,16 @@ private fun VolumeScreen(
     ) {
         Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleMedium)
         Text("${s.percent}%", fontSize = 64.sp)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { onStep(-1) }) { Text("−") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StepButton("−", "−1%") { onStep(-1) }
+            // No "steps": with 99 steps Material draws 99 tick marks on the track. We round instead.
             Slider(
                 value = s.percent.toFloat(),
                 onValueChange = { onPercent(it.roundToInt()) },
                 valueRange = 0f..100f,
-                steps = 99,
                 modifier = Modifier.weight(1f),
             )
-            Button(onClick = { onStep(+1) }) { Text("+") }
+            StepButton("+", "+1%") { onStep(+1) }
         }
         OutlinedButton(onClick = onToggleTone) {
             Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
@@ -348,11 +354,12 @@ private fun KeysCard(k: KeysUi) {
             Text(stringResource(R.string.keys_disclosure), style = MaterialTheme.typography.bodySmall)
             SwitchRow(stringResource(R.string.keys_switch), stringResource(R.string.keys_switch_help), k.wanted, k.onWanted)
             if (k.wanted) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.keys_step))
+                Text(stringResource(R.string.keys_step))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(1, 2, 5).forEach { n ->
-                        if (n == k.step) Button(onClick = { k.onStep(n) }) { Text("$n%") }
-                        else OutlinedButton(onClick = { k.onStep(n) }) { Text("$n%") }
+                        val m = Modifier.weight(1f)
+                        if (n == k.step) Button(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
+                        else OutlinedButton(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
                     }
                 }
                 if (!k.serviceEnabled) {
@@ -391,4 +398,17 @@ private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
         confirmButton = { Button(onClick = { onResult(true) }) { Text(stringResource(R.string.keys_consent_agree)) } },
         dismissButton = { OutlinedButton(onClick = { onResult(false) }) { Text(stringResource(R.string.keys_consent_decline)) } },
     )
+}
+
+/** Round button with a centred, large symbol. */
+@Composable
+private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
+    androidx.compose.material3.FilledTonalIconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(52.dp)
+            .semantics { contentDescription = description },
+    ) {
+        Text(symbol, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
 }
