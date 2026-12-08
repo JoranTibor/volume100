@@ -12,6 +12,7 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
   onder elkaar, minder doorzichtig, dikkere schuifbalken en blijft 8 seconden staan.
 - Duidelijkere koppen, ruimte tussen tekst en schakelaars, uitfaden als Uit / 30 s / 1 min / 2 min,
   lange uitleg achter "Meer uitleg", toestelcheck als nette lijst.
+- De balk sluit nu ook als het scherm uitgaat; na ontgrendelen opent het app-icoon dan weer de balk.
 
 ## 8 december 2026 (testversie 5 en 6)
 
