@@ -1,0 +1,7 @@
+# Parts of the app that other apps (or Android) may start. CI fails on any other exported part.
+# Format: class name, then what protects it.
+app.volume100.ui.MainActivity                 # launcher screen; reads nothing from outside
+app.volume100.service.VolumeTileService       # only Android may bind (BIND_QUICK_SETTINGS_TILE)
+app.volume100.service.VolumeKeyService        # only Android may bind (BIND_ACCESSIBILITY_SERVICE)
+app.volume100.service.BootReceiver            # BOOT_COMPLETED / MY_PACKAGE_REPLACED, only Android sends these
+androidx.profileinstaller.ProfileInstallReceiver  # AndroidX; protected by the DUMP permission (adb only)
