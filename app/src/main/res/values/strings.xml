@@ -58,6 +58,4 @@
     <string name="dim_needs_overlay">Allow "Display over other apps" for Volume100 and come back.</string>
     <string name="dim_off_action">Dimmer off</string>
     <string name="notification_dim_on">Screen dimmed %1$d%%</string>
-    <string name="secure_switch">Hide from screenshots</string>
-    <string name="secure_switch_help">The floating button and slider are left out of screenshots and screen recordings.</string>
 </resources>

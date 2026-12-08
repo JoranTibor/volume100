@@ -116,7 +116,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 23 | Maanknop | Open de schuif via de zwevende knop, tik op ☾ | Dimmer gaat aan/uit; de maan kleurt oranje als hij aan staat |
 | 24 | Melding | Trek het meldingenmenu omlaag | Melding zegt "Scherm gedimd ..%" en heeft de knop **Dimmer uit** |
 | 25 | Scherm aan | Zet **Scherm aan houden** aan en leg de telefoon 3 minuten weg | Scherm blijft aan (gedimd) |
-| 26 | Screenshot | Zet **Verbergen in screenshots** aan, maak een screenshot met de zwevende knop zichtbaar | Knop staat niet op de screenshot (en er staat geen zwart vlak voor in de plaats) |
+| 26 | Screenshot | Veeg de zwevende knop naar de rand en maak een screenshot | Alleen het dunne lipje staat op de screenshot. (Android laat apps hun knop niet uit screenshots weglaten; "beveiligd" maakte er een zwart vlak van) |
 
 ### Terugmelden
 

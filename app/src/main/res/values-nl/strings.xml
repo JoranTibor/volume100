@@ -54,6 +54,4 @@
     <string name="dim_needs_overlay">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>
     <string name="dim_off_action">Dimmer uit</string>
     <string name="notification_dim_on">Scherm gedimd %1$d%%</string>
-    <string name="secure_switch">Verbergen in screenshots</string>
-    <string name="secure_switch_help">De zwevende knop en schuif komen niet in screenshots en schermopnames.</string>
 </resources>

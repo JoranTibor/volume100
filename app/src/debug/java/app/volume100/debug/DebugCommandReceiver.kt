@@ -19,7 +19,6 @@ import app.volume100.settings.Prefs
  *   ... --es cmd service --es value on|off      ... --es cmd overlay --es value on|off
  *   ... --es cmd mode --es value global|per_app ... --es cmd keys --es value on|off --ei step 2
  *   ... --es cmd dim --es value on|off --ei level 60 --ei warm 30 --es keepOn true|false
- *   ... --es cmd secure --es value on|off   (FLAG_SECURE on our overlay windows)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -62,11 +61,6 @@ class DebugCommandReceiver : BroadcastReceiver() {
                     else -> VolumeService.start(context, VolumeService.ACTION_DIM_REFRESH)
                 }
             }
-            "secure" -> {
-                prefs.hideFromScreenshots = value == "on"
-                app.dimmer.refresh()
-                VolumeService.start(context, VolumeService.ACTION_REFRESH_OVERLAY)
-            }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")
         }
@@ -91,8 +85,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "gainDb=${"%.2f".format(s.target.gainDb)} effect=${s.effectName} control=${s.effectHasControl} " +
                 "mode=${s.mode} running=${s.running} service=${VolumeService.isRunning} " +
                 "dim=${(context.applicationContext as Volume100App).dimmer.isShowing} dimLevel=${Prefs(context).dimLevel} " +
-                "warm=${Prefs(context).warmLevel} maxDim=${(context.applicationContext as Volume100App).dimmer.maxDimPercent} " +
-                "secure=${Prefs(context).hideFromScreenshots}",
+                "warm=${Prefs(context).warmLevel} maxDim=${(context.applicationContext as Volume100App).dimmer.maxDimPercent}",
         )
     }
 

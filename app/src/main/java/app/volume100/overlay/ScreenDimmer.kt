@@ -51,7 +51,7 @@ class ScreenDimmer(private val context: Context) {
         val layer = DimFilter.layer(prefs.dimLevel, prefs.warmLevel, maxAlpha)
         val v = view ?: View(context).also { view = it }
         v.setBackgroundColor(layer.argb)
-        val params = params(layer.alpha, prefs.dimKeepScreenOn, prefs.hideFromScreenshots)
+        val params = params(layer.alpha, prefs.dimKeepScreenOn)
         val ok = runCatching {
             if (v.isAttachedToWindow || v.parent != null) wm.updateViewLayout(v, params) else wm.addView(v, params)
         }.isSuccess
@@ -69,7 +69,7 @@ class ScreenDimmer(private val context: Context) {
     /** Apply changed settings if dimming is on. */
     fun refresh() { if (isShowing) show() }
 
-    private fun params(alpha: Float, keepOn: Boolean, secure: Boolean) = WindowManager.LayoutParams(
+    private fun params(alpha: Float, keepOn: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -77,8 +77,7 @@ class ScreenDimmer(private val context: Context) {
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            (if (keepOn) WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON else 0) or
-            (if (secure) WindowManager.LayoutParams.FLAG_SECURE else 0),
+            (if (keepOn) WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON else 0),
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START

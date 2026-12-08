@@ -73,11 +73,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_KEEP_ON, false)
         set(v) = sp.edit().putBoolean(KEY_KEEP_ON, v).apply()
 
-    /** Mark our floating windows as secure, so screenshots and screen recordings leave them out. */
-    var hideFromScreenshots: Boolean
-        get() = sp.getBoolean(KEY_SECURE, false)
-        set(v) = sp.edit().putBoolean(KEY_SECURE, v).apply()
-
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -95,6 +90,5 @@ class Prefs(context: Context) {
         private const val KEY_DIM_LEVEL = "dim_level"
         private const val KEY_WARM = "warm_level"
         private const val KEY_KEEP_ON = "dim_keep_screen_on"
-        private const val KEY_SECURE = "hide_from_screenshots"
     }
 }

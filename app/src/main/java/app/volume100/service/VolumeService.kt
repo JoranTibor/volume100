@@ -140,7 +140,7 @@ class VolumeService : Service() {
     private fun showFloatingIfAllowed(forcePanel: Boolean) {
         if (!Settings.canDrawOverlays(this)) return
         val wantBubble = prefs.overlayWanted
-        floating?.let { if (it.showBubble != wantBubble || it.secure != prefs.hideFromScreenshots) removeFloating() }
+        floating?.let { if (it.showBubble != wantBubble) removeFloating() }
         val f = floating ?: FloatingControl(this, engine, prefs, wantBubble) { removeFloating() }
             .also { floating = it; it.add() }
         f.update(engine.percent)

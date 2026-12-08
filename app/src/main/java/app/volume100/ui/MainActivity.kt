@@ -75,7 +75,6 @@ class MainActivity : ComponentActivity() {
     private val dimLevel = mutableStateOf(40)
     private val warmLevel = mutableStateOf(0)
     private val dimKeepOn = mutableStateOf(false)
-    private val hideFromScreenshots = mutableStateOf(false)
     private val dimListener: () -> Unit = { dimOn.value = dimmer.isShowing }
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -123,8 +122,6 @@ class MainActivity : ComponentActivity() {
                                     { openExtraDim() }
                                 } else null,
                             ),
-                            hideFromScreenshots = hideFromScreenshots.value,
-                            onHideFromScreenshots = ::setHideFromScreenshots,
                         )
                     }
                 }
@@ -153,7 +150,6 @@ class MainActivity : ComponentActivity() {
         dimLevel.value = prefs.dimLevel
         warmLevel.value = prefs.warmLevel
         dimKeepOn.value = prefs.dimKeepScreenOn
-        hideFromScreenshots.value = prefs.hideFromScreenshots
         // Came back from "Display over other apps" after switching the dimmer on.
         if (pendingDim && Settings.canDrawOverlays(this)) { pendingDim = false; setDim(true) }
         if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
@@ -239,13 +235,6 @@ class MainActivity : ComponentActivity() {
             .onFailure { openAccessibilitySettings() }
     }
 
-    private fun setHideFromScreenshots(on: Boolean) {
-        prefs.hideFromScreenshots = on
-        hideFromScreenshots.value = on
-        dimmer.refresh()
-        if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
-    }
-
     private fun setOverlay(on: Boolean) {
         prefs.overlayWanted = on
         if (on && !Settings.canDrawOverlays(this)) {
@@ -324,8 +313,6 @@ private fun VolumeScreen(
     keys: KeysUi,
     onMode: (String) -> Unit,
     dim: DimmerUi,
-    hideFromScreenshots: Boolean,
-    onHideFromScreenshots: (Boolean) -> Unit,
 ) {
     Column(
         Modifier
@@ -356,8 +343,6 @@ private fun VolumeScreen(
                 SwitchRow(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
                 HorizontalDivider()
                 SwitchRow(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
-                HorizontalDivider()
-                SwitchRow(stringResource(R.string.secure_switch), stringResource(R.string.secure_switch_help), hideFromScreenshots, onHideFromScreenshots)
                 HorizontalDivider()
                 Text(stringResource(R.string.tile_help), style = MaterialTheme.typography.bodySmall)
             }

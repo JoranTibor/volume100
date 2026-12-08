@@ -54,8 +54,8 @@ class FloatingControl(
     private val screenW get() = context.resources.displayMetrics.widthPixels
     private val dimmer = (context.applicationContext as Volume100App).dimmer
 
-    /** FLAG_SECURE: Android leaves these windows out of screenshots and screen recordings. */
-    val secure: Boolean = prefs.hideFromScreenshots
+    // No FLAG_SECURE: tested on Android 16, it does not leave our windows out of screenshots but
+    // paints them black (and a secure dimmer turns the whole screenshot black).
 
     private val bubbleSize = dp(56)
     private val handleW = dp(14)
@@ -65,8 +65,7 @@ class FloatingControl(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            (if (secure) WindowManager.LayoutParams.FLAG_SECURE else 0),
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
     )
 
