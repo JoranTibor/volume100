@@ -9,7 +9,9 @@ terugmelden wat je zag. Je hebt geen programmeerkennis nodig. Reken op ongeveer 
 | --- | --- |
 | Uitgebracht met | Android 14 |
 | Nu | Android 16 (Motorola-update sinds september 2025) |
-| Mediastappen | Nog niet gemeten. Meestal 15; de toestelcheck in de app geeft het echte getal. |
+| Mediastappen | 15 (min 0), gemeten 8 december 2026 |
+| Curve | Door Android gemeten: stap 1 = -58 dB, daarna 3,5-5,8 dB per stap (gemeten via Bluetooth A2DP) |
+| Effect | DynamicsProcessing, controle: ja. Alle tests geslaagd |
 | Let op | Dolby Atmos / Moto Audio kan ons geluidseffect overnemen (zie test 6). |
 
 ---

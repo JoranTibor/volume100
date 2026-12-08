@@ -52,7 +52,7 @@ direct op een aangesloten telefoon zetten. Dat is niet nodig zolang GitHub voor 
                                     │
                                     ▼
                     GitHub Actions start vanzelf (± 3 min)
-                      1. rekenkern testen (8 tests)
+                      1. rekenkern testen (10 tests)
                       2. APK bouwen
                       3. controleren: geen internetrecht
                                     │
@@ -71,18 +71,20 @@ kiezen, niet ertussenin. De truc (bedacht door 32steps en granular-volume, die w
 2. **Maak het verschil zachter met een digitaal effect** (`DynamicsProcessing`), dat Android op al
    het geluid van de telefoon laat toepassen.
 
-Een rekenvoorbeeld met 15 standen:
+Jouw Motorola, met de waarden uit jouw toestelcheck:
 
 | Je kiest | Systeemstand | Digitaal effect | Hoe hard t.o.v. 100% |
 | --- | --- | --- | --- |
 | 100% | 15 | 0 dB | 0 dB |
-| 37% | 6 | −0,7 dB | −8,7 dB |
-| 20% | 3 | 0 dB | −14,0 dB |
-| 7% | 2 | −5,7 dB | −23,2 dB |
-| 1% | 1 | −15,3 dB | −38,8 dB |
+| 50% | 8 | −1,9 dB | −27,4 dB |
+| 37% | 6 | −1,9 dB | −34,6 dB |
+| 20% | 3 | 0 dB | −46,3 dB |
+| 7% | 2 | −5,5 dB | −57,7 dB |
+| 1% | 1 | −4,9 dB | −62,9 dB |
 
 **Decibel (dB)** is de maat voor hardheid. Elke 6 dB minder is ongeveer half zo veel geluidsdruk;
-10 dB minder klinkt ongeveer half zo hard. 1% ligt dus ruim onder de zachtste gewone stand.
+10 dB minder klinkt ongeveer half zo hard. Elke 1% is op jouw telefoon 0,45 tot 0,9 dB: net
+hoorbaar, en overal ongeveer even groot. 1% ligt bijna 5 dB onder de zachtste gewone stand.
 
 **Waarom de volgorde telt:** zet je eerst de systeemstand hoger en pas daarna het effect zachter,
 dan hoor je heel even een piekje. Daarom: omhoog eerst het effect, omlaag eerst de systeemstand.
@@ -96,7 +98,7 @@ dB die is (`getStreamVolumeDb`). Dat meten we, in plaats van te gokken.
 | --- | --- |
 | [`core/.../PercentMapper.kt`](../core/src/main/kotlin/app/volume100/core/PercentMapper.kt) | De rekenkern: percentage → systeemstand + dB. Bovenstaande tabel komt hieruit |
 | [`core/.../VolumeCurve.kt`](../core/src/main/kotlin/app/volume100/core/VolumeCurve.kt) | Hoe hard elke systeemstand is |
-| [`core/src/test/...`](../core/src/test/kotlin/app/volume100/core/PercentMapperTest.kt) | De 8 tests, bijv. "elk percentage is harder dan het vorige" |
+| [`core/src/test/...`](../core/src/test/kotlin/app/volume100/core/PercentMapperTest.kt) | De 10 tests (ook met de echte Motorola-meting), bijv. "elk percentage is harder dan het vorige" |
 | [`app/.../audio/VolumeEngine.kt`](../app/src/main/java/app/volume100/audio/VolumeEngine.kt) | Zet stand en effect, en volgt de gewone knoppen |
 | [`app/.../audio/DynamicsProcessingEffect.kt`](../app/src/main/java/app/volume100/audio/DynamicsProcessingEffect.kt) | Het digitale volume-effect |
 | [`app/.../ui/MainActivity.kt`](../app/src/main/java/app/volume100/ui/MainActivity.kt) | Het scherm: schuif, knoppen, toestelcheck |

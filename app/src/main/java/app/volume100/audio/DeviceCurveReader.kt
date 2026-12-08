@@ -31,6 +31,19 @@ class DeviceCurveReader(private val audioManager: AudioManager) {
         return Result(fromDevice ?: VolumeCurve.synthetic(max), fromDevice != null, deviceType, raw)
     }
 
+    companion object {
+        /** Readable name for an AudioDeviceInfo type, for the device check. */
+        fun typeName(type: Int): String = when (type) {
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "wired headphones"
+            AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE -> "USB-C audio"
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth (A2DP)"
+            AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER -> "Bluetooth LE Audio"
+            else -> "other"
+        } + " ($type)"
+    }
+
     private fun currentOutputType(): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()

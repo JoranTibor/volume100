@@ -16,7 +16,15 @@ class PercentMapperTest {
         -24f, -21f, -18f, -15f, -10f, -5f, 0f,
     )
 
+    // Real data: Motorola Edge 50 Fusion (cuscoi), Android 16, media stream, Bluetooth A2DP output,
+    // read with AudioManager.getStreamVolumeDb on 2026-12-08.
+    private val motorolaEdge50Fusion = listOf(
+        Float.NEGATIVE_INFINITY, -58.0f, -52.2f, -46.3f, -41.7f, -37.0f, -32.7f, -29.2f,
+        -25.5f, -21.7f, -18.3f, -14.3f, -10.5f, -7.5f, -4.0f, 0.0f,
+    )
+
     private val curves = listOf(
+        "motorolaEdge50Fusion" to assertNotNull(VolumeCurve.fromAbsoluteDb(motorolaEdge50Fusion)),
         "synthetic15" to VolumeCurve.synthetic(15),
         "synthetic25" to VolumeCurve.synthetic(25),
         "oem15" to assertNotNull(VolumeCurve.fromAbsoluteDb(oemAbsolute)),
@@ -73,10 +81,31 @@ class PercentMapperTest {
 
     @Test
     fun onePercentReachesBelowLowestHardwareStep() {
+        for ((name, curve) in curves) {
+            val t = PercentMapper(curve).map(1)
+            assertEquals(1, t.systemIndex, name)
+            // The quiet zone continues the slope between step 1 and 2 below step 1.
+            val expected = curve.dbAt(1) - (1f - curve.maxIndex / 100f) * curve.gapBelow(2)
+            assertTrue(abs(t.targetDb - expected) < 1e-3f, "$name: 1% = ${t.targetDb}, expected $expected")
+            assertTrue(t.targetDb < curve.dbAt(1) - 3f, "$name: 1% should be audibly below the lowest step")
+        }
+    }
+
+    @Test
+    fun stepsAreEvenOnTheMotorola() {
+        val m = PercentMapper(assertNotNull(VolumeCurve.fromAbsoluteDb(motorolaEdge50Fusion)))
+        val steps = (2..100).map { m.map(it).targetDb - m.map(it - 1).targetDb }
+        // Measured curve is roughly 3.5-5.8 dB per hardware step, so 1% is 0.45-0.9 dB everywhere,
+        // including the quiet zone below the lowest hardware step.
+        assertTrue(steps.min() > 0.4f, "smallest 1% step ${steps.min()} dB")
+        assertTrue(steps.max() < 1.0f, "largest 1% step ${steps.max()} dB")
+    }
+
+    @Test
+    fun deeperQuietZoneCanBeChosen() {
         val curve = VolumeCurve.synthetic(15)
-        val t = PercentMapper(curve).map(1)
-        assertEquals(1, t.systemIndex)
-        assertTrue(t.targetDb < curve.dbAt(1) - 10f, "1% should be clearly below the lowest step")
+        val t = PercentMapper(curve, quietRangeDb = 18f).map(1)
+        assertTrue(t.targetDb < curve.dbAt(1) - 15f)
     }
 
     @Test
