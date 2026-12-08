@@ -22,4 +22,20 @@
     <string name="overlay_switch_help">Een ronde knop boven andere apps. Tik voor de schuif, sleep om te verplaatsen.</string>
     <string name="overlay_permission_needed">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>
     <string name="tile_help">Snelmenu-tegel: veeg twee keer omlaag, tik op het potlood en sleep "Volume" naar je tegels.</string>
+    <string name="mode_title">Hoe fijne stappen worden gemaakt</string>
+    <string name="mode_global">Al het geluid tegelijk (aanbevolen)</string>
+    <string name="mode_global_help">Eén effect op alles wat de telefoon afspeelt. Werkt met elke app op deze telefoon.</string>
+    <string name="mode_per_app">Per app (reserve voor nieuwere Android)</string>
+    <string name="mode_per_app_help">De officiële route: alleen apps die hun geluid aanmelden (Spotify, de meeste muziekspelers) krijgen fijne stappen. Gebruik dit als fijne stappen na een Android-update niet meer werken. Start de muziek opnieuw na het wisselen.</string>
+    <string name="keys_title">Fysieke volumeknoppen (optioneel)</string>
+    <string name="keys_disclosure" formatted="false">Volume100 kan de volumeknoppen overnemen, zodat elke druk het mediavolume 1, 2 of 5% verandert. Daarvoor vraagt Android om een toegankelijkheidsdienst aan te zetten. Die ziet alleen het indrukken van de twee volumeknoppen: niet je scherm, niet wat je typt en verder niets, en er wordt niets bewaard of verstuurd. Werkt met het scherm aan; tijdens bellen en overgaan werken de knoppen gewoon zoals altijd.</string>
+    <string name="keys_switch">Volumeknoppen voor fijne stappen</string>
+    <string name="keys_switch_help">Altijd weer uit te zetten, hier of in de Android-instellingen.</string>
+    <string name="keys_step">Stap per druk:</string>
+    <string name="keys_not_enabled">Nog niet actief: zet "Volume100 buttons" aan bij Toegankelijkheid.</string>
+    <string name="keys_restricted_help">Is het grijs? Ga naar Instellingen > Apps > Volume100, tik op ⋮ (rechtsboven) en kies "Beperkte instellingen toestaan". Android vraagt dit bij apps die niet uit de Play Store komen.</string>
+    <string name="keys_open_settings">Toegankelijkheid openen</string>
+    <string name="keys_enabled">Actief. Druk op een volumeknop om het te proberen.</string>
+    <string name="key_service_summary" formatted="false">Volumeknoppen in fijne stappen van 1/2/5%</string>
+    <string name="key_service_description">Laat de volumeknoppen het mediavolume in fijne stappen regelen. Alleen de volumeknoppen worden gelezen, verder niets op je scherm.</string>
 </resources>

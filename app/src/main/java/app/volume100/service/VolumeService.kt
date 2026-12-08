@@ -3,7 +3,9 @@
 // Foreground service of type specialUse that keeps the effect alive, as in granular-volume /
 // Quiet Dial by Rzuss (GPL-3.0), https://github.com/Rzuss/granular-volume,
 // service/VolumeControlService.kt. Delayed start after boot (audio HAL still starting) is an idea
-// from VolumeLockr by xunnv (GPL-3.0), https://github.com/xunnv/VolumeLockr. See NOTICE.md.
+// from VolumeLockr by xunnv (GPL-3.0), https://github.com/xunnv/VolumeLockr. Listening for
+// ACTION_OPEN/CLOSE_AUDIO_EFFECT_CONTROL_SESSION follows 32steps by nulldio (MIT),
+// AudioSessionReceiver.kt. See NOTICE.md.
 
 package app.volume100.service
 
@@ -12,9 +14,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.media.audiofx.AudioEffect
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -24,6 +29,7 @@ import android.provider.Settings
 import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import app.volume100.R
 import app.volume100.Volume100App
 import app.volume100.audio.EngineState
@@ -50,8 +56,27 @@ class VolumeService : Service() {
         TileService.requestListeningState(this, ComponentName(this, VolumeTileService::class.java))
     }
 
+    /** Media apps announce their audio sessions; in "per app" mode we put our effect on each one. */
+    private val sessionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val id = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, -1)
+            when (intent.action) {
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> engine.attachSession(id)
+                AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> engine.detachSession(id)
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        ContextCompat.registerReceiver(
+            this, sessionReceiver,
+            IntentFilter().apply {
+                addAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
+                addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
+            },
+            ContextCompat.RECEIVER_EXPORTED, // sent by other (media) apps
+        )
         createChannel()
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
@@ -110,6 +135,7 @@ class VolumeService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(sessionReceiver) }
         handler.removeCallbacksAndMessages(null)
         engine.removeListener(listener)
         removeFloating()

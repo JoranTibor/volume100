@@ -28,6 +28,7 @@ data class EngineState(
     val effectHasControl: Boolean,
     val curve: DeviceCurveReader.Result,
     val running: Boolean,
+    val mode: String,
 )
 
 /**
@@ -43,7 +44,11 @@ class VolumeEngine(context: Context) {
     private val curveReader = DeviceCurveReader(audioManager)
     private val prefs = Prefs(appContext)
 
+    /** Mode "global": one effect on all audio (session 0). */
     private var effect: AttenuationEffect? = null
+    /** Mode "per app": one effect per media session that an app announced (official route). */
+    private val sessionEffects = mutableMapOf<Int, AttenuationEffect>()
+    private var mode = prefs.effectMode
     private var curve = curveReader.read(stream)
     private var mapper = PercentMapper(curve.curve)
     private var lastIndexWeSet = -1
@@ -61,9 +66,8 @@ class VolumeEngine(context: Context) {
     fun start() {
         if (started) return
         started = true
-        effect = listOf(DynamicsProcessingEffect(), EqualizerEffect())
-            .firstOrNull { it.initialize() }
-            ?.also { it.onControlChanged = { handler.post { notifyListeners() } } }
+        mode = prefs.effectMode
+        if (mode == Prefs.MODE_GLOBAL) effect = createEffect(AttenuationEffect.GLOBAL_SESSION)
         percent = prefs.lastPercent.coerceAtLeast(0)
         recheckDevice()
         appContext.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
@@ -80,7 +84,7 @@ class VolumeEngine(context: Context) {
         val index = audioManager.getStreamVolume(stream)
         if (percent > 0 && mapper.map(percent).systemIndex == index) {
             lastIndexWeSet = index
-            effect?.setGainDb(mapper.map(percent).gainDb)
+            applyGain(mapper.map(percent).gainDb)
             notifyListeners()
         } else {
             followSystemIndex(index)
@@ -89,6 +93,49 @@ class VolumeEngine(context: Context) {
 
     fun step(delta: Int) = setPercent(percent + delta)
 
+    /** Switch between "global" and "per app". Restarts the effects; the volume stays the same. */
+    fun setMode(newMode: String) {
+        prefs.effectMode = newMode
+        if (!started) { mode = newMode; return }
+        val keep = percent
+        releaseEffects()
+        mode = newMode
+        if (mode == Prefs.MODE_GLOBAL) effect = createEffect(AttenuationEffect.GLOBAL_SESSION)
+        setPercent(keep)
+    }
+
+    /** A media app opened an audio session (ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION). */
+    fun attachSession(sessionId: Int) {
+        if (!started || mode != Prefs.MODE_PER_APP || sessionId <= 0 || sessionEffects.containsKey(sessionId)) return
+        createEffect(sessionId)?.let {
+            sessionEffects[sessionId] = it
+            it.setGainDb(mapper.map(percent).gainDb)
+            notifyListeners()
+        }
+    }
+
+    fun detachSession(sessionId: Int) {
+        sessionEffects.remove(sessionId)?.release()
+        notifyListeners()
+    }
+
+    private fun createEffect(session: Int): AttenuationEffect? =
+        listOf(DynamicsProcessingEffect(session), EqualizerEffect(session))
+            .firstOrNull { it.initialize() }
+            ?.also { it.onControlChanged = { handler.post { notifyListeners() } } }
+
+    private fun applyGain(db: Float) {
+        effect?.setGainDb(db)
+        sessionEffects.values.forEach { it.setGainDb(db) }
+    }
+
+    private fun releaseEffects() {
+        effect?.release()
+        effect = null
+        sessionEffects.values.forEach { it.release() }
+        sessionEffects.clear()
+    }
+
     fun setPercent(value: Int) {
         val target = mapper.map(value)
         val currentIndex = audioManager.getStreamVolume(stream)
@@ -96,11 +143,11 @@ class VolumeEngine(context: Context) {
         // start and the end. Going up: lower the gain first, then raise the index.
         // Going down: lower the index first, then raise the gain.
         if (target.systemIndex > currentIndex) {
-            effect?.setGainDb(target.gainDb)
+            applyGain(target.gainDb)
             setIndex(target.systemIndex)
         } else {
             setIndex(target.systemIndex)
-            effect?.setGainDb(target.gainDb)
+            applyGain(target.gainDb)
         }
         percent = target.percent
         prefs.lastPercent = percent
@@ -124,16 +171,20 @@ class VolumeEngine(context: Context) {
         handler.removeCallbacks(recheckRunnable)
         appContext.contentResolver.unregisterContentObserver(observer)
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
-        effect?.release()
-        effect = null
+        releaseEffects()
         notifyListeners()
     }
 
     fun state(): EngineState = EngineState(
         percent = percent,
         target = mapper.map(percent),
-        effectName = effect?.name,
-        effectHasControl = effect?.hasControl() ?: false,
+        effectName = when {
+            mode == Prefs.MODE_PER_APP && started -> "per app (${sessionEffects.size} apps)"
+            else -> effect?.name?.let { "$it (global)" }
+        },
+        effectHasControl = if (mode == Prefs.MODE_PER_APP) sessionEffects.values.all { it.hasControl() }
+            else effect?.hasControl() ?: false,
+        mode = mode,
         curve = curve,
         running = started,
     )
@@ -148,7 +199,7 @@ class VolumeEngine(context: Context) {
     private fun followSystemIndex(index: Int) {
         lastIndexWeSet = index
         val p = mapper.percentForIndex(index)
-        effect?.setGainDb(mapper.map(p).gainDb)
+        applyGain(mapper.map(p).gainDb)
         percent = p
         prefs.lastPercent = p
         notifyListeners()

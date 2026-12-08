@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Adapted from 32steps by nulldio (MIT), https://github.com/nulldio/32steps,
+// VolumeAccessibilityService.kt (key filter for volume up/down, haptic tick, leave calls and
+// ringing to the system, start the foreground service on connect). Copyright (c) 2026 32steps.
+// See NOTICE.md and LICENSES/MIT-32steps.txt.
+
+package app.volume100.service
+
+import android.accessibilityservice.AccessibilityService
+import android.media.AudioManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityEvent
+import app.volume100.Volume100App
+import app.volume100.settings.Prefs
+
+/**
+ * Optional: makes the hardware volume buttons move media volume in 1/2/5% steps.
+ * Only reads the two volume keys; it does not read the screen or anything you type
+ * (see res/xml/volume_key_service.xml: no event types, no window content).
+ * Works while the screen is on. Calls and ringing are left to the system.
+ */
+class VolumeKeyService : AccessibilityService() {
+
+    private val engine by lazy { (application as Volume100App).engine }
+    private val prefs by lazy { Prefs(this) }
+    private var vibrator: Vibrator? = null
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        vibrator = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(VibratorManager::class.java).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(VIBRATOR_SERVICE) as Vibrator
+            }
+        }.getOrNull()
+        engine.start()
+    }
+
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        val delta = when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> +1
+            KeyEvent.KEYCODE_VOLUME_DOWN -> -1
+            else -> return false
+        }
+        if (!prefs.keysWanted || !isMediaContext()) return false
+
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            // Held button: Android repeats ACTION_DOWN; speed up after a while.
+            val size = prefs.keyStep * if (event.repeatCount > 15) 2 else 1
+            if (event.repeatCount == 0) {
+                engine.start()
+                // Show our slider instead of the system volume popup (if the floating control is allowed).
+                VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+            }
+            engine.step(delta * size)
+            tick()
+        }
+        return true // consumed: the system volume popup does not appear
+    }
+
+    /** Leave the buttons to Android during calls and while the phone rings. */
+    private fun isMediaContext(): Boolean {
+        val am = getSystemService(AudioManager::class.java)
+        return when (am.mode) {
+            AudioManager.MODE_IN_CALL, AudioManager.MODE_IN_COMMUNICATION,
+            AudioManager.MODE_RINGTONE, AudioManager.MODE_CALL_SCREENING -> false
+            else -> true
+        }
+    }
+
+    private fun tick() {
+        runCatching { vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)) }
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onInterrupt() = Unit
+}

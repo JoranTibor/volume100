@@ -3,7 +3,8 @@
 // Overlay window setup (TYPE_APPLICATION_OVERLAY, not focusable, SeekBar with haptic ticks,
 // auto-hide timer) adapted from 32steps by nulldio (MIT), https://github.com/nulldio/32steps,
 // VolumeOverlay.kt. Copyright (c) 2026 32steps. Floating bubble for broken buttons is an idea
-// from DhwaniControl (Apache-2.0) and granular-volume (GPL-3.0). See NOTICE.md.
+// from DhwaniControl (Apache-2.0) and granular-volume (GPL-3.0); docking to the screen edge is
+// modelled on how game overlays (such as Moto Actions' gaming tools) tuck away. See NOTICE.md.
 
 package app.volume100.overlay
 
@@ -16,6 +17,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -27,31 +29,43 @@ import app.volume100.settings.Prefs
 import kotlin.math.abs
 
 /**
- * A small round button showing the percentage, floating above other apps. Drag it anywhere;
- * tap it to open a slider with -1% / +1% (hold to repeat). The slider closes after a few seconds.
+ * Two small overlay windows above other apps:
+ * - the **bubble**: a round button with the percentage. Drag it anywhere. Swipe or drag it to the
+ *   left or right edge and it tucks away into a thin handle; tap or pull the handle to bring it back.
+ * - the **panel**: [-] slider [+] with the percentage, shown near the top when you tap the bubble or
+ *   the handle. Hold - or + to keep stepping. It closes by itself after a few seconds.
  *
- * @param showBubble false = only the slider (opened from the tile or notification), removed when it closes
+ * @param showBubble false = panel only (opened from the tile, notification or hardware keys)
  */
 @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
 class FloatingControl(
     private val context: Context,
     private val engine: VolumeEngine,
     private val prefs: Prefs,
-    var showBubble: Boolean,
+    val showBubble: Boolean,
     private val onClosed: () -> Unit,
 ) {
     private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val handler = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
     private fun dp(v: Int) = (v * density).toInt()
+    private val screenW get() = context.resources.displayMetrics.widthPixels
 
-    private val params = WindowManager.LayoutParams(
+    private val bubbleSize = dp(56)
+    private val handleW = dp(14)
+    private val handleH = dp(72)
+
+    private fun overlayParams() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
-    ).apply {
+    )
+
+    // ---------- bubble / handle ----------
+
+    private val bubbleParams = overlayParams().apply {
         gravity = Gravity.TOP or Gravity.START
         x = prefs.bubbleX
         y = prefs.bubbleY
@@ -61,9 +75,17 @@ class FloatingControl(
         textSize = 15f
         gravity = Gravity.CENTER
         setTextColor(0xFFFFFFFF.toInt())
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xE01B5E20.toInt()) }
-        layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
         contentDescription = "Volume"
+    }
+
+    private var dockSide = prefs.dockSide // 0 = free, -1 = left edge, 1 = right edge
+    private var bubbleAdded = false
+
+    // ---------- panel ----------
+
+    private val panelParams = overlayParams().apply {
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        y = dp(64)
     }
 
     private val label = TextView(context).apply {
@@ -75,23 +97,16 @@ class FloatingControl(
 
     private val seek = SeekBar(context).apply {
         max = 100
-        layoutParams = LinearLayout.LayoutParams(dp(200), LinearLayout.LayoutParams.WRAP_CONTENT)
+        layoutParams = LinearLayout.LayoutParams(dp(190), LinearLayout.LayoutParams.WRAP_CONTENT)
     }
 
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(8), dp(6), dp(8), dp(6))
-        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xE0202020.toInt()) }
-        visibility = View.GONE
+        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xE8202020.toInt()) }
     }
-
-    private val root = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-    }
-
-    private var added = false
+    private var panelAdded = false
     private val hideRunnable = Runnable { hidePanel() }
 
     init {
@@ -99,9 +114,6 @@ class FloatingControl(
         panel.addView(seek)
         panel.addView(repeatButton("+", +1))
         panel.addView(label)
-        root.addView(bubble)
-        root.addView(panel)
-
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -111,56 +123,161 @@ class FloatingControl(
             override fun onStartTrackingTouch(s: SeekBar?) = handler.removeCallbacks(hideRunnable)
             override fun onStopTrackingTouch(s: SeekBar?) = scheduleHide()
         })
-        setupBubbleDrag()
+        setupBubbleTouch()
     }
 
     fun add() {
-        if (added) return
-        bubble.visibility = if (showBubble) View.VISIBLE else View.GONE
-        if (!showBubble) {
-            // Slider only: put it near the top, centred.
-            params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            params.x = 0
-            params.y = dp(64)
-        }
-        try {
-            wm.addView(root, params)
-            added = true
-        } catch (_: RuntimeException) {
-            // No overlay permission (anymore): nothing to show.
-        }
+        if (!showBubble || bubbleAdded) return
+        styleBubble()
+        bubbleAdded = runCatching { wm.addView(bubble, bubbleParams) }.isSuccess
     }
 
     fun remove() {
         handler.removeCallbacksAndMessages(null)
-        if (added) runCatching { wm.removeView(root) }
-        added = false
+        if (bubbleAdded) runCatching { wm.removeView(bubble) }
+        if (panelAdded) runCatching { wm.removeView(panel) }
+        bubbleAdded = false
+        panelAdded = false
     }
 
     fun update(percent: Int) {
-        bubble.text = "$percent%"
+        bubble.text = if (dockSide == 0) "$percent%" else ""
         label.text = "$percent%"
         seek.progress = percent
     }
 
     fun showPanel() {
-        panel.visibility = View.VISIBLE
-        relayout()
+        if (!panelAdded) {
+            // Open the panel at the height of the bubble, so it appears where you are looking.
+            if (showBubble) panelParams.y = (bubbleParams.y - dp(4)).coerceAtLeast(dp(24))
+            panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
+        }
         scheduleHide()
     }
 
     private fun hidePanel() {
-        panel.visibility = View.GONE
-        if (!showBubble) onClosed() else relayout()
+        if (panelAdded) runCatching { wm.removeView(panel) }
+        panelAdded = false
+        if (!showBubble) onClosed()
     }
+
+    private fun togglePanel() = if (panelAdded) hidePanel() else showPanel()
 
     private fun scheduleHide() {
         handler.removeCallbacks(hideRunnable)
         handler.postDelayed(hideRunnable, HIDE_AFTER_MS)
     }
 
-    private fun relayout() {
-        if (added) runCatching { wm.updateViewLayout(root, params) }
+    // ---------- docking ----------
+
+    private fun styleBubble() {
+        val docked = dockSide != 0
+        bubble.background = GradientDrawable().apply {
+            if (docked) {
+                cornerRadius = dp(7).toFloat()
+                setColor(0x991B5E20.toInt()) // see-through: present but out of the way
+            } else {
+                shape = GradientDrawable.OVAL
+                setColor(0xE01B5E20.toInt())
+            }
+        }
+        bubble.width = if (docked) handleW else bubbleSize
+        bubble.height = if (docked) handleH else bubbleSize
+        bubble.text = if (docked) "" else label.text
+        when (dockSide) {
+            -1 -> bubbleParams.x = 0
+            1 -> bubbleParams.x = screenW - handleW
+        }
+        relayoutBubble()
+    }
+
+    private fun dock(side: Int) {
+        dockSide = side
+        prefs.dockSide = side
+        hidePanel()
+        styleBubble()
+        bubble.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        savePosition()
+    }
+
+    private fun undock() {
+        val side = dockSide
+        dockSide = 0
+        prefs.dockSide = 0
+        bubbleParams.x = if (side < 0) dp(8) else screenW - bubbleSize - dp(8)
+        styleBubble()
+        update(engine.percent)
+        savePosition()
+    }
+
+    private fun relayoutBubble() {
+        if (bubbleAdded) runCatching { wm.updateViewLayout(bubble, bubbleParams) }
+    }
+
+    private fun savePosition() {
+        prefs.bubbleX = bubbleParams.x
+        prefs.bubbleY = bubbleParams.y
+    }
+
+    private fun setupBubbleTouch() {
+        var startX = 0
+        var startY = 0
+        var touchX = 0f
+        var touchY = 0f
+        var moved = false
+        var tracker: VelocityTracker? = null
+        bubble.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = bubbleParams.x; startY = bubbleParams.y
+                    touchX = e.rawX; touchY = e.rawY
+                    moved = false
+                    tracker = VelocityTracker.obtain().also { it.addMovement(e) }
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    tracker?.addMovement(e)
+                    val dx = e.rawX - touchX
+                    val dy = e.rawY - touchY
+                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) moved = true
+                    if (moved) {
+                        if (dockSide != 0) {
+                            // Pulling a handle away from its edge brings the bubble back.
+                            if (dx * dockSide < -dp(24)) undock()
+                            bubbleParams.y = startY + dy.toInt()
+                        } else {
+                            bubbleParams.x = startX + dx.toInt()
+                            bubbleParams.y = startY + dy.toInt()
+                        }
+                        relayoutBubble()
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    tracker?.addMovement(e)
+                    tracker?.computeCurrentVelocity(1000)
+                    val vx = tracker?.xVelocity ?: 0f
+                    tracker?.recycle()
+                    tracker = null
+                    when {
+                        !moved && dockSide != 0 -> { undock(); showPanel() }
+                        !moved -> togglePanel()
+                        dockSide == 0 && shouldDock(vx) != 0 -> dock(shouldDock(vx))
+                        else -> savePosition()
+                    }
+                }
+            }
+            true
+        }
+    }
+
+    /** Dock when thrown towards an edge, or dropped close to one. Returns -1, 1 or 0. */
+    private fun shouldDock(vx: Float): Int {
+        val fling = dp(1200)
+        val near = dp(28)
+        return when {
+            vx < -fling || bubbleParams.x < near -> -1
+            vx > fling || bubbleParams.x > screenW - bubbleSize - near -> 1
+            else -> 0
+        }
     }
 
     /** A button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
@@ -187,44 +304,6 @@ class FloatingControl(
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(repeat)
                     scheduleHide()
-                }
-            }
-            true
-        }
-    }
-
-    private fun setupBubbleDrag() {
-        var startX = 0
-        var startY = 0
-        var touchX = 0f
-        var touchY = 0f
-        var moved = false
-        bubble.setOnTouchListener { _, e ->
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = params.x; startY = params.y
-                    touchX = e.rawX; touchY = e.rawY
-                    moved = false
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = e.rawX - touchX
-                    val dy = e.rawY - touchY
-                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) moved = true
-                    if (moved) {
-                        params.x = startX + dx.toInt()
-                        params.y = startY + dy.toInt()
-                        relayout()
-                    }
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (moved) {
-                        prefs.bubbleX = params.x
-                        prefs.bubbleY = params.y
-                    } else if (panel.visibility == View.VISIBLE) {
-                        hidePanel()
-                    } else {
-                        showPanel()
-                    }
                 }
             }
             true
