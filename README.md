@@ -57,7 +57,7 @@ foreground service checks them while it runs.
 
 Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md),
 [guide for testers](docs/TESTERS.md), [learn how it works](docs/LEREN.md),
-[privacy](docs/PRIVACY.md), [Play Store plan](docs/PLAY-STORE.md).
+[privacy](docs/PRIVACY.md), [Play Store plan](docs/PLAY-STORE.md), [what's new](docs/WIJZIGINGEN.md).
 
 ## Build
 

@@ -57,6 +57,10 @@ jobs:
             echo
             echo "Download: **Volume100-test.apk** hieronder (bij Assets)."
             echo
+            echo "### Wat is er nieuw"
+            # The first "## " section of docs/WIJZIGINGEN.md (without its heading line).
+            awk '/^## /{n++; if (n==2) exit; next} n==1' docs/WIJZIGINGEN.md
+            echo
             echo "Ondertekend met de Volume100-testsleutel:"
             echo '```'
             cat signer.txt
