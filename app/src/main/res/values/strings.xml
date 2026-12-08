@@ -42,4 +42,7 @@
     <string name="key_service_label">Volume100 buttons</string>
     <string name="key_service_summary" formatted="false">Volume buttons in fine 1/2/5% steps</string>
     <string name="key_service_description">Lets the volume buttons change media volume in fine steps. Only the volume buttons are read; nothing else on your screen.</string>
+    <string name="support_title">Support Volume100</string>
+    <string name="support_text">Volume100 is free and open source, and stays that way. No ads, ever, and your data is never sold. Donating is always optional: you get exactly the same app without it. Want to say thanks anyway? The button opens Ko-fi in your browser; the app itself never goes online.</string>
+    <string name="support_button">Donate via Ko-fi</string>
 </resources>

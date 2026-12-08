@@ -23,6 +23,13 @@ Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md)
 ./gradlew :app:assembleDebug  # needs the Android SDK (Android Studio)
 ```
 
+## Support (optional)
+
+Volume100 is free and stays free: no ads, ever, and no data is collected or sold. If you want to
+say thanks, you can donate via [Ko-fi](https://ko-fi.com/jorantibor). This is always optional:
+donating unlocks nothing, everyone gets the same app. The in-app "Donate via Ko-fi" button only
+opens this page in your browser; the app itself has no internet access.
+
 ## Credits
 
 Built on [32steps](https://github.com/nulldio/32steps) by nulldio (MIT) and
