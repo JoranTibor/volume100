@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "app.volume100"
-    compileSdk = 36
+    compileSdk = 37 // Compose BOM 2026.12 needs 37; targetSdk stays 36
 
     defaultConfig {
         applicationId = "app.volume100" // working name, change before the first release
