@@ -23,17 +23,15 @@ jobs:
       # Also checks that gradle/wrapper/gradle-wrapper.jar is an official Gradle release.
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      # TEMPORARY: print Gradle's official checksum so it can be pinned in gradle-wrapper.properties.
-      - name: Official Gradle distribution checksum
-        run: |
-          V=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip/\1/p' gradle/wrapper/gradle-wrapper.properties)
-          echo "gradle-$V-bin.zip sha256: $(curl -fsSL "https://services.gradle.org/distributions/gradle-$V-bin.zip.sha256")"
-
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
+
+      # Built only to check it: a release build must not contain the debug-only test hooks.
+      - name: Build release APK (unsigned, for the check only)
+        run: ./gradlew :app:assembleRelease
 
       # Privacy guard 1: only libraries from known publishers (no analytics, ads, crash reporters).
       - name: Check which libraries are in the app
@@ -49,7 +47,9 @@ jobs:
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
           python3 -I .github/scripts/check_apk_privacy.py \
-            "$AAPT2" app/build/outputs/apk/debug/app-debug.apk .github/privacy
+            "$AAPT2" app/build/outputs/apk/debug/app-debug.apk .github/privacy debug
+          python3 -I .github/scripts/check_apk_privacy.py \
+            "$AAPT2" "$(ls app/build/outputs/apk/release/*.apk | head -1)" .github/privacy release
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
