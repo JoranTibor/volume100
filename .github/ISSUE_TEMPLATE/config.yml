@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Uitleg voor testers (NL)"
+    url: https://github.com/JoranTibor/volume100/blob/main/docs/TESTERS.md
+    about: "Hoe installeer en test je de app?"
+  - name: "Guide for testers (EN)"
+    url: https://github.com/JoranTibor/volume100/blob/main/docs/en/TESTERS.md
+    about: "How to install and test the app?"

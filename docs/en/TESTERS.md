@@ -60,8 +60,9 @@ at the top right and choose **Allow restricted settings**. Then it works.
 
 ## 3. Report back
 
-Send a message to whoever gave you the link, or report it on GitHub
-(https://github.com/JoranTibor/volume100/issues, if you have an account), with:
+Send a message to whoever gave you the link, or report it on GitHub if you have an account:
+https://github.com/JoranTibor/volume100/issues/new/choose and pick **Test report**. That form asks
+for exactly the items below. Note: what you post there is public. Please include:
 
 - your phone brand and model (for example Samsung Galaxy A54);
 - which steps went well and what behaved oddly, for example: `1 ok, 3 ok, 6 button got stuck`;
