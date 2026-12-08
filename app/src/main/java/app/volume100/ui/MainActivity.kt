@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import app.volume100.R
 import app.volume100.Volume100App
 import app.volume100.audio.EngineState
+import app.volume100.audio.TestTone
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +47,8 @@ class MainActivity : ComponentActivity() {
     private val engine by lazy { (application as Volume100App).engine }
     private val state = mutableStateOf<EngineState?>(null)
     private val listener: (EngineState) -> Unit = { state.value = it }
+    private val tone = TestTone()
+    private val tonePlaying = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +63,8 @@ class MainActivity : ComponentActivity() {
                             onPercent = engine::setPercent,
                             onStep = engine::step,
                             onCopy = { copyDiagnostics(s) },
+                            tonePlaying = tonePlaying.value,
+                            onToggleTone = ::toggleTone,
                         )
                     }
                 }
@@ -75,9 +80,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         engine.removeListener(listener)
+        tone.stop() // never leave the test tone running in the background
+        tonePlaying.value = false
         super.onStop()
         // The engine keeps running while the process lives. Phase 2 moves it into a foreground
         // service so the effect survives when Android reclaims the app.
+    }
+
+    private fun toggleTone() {
+        if (tone.isPlaying) tone.stop() else tone.start()
+        tonePlaying.value = tone.isPlaying
     }
 
     private fun copyDiagnostics(s: EngineState) {
@@ -112,6 +124,8 @@ private fun VolumeScreen(
     onPercent: (Int) -> Unit,
     onStep: (Int) -> Unit,
     onCopy: () -> Unit,
+    tonePlaying: Boolean,
+    onToggleTone: () -> Unit,
 ) {
     Column(
         Modifier
@@ -132,6 +146,9 @@ private fun VolumeScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = { onStep(-1) }) { Text(stringResource(R.string.step_down)) }
             Button(onClick = { onStep(+1) }) { Text(stringResource(R.string.step_up)) }
+        }
+        OutlinedButton(onClick = onToggleTone) {
+            Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
         }
         if (s.effectName != null && !s.effectHasControl) {
             Text(stringResource(R.string.effect_lost), color = MaterialTheme.colorScheme.error)

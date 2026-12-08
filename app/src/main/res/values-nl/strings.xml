@@ -6,4 +6,6 @@
     <string name="copied">Gekopieerd. Er verlaat niets je telefoon, tenzij je het zelf ergens plakt.</string>
     <string name="privacy_note">Deze app heeft geen internettoegang en bewaart niets behalve zijn eigen instellingen.</string>
     <string name="effect_lost">Een andere app heeft het geluidseffect overgenomen. Fijne stappen tussen de systeemstappen werken nu mogelijk niet.</string>
+    <string name="tone_start">Testtoon afspelen</string>
+    <string name="tone_stop">Testtoon stoppen</string>
 </resources>
