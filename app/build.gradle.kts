@@ -17,9 +17,13 @@ android {
         minSdk = 28   // DynamicsProcessing and AudioManager.getStreamVolumeDb need API 28
         targetSdk = 36
         // Every GitHub Actions build gets its own number, so you can see which build is on the phone.
-        val build = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 1
-        versionCode = build
-        versionName = "0.2.0 (build $build)"
+        // versionCode must only go up, across both workflows (Android CI and Test release, which
+        // count separately), so it is the number of minutes since 1 Jan 2026 (fits until ~6000 AD).
+        val run = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
+        val isTestRelease = providers.environmentVariable("GITHUB_WORKFLOW").orNull == "Test release"
+        versionCode = if (run == null) 1 else
+            ((System.currentTimeMillis() / 60_000L) - 29_453_760L).toInt() // 29_453_760 = 2026-01-01 00:00 UTC in minutes
+        versionName = "0.3.0 (${if (isTestRelease) "test" else "build"} ${run ?: 0})"
     }
 
     // Test builds (debug) are signed with the Volume100 test key so a new test build installs over
