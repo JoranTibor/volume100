@@ -14,7 +14,7 @@ step at or just above the loudness you ask for and lowers the rest with a digita
 step it keeps attenuating, so 1 % is truly quiet. The loudness curve is read from the phone itself
 (`AudioManager.getStreamVolumeDb`) where possible.
 
-Details (Dutch): [docs/ONTWERP.md](docs/ONTWERP.md).
+Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md), [learn how it works](docs/LEREN.md).
 
 ## Build
 
