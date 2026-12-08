@@ -1,0 +1,8 @@
+# Library publishers allowed in the app. CI fails if a library from anyone else ends up in the
+# APK (for example analytics, ads or crash reporters). Adding a line is a privacy decision: ask JT.
+# A trailing * matches subgroups (androidx.* matches androidx.core, androidx.compose.ui, ...).
+androidx.*
+org.jetbrains
+org.jetbrains.kotlin
+org.jetbrains.kotlinx
+org.jspecify
