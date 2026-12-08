@@ -19,7 +19,7 @@ import app.volume100.settings.Prefs
  *   ... --es cmd service --es value on|off      ... --es cmd overlay --es value on|off
  *   ... --es cmd mode --es value global|per_app ... --es cmd keys --es value on|off --ei step 2
  *   ... --es cmd state
- * Results are written to logcat with tag Volume100:Debug.
+ * Results are written to logcat with tag Volume100Debug.
  */
 class DebugCommandReceiver : BroadcastReceiver() {
 
@@ -35,7 +35,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
             "sweep" -> sweep(context, intent.getIntExtra("cycles", 1), intent.getIntExtra("delayMs", 20).toLong())
             "service" -> if (value == "on") {
                 prefs.serviceWanted = true
-                VolumeService.start(context)
+                if (!VolumeService.start(context)) Log.w(TAG, "service start refused by Android (app not in foreground?)")
             } else {
                 prefs.serviceWanted = false
                 VolumeService.stop(context)
@@ -76,5 +76,5 @@ class DebugCommandReceiver : BroadcastReceiver() {
         )
     }
 
-    private companion object { const val TAG = "Volume100:Debug" }
+    private companion object { const val TAG = "Volume100Debug" }
 }

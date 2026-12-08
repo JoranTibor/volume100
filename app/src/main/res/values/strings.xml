@@ -45,4 +45,5 @@
     <string name="keys_consent_title">Use the volume buttons?</string>
     <string name="keys_consent_agree">Agree</string>
     <string name="keys_consent_decline">Not now</string>
+    <string name="service_refused">Android did not allow starting in the background. Open the app and try again.</string>
 </resources>
