@@ -40,8 +40,15 @@ volume-app/
     │   ├── DynamicsProcessingEffect hoofdmethode (vlakke gain, geen klankkleuring)
     │   ├── EqualizerEffect          terugval als DynamicsProcessing ontbreekt
     │   ├── DeviceCurveReader        leest de echte dB-curve van het toestel
-    │   └── VolumeEngine             zet systeemstap + demping, volgt externe wijzigingen
-    └── ui/MainActivity              schuif 0-100, ±1%-knoppen, toestelcheck
+    │   ├── VolumeEngine             zet systeemstap + demping, volgt externe wijzigingen en uitgang
+    │   └── TestTone                 constante testtoon
+    ├── service/
+    │   ├── VolumeService            houdt alles actief op de achtergrond, melding met knoppen
+    │   ├── VolumeTileService        snelmenu-tegel
+    │   └── BootReceiver             start opnieuw na herstart of update
+    ├── overlay/FloatingControl      zwevende knop + schuif boven andere apps
+    ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen
+    └── ui/MainActivity              schuif 0-100, ±1%, schakelaars, toestelcheck
 ```
 
 Waarom twee modules: de rekenkern is het hart van de app en moet kloppen op elk toestel. Zonder
@@ -94,18 +101,16 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 | --- | --- | --- |
 | 0. Basis | Projectskelet, licentie, credits, CI | Klaar in dit ontwerp, Android-build nog niet gedraaid |
 | 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
-| 2. Schermbediening | Foreground service, zwevende schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) | Gepland |
+| 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, testen op de Motorola |
 | 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5% | Gepland |
 | 4. Onboarding en privacy | Uitleg per permissie, "beperkte instellingen" op Android 13+ | Gepland |
 | 5. Testen | Meer toestellen, Bluetooth, scherm uit | Gepland |
 | 6. Uitbrengen | GitHub Releases, IzzyOnDroid/F-Droid, daarna Play | Gepland |
 
-## Bekende beperkingen van fase 1
+## Bekende beperkingen
 
-- De motor leeft zolang het app-proces leeft. Ruimt Android de app op, dan valt de demping weg (in
-  de stille zone hooguit één stap, op de Motorola ~6 dB). Fase 2 lost dit op met een foreground service.
-- Wisselen tussen speaker en koptelefoon: de curve wordt opnieuw gelezen als je de app opent. Fase 2
-  luistert hier automatisch naar.
+- Zonder "Actief houden" leeft de motor alleen zolang de app open is. Met de dienst aan blijft hij
+  actief. Bij uitzetten springt het volume nooit omhoog (behalve in de stille zone onder stap 1).
 - Alleen mediavolume. Bellen en systeemgeluiden vallen buiten de demping.
 - Het Android-deel is nog niet gebouwd: in deze omgeving is de Android SDK niet te downloaden. De
   rekenkern is wel gebouwd en getest. De eerste CI-run of Android Studio controleert de rest.

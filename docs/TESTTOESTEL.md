@@ -89,6 +89,23 @@ Noteer per test **Goed**, **Fout** of **Twijfel**, met een korte opmerking.
 | 9 | Echte muziek | Speel iets af in Spotify of YouTube, regel het volume in de app | Fijne stappen ook bij muziek |
 | 10 | App weg, volume? | Zet de app op 3%, veeg hem weg uit "recente apps", wacht 1 minuut | Het geluid kan harder worden. Dat is een bekende beperking van deze versie (fase 2 lost het op). Noteer hoeveel |
 
+### Tests fase 2 (bediening op het scherm)
+
+Zet onder **Bediening op het scherm** eerst **Actief houden + meldingsknoppen** aan. Android vraagt
+of de app meldingen mag sturen: kies **Toestaan**.
+
+| # | Test | Hoe | Wat je verwacht |
+| --- | --- | --- | --- |
+| 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%**, **+1%**, **Schuif**. De knoppen werken ook terwijl je in een andere app zit |
+| 12 | Zwevende knop | Zet **Zwevende knop** aan. Android opent "Weergeven boven andere apps": zet Volume100 aan en ga terug | Ronde groene knop met het percentage, ook boven YouTube/Spotify |
+| 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; na 5 seconden verdwijnt de schuif |
+| 14 | Knop verplaatsen | Sleep de ronde knop | Hij blijft waar je hem loslaat, ook na het herstarten van de app |
+| 15 | Snelmenu-tegel | Veeg 2x omlaag, potlood, sleep **Volume** naar je tegels. Tik erop | Tegel toont het percentage; tikken opent de schuif bovenin |
+| 16 | Achtergrond | Zet 3%, veeg de app weg uit "recente apps", wacht 1 minuut | Blijft 3%. (In fase 1 kon het hier harder worden) |
+| 17 | Herstarten | Zet 10%, herstart de telefoon, speel na 2 minuten de testtoon | Melding is terug en het volume is weer 10% (de app wacht 1 minuut tot het geluid van de telefoon klaar is) |
+| 18 | Koptelefoon wisselen | Testtoon aan, steek een koptelefoon in of verbind Bluetooth | Percentage springt naar het volume van dat apparaat, zonder de app te openen |
+| 19 | Uitzetten | Zet **Actief houden** uit | Melding en knop weg; het geluid wordt niet harder dan het was |
+
 ### Terugmelden
 
 Plak in het project:
