@@ -46,7 +46,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 2 | Tap − and + a few times | Each time 1 % quieter or louder? |
 | 3 | Card **Controls on screen**: turn on **Run in the background**, then **Floating button** (allow "Display over other apps") | A round button with the percentage appears, also in other apps |
 | 4 | Tap the round button | A slider appears at the top; it goes away when you tap next to it or on the round button, or after 8 seconds |
-| 5 | Quickly swipe the round button to the side of the screen. Then drag it onto the ✕ at the bottom | A thin handle stays; tap it to bring the button back. On the ✕ the button disappears completely (turn it on again in the app) |
+| 5 | Quickly swipe the round button to the side of the screen. Then drag it onto the ✕ at the bottom | A thin handle stays; tap it for the bar, pull it away from the edge to bring the button back. On the ✕ the button disappears completely (turn it on again in the app) |
 | 6 | Card **Screen dimmer**: turn on **Dim the screen** and move **Darker** and **Warm filter** | The screen gets darker / more orange, and tapping still works |
 | 7 | (Optional) Card **Volume buttons**: read the explanation, turn on **Fine steps with volume buttons**, choose **Agree** and turn on "Volume100" under Accessibility | The real volume buttons now move in 2 % steps (can be set to 1 or 5 %); holding keeps going until you let go |
 | 8 | Go to your home screen and tap the **Volume100** icon | A bar appears at the top with volume and dimmer (☾); the app itself does not open |
