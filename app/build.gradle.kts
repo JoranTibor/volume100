@@ -7,7 +7,10 @@ plugins {
 
 android {
     namespace = "app.volume100"
-    compileSdk = 37 // Compose BOM 2026.12 needs 37; targetSdk stays 36
+    // Compose BOM 2026.12 needs Android API 37.1 or later to compile against; targetSdk stays 36.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.volume100" // working name, change before the first release
