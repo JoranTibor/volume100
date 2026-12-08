@@ -20,6 +20,17 @@ android {
         versionName = "0.1.0"
     }
 
+    // Fixed debug key, committed on purpose: every test build is signed the same way, so a new
+    // build installs over the old one. It is NOT secret and must never sign a release build.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

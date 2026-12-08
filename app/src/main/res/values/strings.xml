@@ -9,4 +9,6 @@
     <string name="copied">Copied. Nothing leaves your phone unless you paste it somewhere.</string>
     <string name="privacy_note">This app has no internet access and stores nothing except its own settings.</string>
     <string name="effect_lost">Another app took over the audio effect. Fine steps between hardware steps may not work right now.</string>
+    <string name="tone_start">Play test tone</string>
+    <string name="tone_stop">Stop test tone</string>
 </resources>
