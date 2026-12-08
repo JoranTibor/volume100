@@ -208,7 +208,13 @@ class MainActivity : ComponentActivity() {
 
     private fun copyDiagnostics(s: EngineState) {
         val clipboard = getSystemService(ClipboardManager::class.java)
-        clipboard.setPrimaryClip(ClipData.newPlainText("Volume100", diagnosticsText(s)))
+        val clip = ClipData.newPlainText("Volume100", diagnosticsText(s)).apply {
+            // Android 13+: don't show the copied text in the clipboard preview.
+            description.extras = android.os.PersistableBundle().apply {
+                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+        clipboard.setPrimaryClip(clip)
         Toast.makeText(this, R.string.copied, Toast.LENGTH_LONG).show()
     }
 

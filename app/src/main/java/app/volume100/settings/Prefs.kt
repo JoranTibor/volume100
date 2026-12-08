@@ -4,8 +4,8 @@ package app.volume100.settings
 import android.content.Context
 
 /**
- * The only data this app stores: its own settings, on the phone, never backed up
- * (allowBackup=false) and never sent anywhere.
+ * The only data this app stores: its own settings, on the phone. Never backed up and never copied
+ * to a new phone (allowBackup=false + res/xml/data_extraction_rules.xml), never sent anywhere.
  */
 class Prefs(context: Context) {
     private val sp = context.applicationContext.getSharedPreferences("volume100", Context.MODE_PRIVATE)

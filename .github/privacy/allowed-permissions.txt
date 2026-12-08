@@ -1,0 +1,10 @@
+# Permissions the app may have. CI fails if the APK asks for anything else
+# (also when a library adds it). Adding a line here is a privacy decision: ask JT first.
+android.permission.MODIFY_AUDIO_SETTINGS
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+android.permission.SYSTEM_ALERT_WINDOW
+android.permission.POST_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+# Added by AndroidX core; a signature permission only this app itself can hold.
+app.volume100.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
