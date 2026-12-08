@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Volume100</string>
+    <string name="media_volume">Media volume</string>
+    <string name="step_down">−1%</string>
+    <string name="step_up">+1%</string>
+    <string name="diagnostics">Device check</string>
+    <string name="copy_diagnostics">Copy device check</string>
+    <string name="copied">Copied. Nothing leaves your phone unless you paste it somewhere.</string>
+    <string name="privacy_note">This app has no internet access and stores nothing except its own settings.</string>
+    <string name="effect_lost">Another app took over the audio effect. Fine steps between hardware steps may not work right now.</string>
+</resources>

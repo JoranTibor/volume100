@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Idea credit: granular-volume by Rzuss (GPL-3.0) reads the real curve with
+// AudioManager.getStreamVolumeDb. See NOTICE.md.
+
+package app.volume100.audio
+
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
+import app.volume100.core.VolumeCurve
+
+/** Reads the loudness curve of the media stream for the current output (speaker, headphones...). */
+class DeviceCurveReader(private val audioManager: AudioManager) {
+
+    data class Result(
+        val curve: VolumeCurve,
+        val fromDevice: Boolean,
+        val deviceType: Int,
+        val rawDb: List<Float>,
+    )
+
+    fun read(stream: Int = AudioManager.STREAM_MUSIC): Result {
+        val max = audioManager.getStreamMaxVolume(stream)
+        val deviceType = currentOutputType()
+        val raw = (0..max).map { i ->
+            runCatching { audioManager.getStreamVolumeDb(stream, i, deviceType) }.getOrDefault(Float.NaN)
+        }
+        val fromDevice = VolumeCurve.fromAbsoluteDb(raw)
+        return Result(fromDevice ?: VolumeCurve.synthetic(max), fromDevice != null, deviceType, raw)
+    }
+
+    private fun currentOutputType(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+            audioManager.getAudioDevicesForAttributes(attrs).firstOrNull()?.let { return it.type }
+        }
+        return AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+    }
+}
