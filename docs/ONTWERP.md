@@ -33,7 +33,10 @@ of aanpast, voegt eerst die regel toe. Vóór de eerste release komt er ook een 
 volume-app/
 ├── core/   pure Kotlin, geen Android: de rekenkern (getest op elke computer)
 │   ├── VolumeCurve      dB per systeemstap, gemeten of geschat
-│   └── PercentMapper    0..100% → (systeemstap, demping in dB)
+│   ├── PercentMapper    0..100% → (systeemstap, demping in dB)
+│   ├── DimFilter        donker + warm filter in één laag, onder de touch-limiet van Android
+│   ├── DimSchedule      dimmerschema, ook over middernacht (23:00–05:00)
+│   └── SleepFade        slaaptimer: uitfaden in stappen van 1%
 └── app/    Android-app (Kotlin + Jetpack Compose, minSdk 28, targetSdk 36)
     ├── audio/
     │   ├── AttenuationEffect        interface voor een demper op de totale uitvoer
@@ -43,16 +46,20 @@ volume-app/
     │   ├── VolumeEngine             zet systeemstap + demping, volgt externe wijzigingen en uitgang
     │   └── TestTone                 constante testtoon
     ├── service/
-    │   ├── VolumeService            houdt alles actief op de achtergrond, melding met knoppen
+    │   ├── VolumeService            houdt alles actief, melding met knoppen, dimmerschema en -timer
+    │   ├── SleepTimer               slaaptimer: uitfaden, pauze-toets, volume terug; eigen melding
+    │   ├── VolumeKeyService         toegankelijkheidsdienst: volumeknoppen + geavanceerd dimmen
     │   ├── VolumeTileService        snelmenu-tegel
     │   └── BootReceiver             start opnieuw na herstart of update
-    ├── overlay/FloatingControl      zwevende knop + schuif boven andere apps
+    ├── overlay/FloatingControl      zwevende knop + balk (volume, dimmer, ⚙) boven andere apps
+    ├── overlay/ScreenDimmer         dimlaag: gewone overlay (max 80%) of via toegankelijkheid (95%)
     ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen
-    └── ui/MainActivity              schuif 0-100, ±1%, schakelaars, toestelcheck
+    ├── ui/QuickLaunchActivity       app-icoon: toont de balk, 2e tik opent de instellingen
+    └── ui/MainActivity              instellingen: volume, knoppen, slaaptimer, dimmer, toestelcheck
 ```
 
 Waarom twee modules: de rekenkern is het hart van de app en moet kloppen op elk toestel. Zonder
-Android-code kunnen we hem snel en automatisch testen (nu 10 tests, waaronder de echte Motorola-meting, allemaal groen).
+Android-code kunnen we hem snel en automatisch testen (nu 23 tests, waaronder de echte Motorola-meting, allemaal groen).
 
 ### Hoe 1% werkt
 
@@ -114,18 +121,25 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 | 0. Basis | Projectskelet, licentie, credits, CI | Klaar in dit ontwerp, Android-build nog niet gedraaid |
 | 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
 | 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, testen op de Motorola |
-| 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5% | Gepland |
+| 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5%, vasthouden = doorgaan | Gebouwd 8 dec |
+| 3b. Dimmer | Schermdimmer, warm filter, geavanceerd dimmen, schema, timer | Gebouwd en getest 8 dec |
+| 3c. Slaaptimer | Uitfaden, pauzeren, volume terug, +5/+15/Stop | Gebouwd 8 dec |
 | 4. Onboarding en privacy | Uitleg per permissie, "beperkte instellingen" op Android 13+ | Gepland |
 | 5. Testen | Meer toestellen, Bluetooth, scherm uit | Gepland |
-| 6. Uitbrengen | GitHub Releases, IzzyOnDroid/F-Droid, daarna Play | Gepland |
+| 6. Uitbrengen | GitHub Releases (testversies sinds 8 dec), IzzyOnDroid/F-Droid, daarna Play | Bezig |
 
 ## Bekende beperkingen
 
 - Zonder "Actief houden" leeft de motor alleen zolang de app open is. Met de dienst aan blijft hij
   actief. Bij uitzetten springt het volume nooit omhoog (behalve in de stille zone onder stap 1).
 - Alleen mediavolume. Bellen en systeemgeluiden vallen buiten de demping.
-- Het Android-deel is nog niet gebouwd: in deze omgeving is de Android SDK niet te downloaden. De
-  rekenkern is wel gebouwd en getest. De eerste CI-run of Android Studio controleert de rest.
+- De gewone dimmer stopt bij 80% en laat de statusbalk vrij (Android-regel voor overlays van
+  andere apps). Geavanceerd dimmen gaat verder, maar heeft de toegankelijkheidsdienst nodig.
+- Een app kan zijn zwevende knop niet uit screenshots weglaten (FLAG_SECURE maakt er een zwart
+  vlak van). Veeg de knop naar de rand voor een schone screenshot.
+- Schema en timers draaien zonder wekker-permissie: ze worden gecontroleerd zolang de dienst
+  draait (elke 30 s en bij scherm aan). Met het scherm uit kan een schakelmoment iets later vallen.
+- Android-builds draaien alleen in GitHub Actions (de cloudomgeving kan de Android SDK niet laden).
 
 ## Testtoestel: Motorola Edge 50 Fusion
 

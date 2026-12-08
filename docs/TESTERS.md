@@ -1,8 +1,13 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Volume100 testen: uitleg voor testers
 
-Bedankt dat je wilt meetesten! Volume100 is een kleine Android-app die het mediavolume in stappen
-van 1% regelt (in plaats van de 15 grove stappen van je telefoon). Er zit ook een schermdimmer in.
+Bedankt dat je wilt meetesten! Volume100 is een kleine Android-app met drie dingen:
+
+- **Volume in stappen van 1%** (in plaats van de 15 grove stappen van je telefoon), ook met de
+  echte volumeknoppen. Vasthouden = blijft doorgaan tot je loslaat.
+- **Schermdimmer**: donkerder dan de laagste helderheid, met warm filter, schema (bijv. 23:00–05:00)
+  en timer. Optioneel ook over de statusbalk.
+- **Slaaptimer**: muziek of video stopt na een ingestelde tijd, eerst zachtjes uitfaden.
 
 **Privacy:** de app heeft geen internettoegang, toont geen reclame en stuurt of bewaart niets over jou.
 
@@ -36,9 +41,14 @@ Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
 | 4 | Tik op het knopje | Er komt een schuif bovenin; na 5 seconden verdwijnt hij |
 | 5 | Veeg het knopje snel naar de zijkant | Er blijft een dun lipje over; tik erop om het terug te halen |
 | 6 | Kaart **Schermdimmer**: zet **Scherm dimmen** aan en schuif met **Donkerder** en **Warm filter** | Scherm wordt donkerder / oranjer, en tikken blijft werken |
-| 7 | (Optioneel) Kaart **Fysieke volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100 buttons" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2% |
+| 7 | (Optioneel) Kaart **Fysieke volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2%; vasthouden blijft doorgaan tot je loslaat |
+| 8 | Ga naar je startscherm en tik op het **Volume100**-icoon | Er komt een balk bovenin met volume en dimmer (☾); de app zelf opent niet |
+| 9 | Tik nog eens op het icoon, of op ⚙ in de balk | Nu opent de app met alle instellingen |
+| 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in, **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |
+| 11 | Kaart **Schermdimmer** > **Timer**: **Uit na** 1 minuut, **Start** (dimmer aan) | Na 1 minuut gaat de dimmer vanzelf uit |
+| 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
 
-Bij stap 7 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
+Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.
 
 ## 3. Terugmelden

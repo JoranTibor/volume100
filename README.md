@@ -4,7 +4,43 @@ Media volume from 0 to 100 % in 1 % steps on Android, fully on your phone: no in
 permission, no accounts, no tracking. Made for people whose lowest volume is too loud, who want
 finer steps, or whose volume buttons are broken.
 
-**Status:** phase 1 of 6 (volume engine + device check). Not yet released.
+**Status:** test versions available (not yet in the Play Store). Tested on a Motorola Edge 50
+Fusion with Android 16.
+
+**Download the newest test version:**
+[Volume100-test.apk](https://github.com/JoranTibor/volume100/releases/latest/download/Volume100-test.apk)
+· [all versions](https://github.com/JoranTibor/volume100/releases)
+· [how to install and test (Dutch)](docs/TESTERS.md)
+
+## Features
+
+**Volume**
+- Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
+- Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for
+  all settings.
+- Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle.
+- Optional: the hardware volume buttons move the volume in 1, 2 or 5 % steps. Hold a button (or
+  − / + on screen) and the volume keeps moving until you let go.
+- Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
+- "Per app" mode as a fallback for future Android versions.
+
+**Screen dimmer**
+- Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter
+  and "keep the screen on". Taps keep working.
+- Advanced dimming (optional): also dims the status bar and notifications, up to 95 % darker.
+- Schedule (for example 23:00-05:00) and a timer ("off after 78 minutes" or "on in 10 minutes").
+- Moon button and dimmer slider on the slider bar.
+
+**Sleep timer**
+- Stops music, podcasts and videos after a set time. The volume fades out in 1 % steps first,
+  then playback pauses and the volume goes back to where it was.
+- Notification with +5 min, +15 min and Stop.
+
+**Privacy**
+- No internet permission, no accounts, no ads, no tracking. Settings stay on the phone and are not
+  backed up. CI checks every build for this ([details, Dutch](docs/PRIVACY.md)).
+- The optional accessibility service only reads the two volume buttons and draws the dimming
+  layer; it cannot read the screen.
 
 ## How it works
 
@@ -14,7 +50,14 @@ step at or just above the loudness you ask for and lowers the rest with a digita
 step it keeps attenuating, so 1 % is truly quiet. The loudness curve is read from the phone itself
 (`AudioManager.getStreamVolumeDb`) where possible.
 
-Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md), [learn how it works](docs/LEREN.md).
+The screen dimmer is a click-through overlay. Android only lets taps through overlays that are at
+most 80 % opaque, so normal dimming stops there; advanced dimming is drawn by the accessibility
+service, which Android trusts. The schedule and timers need no alarm permission: the app's
+foreground service checks them while it runs.
+
+Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md),
+[guide for testers](docs/TESTERS.md), [learn how it works](docs/LEREN.md),
+[privacy](docs/PRIVACY.md), [Play Store plan](docs/PLAY-STORE.md).
 
 ## Build
 
@@ -37,6 +80,10 @@ build flavor.
 
 Built on [32steps](https://github.com/nulldio/32steps) by nulldio (MIT) and
 [granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) by Rzuss (GPL-3.0).
+Ideas for the dimmer from [Red Moon](https://github.com/LibreShift/red-moon) (GPL-3.0) and
+[MidnightBeam](https://github.com/MadeinTaly/midnightbeam) (MIT), for the sleep timer from
+[SleepTimer](https://github.com/SimonMarquis/SleepTimer) by Simon Marquis (Apache-2.0) and
+[Sleep Timer](https://github.com/Xitee1/sleep-timer) by Xitee (GPL-3.0).
 Full list in [NOTICE.md](NOTICE.md).
 
 ## License
