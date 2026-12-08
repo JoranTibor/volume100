@@ -266,6 +266,7 @@ class FloatingControl(
         if (bubbleAdded) runCatching { wm.removeView(bubble) }
         if (panelAdded) runCatching { wm.removeView(panel) }
         if (scrimAdded) runCatching { wm.removeView(scrim) }
+        hideTrash()
         bubbleAdded = false
         panelAdded = false
         scrimAdded = false
@@ -401,6 +402,8 @@ class FloatingControl(
                         } else {
                             bubbleParams.x = startX + dx.toInt()
                             bubbleParams.y = startY + dy.toInt()
+                            showTrash()
+                            styleTrash(overTrash())
                         }
                         relayoutBubble()
                     }
@@ -411,7 +414,10 @@ class FloatingControl(
                     val vx = tracker?.xVelocity ?: 0f
                     tracker?.recycle()
                     tracker = null
+                    val dropOnTrash = trashAdded && overTrash()
+                    hideTrash()
                     when {
+                        dropOnTrash -> dismissBubble()
                         !moved && dockSide != 0 -> { undock(); showPanel() }
                         !moved -> togglePanel()
                         dockSide == 0 && shouldDock(vx) != 0 -> dock(shouldDock(vx))
@@ -421,6 +427,71 @@ class FloatingControl(
             }
             true
         }
+    }
+
+    // ---------- remove target ("drop here to close") ----------
+
+    // While you drag the bubble, a round ✕ appears at the bottom of the screen. Drop the bubble on
+    // it and the floating button is switched off (switch it on again in the app).
+    private val trashSize = dp(64)
+    private val trash = TextView(context).apply {
+        text = "✕"
+        textSize = 22f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+    }
+    private val trashParams = overlayParams().apply {
+        width = trashSize
+        height = trashSize
+        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        y = dp(56)
+        flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+    }
+    private var trashAdded = false
+    private var trashHot = false
+
+    private fun showTrash() {
+        if (!trashAdded) {
+            trashHot = true // force a restyle
+            styleTrash(false)
+            trashAdded = runCatching { wm.addView(trash, trashParams) }.isSuccess
+        }
+    }
+
+    private fun hideTrash() {
+        if (trashAdded) runCatching { wm.removeView(trash) }
+        trashAdded = false
+    }
+
+    private fun styleTrash(hot: Boolean) {
+        if (hot == trashHot) return
+        trashHot = hot
+        if (hot) trash.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        trash.setTextColor(if (hot) onAccent else buttonText)
+        trash.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (hot) accent else buttonFill)
+            setStroke(dp(2), if (hot) accent else 0x66FFFFFF)
+        }
+        trash.scaleX = if (hot) 1.15f else 1f
+        trash.scaleY = trash.scaleX
+    }
+
+    /** Is the middle of the bubble near the ✕? (Generous, so it is easy to hit.) */
+    private fun overTrash(): Boolean {
+        val dm = context.resources.displayMetrics
+        val cx = bubbleParams.x + bubbleSize / 2
+        val cy = bubbleParams.y + bubbleSize / 2
+        val tx = dm.widthPixels / 2
+        val ty = dm.heightPixels - trashParams.y - trashSize / 2
+        return abs(cx - tx) < dp(72) && abs(cy - ty) < dp(96)
+    }
+
+    private fun dismissBubble() {
+        bubble.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        prefs.overlayWanted = false
+        android.widget.Toast.makeText(context, app.volume100.R.string.bubble_removed, android.widget.Toast.LENGTH_LONG).show()
+        onClosed() // the service removes the floating control
     }
 
     /** Dock when thrown towards an edge, or dropped close to one. Returns -1, 1 or 0. */

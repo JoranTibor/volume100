@@ -39,9 +39,9 @@ Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
 | 2 | Tik een paar keer op − en + | Telkens 1% zachter of harder? |
 | 3 | Zet **Actief op de achtergrond** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
 | 4 | Tik op het knopje | Er komt een schuif bovenin; hij verdwijnt als je ernaast of op het knopje tikt, of na 8 seconden |
-| 5 | Veeg het knopje snel naar de zijkant | Er blijft een dun lipje over; tik erop om het terug te halen |
+| 5 | Veeg het knopje snel naar de zijkant. Sleep het daarna naar het ✕ onderaan | Er blijft een dun lipje over; tik erop om het terug te halen. Op het ✕ verdwijnt het knopje helemaal (weer aanzetten in de app) |
 | 6 | Kaart **Schermdimmer**: zet **Scherm dimmen** aan en schuif met **Donkerder** en **Warm filter** | Scherm wordt donkerder / oranjer, en tikken blijft werken |
-| 7 | (Optioneel) Kaart **Fysieke volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2%; vasthouden blijft doorgaan tot je loslaat |
+| 7 | (Optioneel) Kaart **Volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2%; vasthouden blijft doorgaan tot je loslaat |
 | 8 | Ga naar je startscherm en tik op het **Volume100**-icoon | Er komt een balk bovenin met volume en dimmer (☾); de app zelf opent niet |
 | 9 | Tik nog eens op het icoon, of op ⚙ in de balk | Nu opent de app met alle instellingen |
 | 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in, **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |

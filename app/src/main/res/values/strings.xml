@@ -14,7 +14,7 @@
     <string name="channel_name">Volume control</string>
     <string name="channel_description">Keeps fine volume steps active and shows quick buttons.</string>
     <string name="notification_title">Media %1$d%%</string>
-    <string name="notification_text" formatted="false">Tap −1% / +1% or open the slider</string>
+    <string name="notification_text" formatted="false">Tap −1% / +1%</string>
     <string name="show_slider">Slider</string>
     <string name="tile_label">Volume</string>
     <string name="tile_off">Off</string>
@@ -95,4 +95,5 @@
     <string name="sleep_fade_minutes">%1$d min</string>
     <string name="more_info">More info</string>
     <string name="less_info">Less info</string>
+    <string name="bubble_removed">Floating button off. Switch it on again in the app.</string>
 </resources>

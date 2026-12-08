@@ -16,6 +16,8 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - Tik naast de balk en hij verdwijnt meteen; die tik opent niet de app eronder.
 - De zwevende knop blijft zichtbaar als de balk open is; tik erop om de balk te sluiten.
 - Screenshot met aan/uit + volume omlaag: de balk verschijnt pas daarna, dus niet meer op de foto.
+- Zwevende knop helemaal weg: sleep hem naar het ✕ onderaan het scherm. Weer aanzetten kan in de app.
+- De melding heeft geen knop "Schuif" meer (die werkte niet vanaf het vergrendelscherm).
 
 ## 8 december 2026 (testversie 5 en 6)
 

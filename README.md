@@ -22,7 +22,7 @@ Fusion with Android 16.
 - Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
 - Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for
   all settings.
-- Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle.
+- Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle, or drag it onto the ✕ to close it.
 - Optional: the hardware volume buttons move the volume in 1, 2 or 5 % steps. Hold a button (or
   − / + on screen) and the volume keeps moving until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.

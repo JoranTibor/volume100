@@ -302,10 +302,10 @@ class VolumeService : Service() {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(0, getString(R.string.step_down), actionIntent(ACTION_STEP_DOWN, 1))
             .addAction(0, getString(R.string.step_up), actionIntent(ACTION_STEP_UP, 2))
-            // Only three buttons fit; while dimming, the third one turns the dimmer off.
+            // No "Slider" button: from the lock screen the bar cannot be shown. While dimming, a
+            // third button turns the dimmer off.
             .apply {
                 if (dimmer.isShowing) addAction(0, getString(R.string.dim_off_action), actionIntent(ACTION_DIM_OFF, 4))
-                else addAction(0, getString(R.string.show_slider), actionIntent(ACTION_SHOW_PANEL, 3))
             }
             .build()
     }
