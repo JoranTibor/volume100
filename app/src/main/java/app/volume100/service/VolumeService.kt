@@ -89,7 +89,7 @@ class VolumeService : Service() {
         when (intent?.action) {
             ACTION_STEP_DOWN -> engine.step(-1)
             ACTION_STEP_UP -> engine.step(+1)
-            ACTION_SHOW_PANEL -> showFloatingIfAllowed(forcePanel = true)
+            ACTION_SHOW_PANEL -> if (!(application as Volume100App).uiVisible) showFloatingIfAllowed(forcePanel = true)
             ACTION_REFRESH_OVERLAY -> refreshOverlay()
         }
         if (!engineStarted) {
@@ -114,6 +114,7 @@ class VolumeService : Service() {
     private fun refreshOverlay() {
         val f = floating
         when {
+            (application as Volume100App).uiVisible -> removeFloating() // the app screen has its own slider
             prefs.overlayWanted -> showFloatingIfAllowed(forcePanel = false)
             f != null && f.showBubble -> removeFloating() // bubble switched off in the app
         }
