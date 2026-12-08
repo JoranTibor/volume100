@@ -103,6 +103,8 @@ class FloatingControl(
 
     // Fixed width (most of the screen) so the slider, buttons and percentage always fit on one line.
     private val panelParams = overlayParams().apply {
+        // Tell us about touches outside the bar, so a tap next to it closes it at once.
+        flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         width = (context.resources.displayMetrics.widthPixels * 0.9f).toInt()
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         y = dp(56)
@@ -186,6 +188,8 @@ class FloatingControl(
         }
     }
     private var panelAdded = false
+    /** When a tap outside closed the bar; a tap on the bubble at that moment must not reopen it. */
+    private var closedByOutsideAt = 0L
     private val hideRunnable = Runnable { hidePanel() }
 
     private val dimButton = roundButton("☾", 20f, "Dimmer").apply {
@@ -198,6 +202,15 @@ class FloatingControl(
     }
 
     init {
+        panel.setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                closedByOutsideAt = android.os.SystemClock.uptimeMillis()
+                closePanel()
+                true
+            } else {
+                false
+            }
+        }
         volumeRow.addView(repeatButton("−", -1))
         volumeRow.addView(seek)
         volumeRow.addView(repeatButton("+", +1))
@@ -391,6 +404,7 @@ class FloatingControl(
                     tracker = null
                     when {
                         !moved && dockSide != 0 -> { undock(); showPanel() }
+                        !moved && !panelAdded && android.os.SystemClock.uptimeMillis() - closedByOutsideAt < 600 -> Unit
                         !moved -> togglePanel()
                         dockSide == 0 && shouldDock(vx) != 0 -> dock(shouldDock(vx))
                         else -> savePosition()

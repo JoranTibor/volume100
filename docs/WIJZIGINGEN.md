@@ -13,6 +13,7 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - Duidelijkere koppen, ruimte tussen tekst en schakelaars, uitfaden als Uit / 30 s / 1 min / 2 min,
   lange uitleg achter "Meer uitleg", toestelcheck als nette lijst.
 - De balk sluit nu ook als het scherm uitgaat; na ontgrendelen opent het app-icoon dan weer de balk.
+- Tik naast de balk en hij verdwijnt meteen (niet pas na 8 seconden).
 
 ## 8 december 2026 (testversie 5 en 6)
 
