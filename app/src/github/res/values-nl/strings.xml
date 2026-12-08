@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Donation texts: only in the GitHub/F-Droid build, never in the Play Store build. -->
+<resources>
+    <string name="support_title">Volume100 steunen</string>
+    <string name="support_text">Volume100 is gratis en open source, en dat blijft zo. Nooit reclame, en je gegevens worden nooit verkocht. Doneren is altijd vrijwillig: zonder donatie krijg je precies dezelfde app. Wil je toch bedanken? De knop opent Ko-fi in je browser; de app zelf gaat nooit online.</string>
+    <string name="support_button">Doneren via Ko-fi</string>
+</resources>

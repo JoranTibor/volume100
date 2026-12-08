@@ -23,20 +23,34 @@ jobs:
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Build debug APKs (github + play)
+        run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug
 
       # Privacy guard: the app must never be able to use the network.
       - name: Check that the APK has no INTERNET permission
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          "$AAPT2" dump permissions "$APK" | tee permissions.txt
-          if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
-            echo "::error::Network permission found in the APK"; exit 1
+          for APK in app/build/outputs/apk/*/debug/*.apk; do
+            "$AAPT2" dump permissions "$APK" | tee permissions.txt
+            if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
+              echo "::error::Network permission found in $APK"; exit 1
+            fi
+          done
+
+      # Google Play policy: the Play build must not contain the donation link.
+      - name: Check that the Play APK has no donation link
+        run: |
+          APK=app/build/outputs/apk/play/debug/app-play-debug.apk
+          mkdir -p play-apk && unzip -q -o "$APK" -d play-apk
+          if grep -rail "ko-fi" play-apk; then
+            echo "::error::Donation link found in the Play build"; exit 1
           fi
+          echo "OK: no donation link in the Play build"
+          # Sanity check that this search works: the GitHub build must contain the link.
+          mkdir -p github-apk && unzip -q -o app/build/outputs/apk/github/debug/app-github-debug.apk -d github-apk
+          grep -rqa "ko-fi" github-apk || { echo "::error::Search found no link in the GitHub build either"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
           name: volume100-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/github/debug/app-github-debug.apk

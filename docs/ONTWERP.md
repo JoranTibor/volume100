@@ -95,6 +95,18 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 - `allowBackup=false`: instellingen gaan niet naar een cloudback-up.
 - De toestelcheck wordt alleen naar het klembord gekopieerd als jij op de knop drukt.
 
+### Doneren (altijd vrijwillig)
+
+- Nooit reclame, nooit gegevens verkopen. Doneren via Ko-fi (ko-fi.com/jorantibor) is vrijwillig
+  en geeft niets extra: iedereen krijgt dezelfde app.
+- De knop opent Ko-fi in de browser van de gebruiker. De app zelf krijgt geen internettoegang.
+- Er zijn twee versies ("build flavors") die alleen hierin verschillen:
+  - **github**: voor GitHub, F-Droid en testbuilds. Heeft de donatiekaart (`app/src/github`).
+  - **play**: voor de Google Play Store. Heeft géén donatielink (`app/src/play`), want Google Play
+    staat donaties alleen toe via de eigen betaalmodule van Google of aan erkende goede doelen.
+    De CI controleert bij elke build dat er in de Play-versie geen "ko-fi" staat.
+- Voor de Play Store bouw je: `./gradlew :app:bundlePlayRelease`.
+
 ## Fasen (uit het bouwplan)
 
 | Fase | Wat | Status |
