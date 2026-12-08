@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val keysWanted = mutableStateOf(false)
     private val keysEnabled = mutableStateOf(false)
     private val keyStep = mutableStateOf(2)
+    private val showKeysConsent = mutableStateOf(false)
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
+                    if (showKeysConsent.value) KeysConsentDialog(::onKeysConsent)
                     state.value?.let { s ->
                         VolumeScreen(
                             s,
@@ -130,7 +132,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
-            VolumeService.start(this)
+            if (!VolumeService.start(this)) {
+                Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+                prefs.serviceWanted = false
+                serviceOn.value = false
+                return
+            }
         } else {
             prefs.overlayWanted = false
             VolumeService.stop(this)
@@ -141,10 +148,25 @@ class MainActivity : ComponentActivity() {
         overlayOn.value = prefs.overlayWanted
     }
 
+    /**
+     * Turning the buttons on first shows a separate disclosure that needs an explicit "Agree"
+     * (Google Play policy for AccessibilityService). Only after that do we open Android's settings.
+     */
     private fun setKeys(on: Boolean) {
-        prefs.keysWanted = on
-        keysWanted.value = on
-        if (on && !isKeyServiceEnabled()) openAccessibilitySettings()
+        if (on) {
+            showKeysConsent.value = true
+            return
+        }
+        prefs.keysWanted = false
+        keysWanted.value = false
+    }
+
+    private fun onKeysConsent(agreed: Boolean) {
+        showKeysConsent.value = false
+        if (!agreed) return
+        prefs.keysWanted = true
+        keysWanted.value = true
+        if (!isKeyServiceEnabled()) openAccessibilitySettings()
     }
 
     private fun openAccessibilitySettings() {
@@ -354,4 +376,19 @@ private fun ChoiceRow(title: String, help: String, selected: Boolean, onClick: (
             Text(help, style = MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+@Composable
+private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { onResult(false) },
+        title = { Text(stringResource(R.string.keys_consent_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.keys_disclosure))
+            }
+        },
+        confirmButton = { Button(onClick = { onResult(true) }) { Text(stringResource(R.string.keys_consent_agree)) } },
+        dismissButton = { OutlinedButton(onClick = { onResult(false) }) { Text(stringResource(R.string.keys_consent_decline)) } },
+    )
 }
