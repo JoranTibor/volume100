@@ -1,25 +1,105 @@
-# Testtoestel: Motorola Edge 50 Fusion
+# Testhandleiding: Motorola Edge 50 Fusion
+
+Deze handleiding neemt je stap voor stap mee: de app op je telefoon krijgen, testen, en
+terugmelden wat je zag. Je hebt geen programmeerkennis nodig. Reken op ongeveer 30 minuten.
+
+## Het testtoestel
 
 | | |
 | --- | --- |
 | Uitgebracht met | Android 14 |
-| Nu | Android 16 (stabiele update van Motorola sinds september 2025) |
-| Mediastappen | Nog niet gemeten. Motorola gebruikt meestal de Android-standaard van 15; de toestelcheck in de app geeft het echte getal en de dB-curve. |
-| Audio-extra's | Dolby Atmos / Moto Audio kan zelf een effect op de uitvoer zetten en zo ons effect overnemen. Let op de waarschuwing "Een andere app heeft het geluidseffect overgenomen". |
+| Nu | Android 16 (Motorola-update sinds september 2025) |
+| Mediastappen | Nog niet gemeten. Meestal 15; de toestelcheck in de app geeft het echte getal. |
+| Let op | Dolby Atmos / Moto Audio kan ons geluidseffect overnemen (zie test 6). |
 
-Bronnen: [tuttoandroid: Android 16 voor Edge 50 Fusion](https://www.tuttoandroid.net/news/2025/09/17/motorola-edge-60-pro-50-fusion-aggiornamento-android-16-novita-1118012/),
-[Android Update Tracker](https://www.androidupdatetracker.com/p/motorola-edge-50-fusion).
+---
 
-## Testlijst fase 1
+## Deel 1: de app op je telefoon zetten
 
-1. Installeer de debug-APK (uit GitHub Actions of Android Studio).
-2. Open de app, druk op **Toestelcheck kopiëren** en plak de tekst in het project. Dan weten we het
-   echte aantal stappen, of de curve gemeten is, en welk effect werkt.
-3. Speel muziek af (Spotify/YouTube) via de **speaker**:
-   - Ga met +1% van 0 naar 100%. Wordt het elke stap iets harder, zonder tikken of plotselinge sprongen?
-   - Is 1% zachter dan de zachtste stand van de gewone volumeknoppen?
-4. Herhaal met een **bedrade koptelefoon** en met **Bluetooth**. Open de app opnieuw na het wisselen.
-5. Druk op de gewone volumeknoppen: volgt de app het nieuwe percentage?
-6. Zet Dolby Atmos / Moto Audio aan en uit: blijft "Control: true" staan?
+### Stap 1. APK downloaden (op je computer)
 
-Noteer per test: werkt / werkt niet / opmerking.
+Een **APK** is het installatiebestand van een Android-app, zoals een `.exe` op Windows.
+
+1. Open [Actions van volume100](https://github.com/JoranTibor/volume100/actions) en log in als dat gevraagd wordt.
+2. Klik op de bovenste regel met een **groen vinkje**. Dat is de nieuwste geslaagde build.
+3. Scrol naar **Artifacts** onderaan en klik op **volume100-debug-apk**. Je krijgt een zip-bestand.
+4. Pak de zip uit. Daarin zit `app-debug.apk`.
+
+> Een rood kruisje betekent dat die build mislukt is. Neem dan de bovenste regel mét groen vinkje.
+
+### Stap 2. APK naar de telefoon
+
+Kies wat het makkelijkst is:
+
+- **USB-kabel:** sluit de telefoon aan, kies op de telefoon "Bestandsoverdracht" en sleep
+  `app-debug.apk` naar de map **Download**.
+- **Google Drive / e-mail aan jezelf:** zet het bestand erin en open het op de telefoon.
+
+### Stap 3. Installeren
+
+1. Open op de telefoon de app **Bestanden** en tik op `app-debug.apk`.
+2. Android zegt dat installeren uit deze bron niet is toegestaan. Tik op **Instellingen** en zet
+   **Toestaan van deze bron** aan. Ga terug.
+3. Tik op **Installeren**.
+4. Krijg je een melding van **Play Protect** ("onbekende app")? Kies **Meer details** en dan
+   **Toch installeren**. Dat komt omdat de app niet uit de Play Store komt.
+
+Een **nieuwere versie** installeer je op dezelfde manier: hij komt gewoon over de oude heen.
+(Lukt dat niet en zegt Android "app niet geïnstalleerd", verwijder de oude dan eerst. Dat geldt
+alleen voor de allereerste build van 8 december.)
+
+---
+
+## Deel 2: testen
+
+### Voorbereiding
+
+- Zet het volume met de gewone knoppen op ongeveer de helft.
+- Open **Volume100**. Je ziet een groot percentage, een schuif, knoppen **−1%** en **+1%**, een knop
+  **Testtoon afspelen** en een kaart **Toestelcheck**.
+- Gebruik voor de luistertests de **testtoon**: een rustige pieptoon die altijd even hard is. Muziek
+  wordt vanzelf harder en zachter, dan hoor je de verschillen slecht.
+
+### Wat je op het scherm ziet (toestelcheck)
+
+| Regel | Betekenis | Goed als |
+| --- | --- | --- |
+| `Steps: 15` | Aantal volumestappen van Android voor media | Een getal, meestal 15 |
+| `Curve: measured` | De telefoon vertelt zelf hoe hard elke stap is | `measured`. `estimated` is ook bruikbaar, maar minder precies |
+| `Effect: DynamicsProcessing` | Het digitale volume-effect | `DynamicsProcessing` is het beste; `Equalizer` is de reserve |
+| `Control: true` | Ons effect heeft de controle | `true` |
+| `Now: step 8 -0.6 dB` | Huidige systeemstap plus extra demping | Wisselt mee met de schuif |
+
+### De tests
+
+Noteer per test **Goed**, **Fout** of **Twijfel**, met een korte opmerking.
+
+| # | Test | Hoe | Wat je verwacht |
+| --- | --- | --- | --- |
+| 1 | Toestelcheck | Tik op **Toestelcheck kopiëren** en plak de tekst in een notitie | Lange tekst met toestel, stappen en een lijst dB-waarden |
+| 2 | Testtoon | Tik **Testtoon afspelen** | Rustige pieptoon. Stoppen werkt, en de toon stopt als je de app verlaat |
+| 3 | Elke stap iets harder (speaker) | Testtoon aan, zet de schuif op 0%, druk 20 keer op **+1%**, daarna door tot 100% (de schuif mag ook) | Bij elke druk een héél klein beetje harder. Geen tik, plop of plotselinge sprong |
+| 4 | Zachter dan normaal kan | Zet met de gewone knoppen het volume op de laagste stand (net niet uit) en luister. Ga dan in de app naar **1%** | 1% is duidelijk zachter dan de laagste gewone stand |
+| 5 | App volgt de knoppen | App open, druk op de gewone volumeknop omhoog | Percentage in de app springt mee (bijv. naar 13%, 20%, 26% ...) |
+| 6 | Effect blijft de baas | Zet in Instellingen > Geluid **Dolby Atmos** (of Moto Audio) aan en weer uit. Ga terug naar de app | `Control: true`, geen rode waarschuwing. Zie je die toch, noteer het: dat is nuttige informatie |
+| 7 | Koptelefoon met draad / USB-C | Sluit aan, open de app opnieuw, herhaal test 3 en 4 | Zelfde gedrag. `Curve` kan andere waarden tonen, dat is normaal |
+| 8 | Bluetooth | Verbind een Bluetooth-oortje, open de app opnieuw, herhaal test 3 | Werkt het, of springt het volume per stap? Bij Bluetooth is dit een bekend zwak punt |
+| 9 | Echte muziek | Speel iets af in Spotify of YouTube, regel het volume in de app | Fijne stappen ook bij muziek |
+| 10 | App weg, volume? | Zet de app op 3%, veeg hem weg uit "recente apps", wacht 1 minuut | Het geluid kan harder worden. Dat is een bekende beperking van deze versie (fase 2 lost het op). Noteer hoeveel |
+
+### Terugmelden
+
+Plak in het project:
+
+1. De tekst van **Toestelcheck kopiëren** (test 1). Die bevat geen persoonlijke gegevens, alleen het
+   telefoonmodel en de audiowaarden.
+2. Je lijstje, bijvoorbeeld: `3 Goed, 4 Goed (veel zachter), 6 Fout: rode melding na Dolby aan`.
+
+### Wat de verschillende "fouten" ons vertellen
+
+| Je merkt | Waarschijnlijke oorzaak | Wat we dan doen |
+| --- | --- | --- |
+| Om de paar stappen een sprongetje | De gemeten curve klopt niet precies | Curve bijstellen met jouw toestelcheck |
+| Tikje bij sommige stappen | Systeemstap en effect wisselen niet tegelijk | Overgang vloeiender maken (32steps gebruikt een korte "ramp") |
+| Rode melding "andere app heeft het effect" | Dolby/Moto Audio pakt de controle | Detecteren en uitleg in de app tonen |
+| Bij Bluetooth alleen grove stappen | Het oortje regelt zelf het volume ("absolute volume") | Bekende beperking; granular-volume heeft hier een aparte aanpak voor |
