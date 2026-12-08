@@ -30,13 +30,9 @@ jobs:
           TEST_KEYSTORE_BASE64: ${{ secrets.TEST_KEYSTORE_BASE64 }}
           TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$TEST_KEYSTORE_BASE64" ]; then
-            echo "$TEST_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/test.p12"
-            echo "TEST_KEYSTORE_PATH=$RUNNER_TEMP/test.p12" >> "$GITHUB_ENV"
-            echo "TEST_KEYSTORE_PASSWORD=$TEST_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No test key secret: this APK will not install over earlier test builds"
-          fi
+          python3 -I .github/scripts/decode_test_key.py "$RUNNER_TEMP/test.p12" || {
+            [ $? -eq 2 ] && echo "::warning::No test key secret: this APK will not install over earlier test builds" || exit 1
+          }
 
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
