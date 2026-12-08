@@ -130,7 +130,7 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 
 ## Bekende beperkingen
 
-- Zonder "Actief houden" leeft de motor alleen zolang de app open is. Met de dienst aan blijft hij
+- Zonder "Actief op de achtergrond" leeft de motor alleen zolang de app open is. Met de dienst aan blijft hij
   actief. Bij uitzetten springt het volume nooit omhoog (behalve in de stille zone onder stap 1).
 - Alleen mediavolume. Bellen en systeemgeluiden vallen buiten de demping.
 - De gewone dimmer stopt bij 80% en laat de statusbalk vrij (Android-regel voor overlays van

@@ -37,7 +37,7 @@ Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
 | --- | --- | --- |
 | 1 | Schuif het volume langzaam van 0 naar 100% | Elke stap een klein beetje harder, geen sprongen? |
 | 2 | Tik een paar keer op − en + | Telkens 1% zachter of harder? |
-| 3 | Zet **Actief houden** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
+| 3 | Zet **Actief op de achtergrond** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
 | 4 | Tik op het knopje | Er komt een schuif bovenin; na 8 seconden verdwijnt hij |
 | 5 | Veeg het knopje snel naar de zijkant | Er blijft een dun lipje over; tik erop om het terug te halen |
 | 6 | Kaart **Schermdimmer**: zet **Scherm dimmen** aan en schuif met **Donkerder** en **Warm filter** | Scherm wordt donkerder / oranjer, en tikken blijft werken |

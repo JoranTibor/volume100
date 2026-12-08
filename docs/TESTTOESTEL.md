@@ -91,7 +91,7 @@ Noteer per test **Goed**, **Fout** of **Twijfel**, met een korte opmerking.
 
 ### Tests fase 2 (bediening op het scherm)
 
-Zet onder **Bediening op het scherm** eerst **Actief houden + meldingsknoppen** aan. Android vraagt
+Zet onder **Bediening op het scherm** eerst **Actief op de achtergrond** aan. Android vraagt
 of de app meldingen mag sturen: kies **Toestaan**.
 
 | # | Test | Hoe | Wat je verwacht |
@@ -104,7 +104,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 16 | Achtergrond | Zet 3%, veeg de app weg uit "recente apps", wacht 1 minuut | Blijft 3%. (In fase 1 kon het hier harder worden) |
 | 17 | Herstarten | Zet 10%, herstart de telefoon, speel na 2 minuten de testtoon | Melding is terug en het volume is weer 10% (de app wacht 1 minuut tot het geluid van de telefoon klaar is) |
 | 18 | Koptelefoon wisselen | Testtoon aan, steek een koptelefoon in of verbind Bluetooth | Percentage springt naar het volume van dat apparaat, zonder de app te openen |
-| 19 | Uitzetten | Zet **Actief houden** uit | Melding en knop weg; het geluid wordt niet harder dan het was |
+| 19 | Uitzetten | Zet **Actief op de achtergrond** uit | Melding en knop weg; het geluid wordt niet harder dan het was |
 
 ### Tests schermdimmer en screenshots
 
