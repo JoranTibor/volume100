@@ -21,6 +21,8 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 - Screenshot met aan/uit + volume omlaag: de balk verschijnt pas daarna, dus niet meer op de foto.
 - Zwevende knop helemaal weg: sleep hem naar het ✕ onderaan het scherm. Weer aanzetten kan in de app.
 - De melding heeft geen knop "Schuif" meer (die werkte niet vanaf het vergrendelscherm).
+- Tik je op het lipje aan de rand, dan opent de balk en blijft het lipje aan de rand.
+- De balk verschijnt nooit op het vergrendelscherm, zodat hij ontgrendelen niet in de weg kan zitten.
 
 ## 8 december 2026 (testversie 5 en 6)
 

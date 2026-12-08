@@ -24,6 +24,8 @@ Dutch one. Keep both files in step.
 - Floating button gone completely: drag it onto the ✕ at the bottom of the screen. Turn it on again
   in the app.
 - The notification no longer has a "Slider" button (it did not work from the lock screen).
+- Tapping the edge handle opens the bar and the handle stays at the edge.
+- The bar never appears on the lock screen, so it can never get in the way of unlocking.
 
 ## 8 December 2026 (test versions 5 and 6)
 
