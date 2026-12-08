@@ -135,11 +135,6 @@ Herstel het daarna op dezelfde manier.
   [New issue](https://github.com/JoranTibor/volume100/issues/new/choose) een formulier: *Testverslag*,
   *Fout melden* of *Idee of wens*. Elke nieuwe melding krijgt het label `nieuw` (= nog niet bekeken).
   Let op: issues zijn openbaar.
-- **Dagrapport:** elke ochtend rond 09:00 zet een *workflow* (een klein programma dat GitHub zelf
-  draait, net als de build) een rapport als reactie onder het issue
-  [Dagrapport Volume100](https://github.com/JoranTibor/volume100/issues?q=label%3Adagrapport). Je krijgt
-  daar een melding van in de GitHub-app of per mail. Erin: wat er veranderd is, nieuwe feedback en
-  hoeveel keer elke testversie gedownload is. Zelf starten: [Actions](https://github.com/JoranTibor/volume100/actions)
-  > **Dagrapport** > **Run workflow**.
-- De code staat in `.github/workflows/dagrapport.yml` en `.github/scripts/dagrapport.py`. Hij leest
-  alleen de repo en schrijft alleen die ene reactie; er gaat niets buiten GitHub.
+- **Dagrapport:** elke ochtend rond 09:00 krijg je in het Claude-project een kort rapport: wat er
+  veranderd is, nieuwe feedback en hoeveel keer elke testversie gedownload is. Dat rapport staat dus
+  niet op GitHub.
