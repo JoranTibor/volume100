@@ -8,4 +8,18 @@
     <string name="effect_lost">Een andere app heeft het geluidseffect overgenomen. Fijne stappen tussen de systeemstappen werken nu mogelijk niet.</string>
     <string name="tone_start">Testtoon afspelen</string>
     <string name="tone_stop">Testtoon stoppen</string>
+    <string name="channel_name">Volumebediening</string>
+    <string name="channel_description">Houdt fijne volumestappen actief en toont snelknoppen.</string>
+    <string name="notification_title">Media %1$d%%</string>
+    <string name="notification_text" formatted="false">Tik −1% / +1% of open de schuif</string>
+    <string name="show_slider">Schuif</string>
+    <string name="tile_label">Volume</string>
+    <string name="tile_off">Uit</string>
+    <string name="controls_title">Bediening op het scherm</string>
+    <string name="service_switch">Actief houden + meldingsknoppen</string>
+    <string name="service_switch_help">Nodig voor fijne stappen terwijl je andere apps gebruikt. Start opnieuw na herstarten.</string>
+    <string name="overlay_switch">Zwevende knop</string>
+    <string name="overlay_switch_help">Een ronde knop boven andere apps. Tik voor de schuif, sleep om te verplaatsen.</string>
+    <string name="overlay_permission_needed">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>
+    <string name="tile_help">Snelmenu-tegel: veeg twee keer omlaag, tik op het potlood en sleep "Volume" naar je tegels.</string>
 </resources>

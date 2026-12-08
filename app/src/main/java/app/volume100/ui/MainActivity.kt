@@ -3,6 +3,10 @@ package app.volume100.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
@@ -10,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -41,6 +49,8 @@ import app.volume100.Volume100App
 import app.volume100.audio.DeviceCurveReader
 import app.volume100.audio.EngineState
 import app.volume100.audio.TestTone
+import app.volume100.service.VolumeService
+import app.volume100.settings.Prefs
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +60,11 @@ class MainActivity : ComponentActivity() {
     private val listener: (EngineState) -> Unit = { state.value = it }
     private val tone = TestTone()
     private val tonePlaying = mutableStateOf(false)
+    private val prefs by lazy { Prefs(this) }
+    private val serviceOn = mutableStateOf(false)
+    private val overlayOn = mutableStateOf(false)
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +81,10 @@ class MainActivity : ComponentActivity() {
                             onCopy = { copyDiagnostics(s) },
                             tonePlaying = tonePlaying.value,
                             onToggleTone = ::toggleTone,
+                            serviceOn = serviceOn.value,
+                            onService = ::setService,
+                            overlayOn = overlayOn.value,
+                            onOverlay = ::setOverlay,
                         )
                     }
                 }
@@ -75,8 +94,50 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        engine.start() // no-op when already running (e.g. by the service)
         engine.recheckDevice() // output may have changed (headphones) while we were away
         engine.addListener(listener)
+        refreshControls()
+    }
+
+    /** Re-read switch states; the overlay permission may have been granted in Settings meanwhile. */
+    private fun refreshControls() {
+        serviceOn.value = prefs.serviceWanted && VolumeService.isRunning
+        overlayOn.value = prefs.overlayWanted && Settings.canDrawOverlays(this)
+        if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
+    }
+
+    private fun setService(on: Boolean) {
+        prefs.serviceWanted = on
+        if (on) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+            VolumeService.start(this)
+        } else {
+            prefs.overlayWanted = false
+            VolumeService.stop(this)
+            // The app itself is still open: keep the engine running for the slider here.
+            window.decorView.postDelayed({ engine.start() }, 500)
+        }
+        serviceOn.value = on
+        overlayOn.value = prefs.overlayWanted
+    }
+
+    private fun setOverlay(on: Boolean) {
+        prefs.overlayWanted = on
+        if (on && !Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, R.string.overlay_permission_needed, Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+            )
+            return // refreshControls() runs when we come back
+        }
+        if (on && !prefs.serviceWanted) setService(true)
+        VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
+        overlayOn.value = on
     }
 
     override fun onStop() {
@@ -84,8 +145,7 @@ class MainActivity : ComponentActivity() {
         tone.stop() // never leave the test tone running in the background
         tonePlaying.value = false
         super.onStop()
-        // The engine keeps running while the process lives. Phase 2 moves it into a foreground
-        // service so the effect survives when Android reclaims the app.
+        // Without the service the engine keeps running only while the process lives.
     }
 
     private fun toggleTone() {
@@ -127,6 +187,10 @@ private fun VolumeScreen(
     onCopy: () -> Unit,
     tonePlaying: Boolean,
     onToggleTone: () -> Unit,
+    serviceOn: Boolean,
+    onService: (Boolean) -> Unit,
+    overlayOn: Boolean,
+    onOverlay: (Boolean) -> Unit,
 ) {
     Column(
         Modifier
@@ -151,6 +215,16 @@ private fun VolumeScreen(
         OutlinedButton(onClick = onToggleTone) {
             Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
         }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.controls_title), style = MaterialTheme.typography.titleSmall)
+                SwitchRow(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
+                HorizontalDivider()
+                SwitchRow(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
+                HorizontalDivider()
+                Text(stringResource(R.string.tile_help), style = MaterialTheme.typography.bodySmall)
+            }
+        }
         if (s.effectName != null && !s.effectHasControl) {
             Text(stringResource(R.string.effect_lost), color = MaterialTheme.colorScheme.error)
         }
@@ -170,5 +244,16 @@ private fun VolumeScreen(
             }
         }
         Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(help, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }

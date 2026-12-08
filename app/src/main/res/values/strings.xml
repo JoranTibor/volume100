@@ -11,4 +11,18 @@
     <string name="effect_lost">Another app took over the audio effect. Fine steps between hardware steps may not work right now.</string>
     <string name="tone_start">Play test tone</string>
     <string name="tone_stop">Stop test tone</string>
+    <string name="channel_name">Volume control</string>
+    <string name="channel_description">Keeps fine volume steps active and shows quick buttons.</string>
+    <string name="notification_title">Media %1$d%%</string>
+    <string name="notification_text" formatted="false">Tap −1% / +1% or open the slider</string>
+    <string name="show_slider">Slider</string>
+    <string name="tile_label">Volume</string>
+    <string name="tile_off">Off</string>
+    <string name="controls_title">Controls on screen</string>
+    <string name="service_switch">Keep running + notification buttons</string>
+    <string name="service_switch_help">Needed for fine steps while you use other apps. Restarts after a reboot.</string>
+    <string name="overlay_switch">Floating button</string>
+    <string name="overlay_switch_help">A round button above other apps. Tap for the slider, drag to move it.</string>
+    <string name="overlay_permission_needed">Allow "Display over other apps" for Volume100, then come back.</string>
+    <string name="tile_help">Quick settings tile: swipe down twice, tap the pencil and drag "Volume" into your tiles.</string>
 </resources>
