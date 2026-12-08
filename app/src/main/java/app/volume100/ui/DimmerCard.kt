@@ -120,6 +120,7 @@ fun DimmerCard(d: DimmerUi) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(false to R.string.dim_timer_off_after, true to R.string.dim_timer_on_in).forEach { (on, res) ->
                         androidx.compose.material3.FilterChip(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                             selected = d.timerTurnsOn == on,
                             onClick = { d.onTimerTurnsOn(on) },
                             label = { Text(stringResource(res), maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },

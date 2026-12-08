@@ -39,7 +39,7 @@ data class SleepUi(
 fun SleepCard(s: SleepUi) {
     val running = s.endsAt > 0L
     SectionCard(
-        symbol = "⏾",
+        symbol = "zᶻ",
         title = stringResource(R.string.sleep_title),
         status = if (running) stringResource(R.string.sleep_notification_text, s.clock(s.endsAt)) else null,
         active = running,
@@ -65,6 +65,7 @@ fun SleepCard(s: SleepUi) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(15, 30, 45, 60, 90).forEach { m ->
                         androidx.compose.material3.FilterChip(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                             selected = s.minutes == m.toString(),
                             onClick = { s.onMinutes(m.toString()) },
                             label = { Text("$m", maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
@@ -83,6 +84,7 @@ fun SleepCard(s: SleepUi) {
                         else -> stringResource(R.string.sleep_fade_seconds, sec)
                     }
                     androidx.compose.material3.FilterChip(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                         selected = sec == s.fadeSeconds,
                         onClick = { s.onFade(sec) },
                         label = { Text(label, maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },

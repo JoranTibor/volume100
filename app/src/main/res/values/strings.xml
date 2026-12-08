@@ -19,7 +19,7 @@
     <string name="tile_label">Volume</string>
     <string name="tile_off">Off</string>
     <string name="controls_title">Controls on screen</string>
-    <string name="service_switch">Keep running + notification buttons</string>
+    <string name="service_switch">Run in the background</string>
     <string name="service_switch_help">Needed for fine steps while you use other apps. Restarts after a reboot.</string>
     <string name="overlay_switch">Floating button</string>
     <string name="overlay_switch_help">A round button above other apps. Tap for the slider, drag to move it.</string>
@@ -30,7 +30,7 @@
     <string name="mode_global_help">One effect on everything the phone plays. Works with every app on this phone.</string>
     <string name="mode_per_app">Per app (backup for newer Android)</string>
     <string name="mode_per_app_help">The official route: only apps that announce their sound (Spotify, most music players) get fine steps. Use this if fine steps stop working after an Android update. Start music after switching.</string>
-    <string name="keys_title">Hardware volume buttons (optional)</string>
+    <string name="keys_title">Volume buttons</string>
     <string name="keys_disclosure" formatted="false">Volume100 can take over the volume buttons so each press moves media volume by 1, 2 or 5%. For this Android asks you to turn on an accessibility service. It only sees presses of the two volume buttons: it cannot read the screen, what you type or anything else, and nothing is stored or sent. Works while the screen is on; during calls and ringing the buttons work as normal.</string>
     <string name="keys_switch">Fine steps with volume buttons</string>
     <string name="keys_switch_help">Turn off any time, here or in Android settings.</string>

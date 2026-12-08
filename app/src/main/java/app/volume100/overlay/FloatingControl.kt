@@ -67,7 +67,7 @@ class FloatingControl(
     private val onAccent = sys(android.R.color.system_accent1_800, 0xFF4A2800)
     private val buttonFill = sys(android.R.color.system_accent2_700, 0xFF52443A)
     private val buttonText = sys(android.R.color.system_accent2_100, 0xFFF2DFD1)
-    private val panelFill = (sys(android.R.color.system_neutral1_900, 0xFF1C1B1F) and 0x00FFFFFF) or 0xF2000000.toInt()
+    private val panelFill = (sys(android.R.color.system_neutral1_900, 0xFF1C1B1F) and 0x00FFFFFF) or 0xFF000000.toInt()
 
     private val bubbleSize = dp(56)
     private val handleW = dp(14)
@@ -119,10 +119,13 @@ class FloatingControl(
     }
     private fun slider() = SeekBar(context).apply {
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        progressTintList = android.content.res.ColorStateList.valueOf(accent)
+        // Own track: 6 dp thick, rounded, accent colour on a clearly visible light background.
+        fun track(color: Int) = GradientDrawable().apply { cornerRadius = dp(3).toFloat(); setColor(color) }
+        progressDrawable = android.graphics.drawable.LayerDrawable(
+            arrayOf(track(0x59FFFFFF), android.graphics.drawable.ClipDrawable(track(accent), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)),
+        ).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
         thumbTintList = android.content.res.ColorStateList.valueOf(accent)
-        progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x66FFFFFF)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { minHeight = dp(4); maxHeight = dp(4) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { minHeight = dp(6); maxHeight = dp(6) }
     }
     /** Round button; every button on the bar looks the same. */
     private fun roundButton(symbol: String, size: Float, description: String) = TextView(context).apply {
@@ -146,7 +149,7 @@ class FloatingControl(
         setPadding(dp(8), dp(6), dp(8), dp(6))
         background = GradientDrawable().apply {
             cornerRadius = dp(28).toFloat()
-            setColor(panelFill) // almost opaque: home-screen icons must not show through
+            setColor(panelFill) // opaque: home-screen icons must not show through
             setStroke(dp(1), 0x26FFFFFF) // faint outline so the bar stands out on dark apps too
         }
     }

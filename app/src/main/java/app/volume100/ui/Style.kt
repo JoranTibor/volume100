@@ -26,7 +26,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -108,7 +107,7 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(startExpanded) }
-    val turn by animateFloatAsState(if (expanded) 0f else -90f, label = "chevron")
+    val turn by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron") // › closed, ⌄ open
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -130,7 +129,9 @@ fun SectionCard(
                     Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text("⌄", fontSize = 22.sp, modifier = Modifier.rotate(turn), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(Modifier.size(24.dp).rotate(turn), contentAlignment = Alignment.Center) {
+                Text("›", fontSize = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         AnimatedVisibility(visible = expanded) {
             Column(
@@ -172,11 +173,15 @@ fun FieldLabel(text: String) {
 @Composable
 fun MoreInfo(text: String) {
     var open by rememberSaveable(text) { mutableStateOf(false) }
-    Column {
-        TextButton(onClick = { open = !open }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
-            Text("ⓘ  " + stringResource(if (open) R.string.less_info else R.string.more_info))
-        }
-        AnimatedVisibility(visible = open) { HelpText(text) }
+    // Plain tappable text (not a button): no extra height, so no gaps around it.
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "ⓘ  " + stringResource(if (open) R.string.less_info else R.string.more_info),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 4.dp),
+        )
+        if (open) HelpText(text)
     }
 }
 

@@ -563,6 +563,7 @@ private fun KeysCard(k: KeysUi) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(1, 2, 5).forEach { n ->
                     androidx.compose.material3.FilterChip(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                         selected = n == k.step,
                         onClick = { k.onStep(n) },
                         label = { Text("$n%", maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
