@@ -42,4 +42,8 @@
     <string name="key_service_label">Volume100 buttons</string>
     <string name="key_service_summary" formatted="false">Volume buttons in fine 1/2/5% steps</string>
     <string name="key_service_description">Lets the volume buttons change media volume in fine steps. Only the volume buttons are read; nothing else on your screen.</string>
+    <string name="keys_consent_title">Use the volume buttons?</string>
+    <string name="keys_consent_agree">Agree</string>
+    <string name="keys_consent_decline">Not now</string>
+    <string name="service_refused">Android did not allow starting in the background. Open the app and try again.</string>
 </resources>

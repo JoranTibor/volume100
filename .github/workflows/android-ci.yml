@@ -13,12 +13,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      # Actions are pinned to an exact commit (SHA) instead of a tag like "v4": a tag can be moved
+      # to other code later, a commit cannot. The comment says which version the SHA is.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      # Also checks that gradle/wrapper/gradle-wrapper.jar is an official Gradle release.
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
@@ -26,31 +29,46 @@ jobs:
       - name: Build debug APKs (github + play)
         run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug
 
-      # Privacy guard: the app must never be able to use the network.
-      - name: Check that the APK has no INTERNET permission
+      # Built only to check it: a release build must not contain the debug-only test hooks.
+      - name: Build release APKs (unsigned, for the check only)
+        run: ./gradlew :app:assembleGithubRelease :app:assemblePlayRelease
+
+      # Privacy guard 1: only libraries from known publishers (no analytics, ads, crash reporters).
+      - name: Check which libraries are in the app
+        run: |
+          for V in githubDebug githubRelease playDebug playRelease; do
+            ./gradlew -q :app:dependencies --no-configuration-cache --configuration ${V}RuntimeClasspath > deps-$V.txt
+          done
+          python3 -I .github/scripts/check_dependency_groups.py \
+            .github/privacy/allowed-dependency-groups.txt deps-*.txt
+
+      # Privacy guard 2: the APK may only ask for the agreed permissions (so never INTERNET), only the
+      # agreed parts may be started by other apps, and the accessibility service may only filter keys.
+      - name: Check permissions, exported parts and accessibility scope
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-          for APK in app/build/outputs/apk/*/debug/*.apk; do
-            "$AAPT2" dump permissions "$APK" | tee permissions.txt
-            if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
-              echo "::error::Network permission found in $APK"; exit 1
-            fi
+          for FLAVOR in github play; do
+            python3 -I .github/scripts/check_apk_privacy.py \
+              "$AAPT2" app/build/outputs/apk/$FLAVOR/debug/app-$FLAVOR-debug.apk .github/privacy debug
+            python3 -I .github/scripts/check_apk_privacy.py \
+              "$AAPT2" "$(ls app/build/outputs/apk/$FLAVOR/release/*.apk | head -1)" .github/privacy release
           done
 
       # Google Play policy: the Play build must not contain the donation link.
-      - name: Check that the Play APK has no donation link
+      - name: Check that the Play APKs have no donation link
         run: |
-          APK=app/build/outputs/apk/play/debug/app-play-debug.apk
-          mkdir -p play-apk && unzip -q -o "$APK" -d play-apk
-          if grep -rail "ko-fi" play-apk; then
-            echo "::error::Donation link found in the Play build"; exit 1
-          fi
-          echo "OK: no donation link in the Play build"
+          for APK in app/build/outputs/apk/play/debug/app-play-debug.apk app/build/outputs/apk/play/release/*.apk; do
+            rm -rf play-apk && mkdir -p play-apk && unzip -q -o "$APK" -d play-apk
+            if grep -rail "ko-fi" play-apk; then
+              echo "::error::Donation link found in $APK"; exit 1
+            fi
+          done
+          echo "OK: no donation link in the Play builds"
           # Sanity check that this search works: the GitHub build must contain the link.
           mkdir -p github-apk && unzip -q -o app/build/outputs/apk/github/debug/app-github-debug.apk -d github-apk
           grep -rqa "ko-fi" github-apk || { echo "::error::Search found no link in the GitHub build either"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: volume100-debug-apk
           path: app/build/outputs/apk/github/debug/app-github-debug.apk

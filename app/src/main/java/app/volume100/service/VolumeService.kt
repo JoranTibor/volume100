@@ -61,7 +61,8 @@ class VolumeService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             val id = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, -1)
             when (intent.action) {
-                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> engine.attachSession(id)
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION ->
+                    engine.attachSession(id, intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME))
                 AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> engine.detachSession(id)
             }
         }
@@ -88,7 +89,7 @@ class VolumeService : Service() {
         when (intent?.action) {
             ACTION_STEP_DOWN -> engine.step(-1)
             ACTION_STEP_UP -> engine.step(+1)
-            ACTION_SHOW_PANEL -> showFloatingIfAllowed(forcePanel = true)
+            ACTION_SHOW_PANEL -> if (!(application as Volume100App).uiVisible) showFloatingIfAllowed(forcePanel = true)
             ACTION_REFRESH_OVERLAY -> refreshOverlay()
         }
         if (!engineStarted) {
@@ -113,6 +114,7 @@ class VolumeService : Service() {
     private fun refreshOverlay() {
         val f = floating
         when {
+            (application as Volume100App).uiVisible -> removeFloating() // the app screen has its own slider
             prefs.overlayWanted -> showFloatingIfAllowed(forcePanel = false)
             f != null && f.showBubble -> removeFloating() // bubble switched off in the app
         }

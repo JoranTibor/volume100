@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG BUILDS ONLY. Lets automated tests over adb drive the app. Not in release builds.
+     Protected by the DUMP permission, which only the adb shell (and the system) has. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".debug.DebugCommandReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="app.volume100.debug.COMMAND" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

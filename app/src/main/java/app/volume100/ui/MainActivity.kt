@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
     private val keysWanted = mutableStateOf(false)
     private val keysEnabled = mutableStateOf(false)
     private val keyStep = mutableStateOf(2)
+    private val showKeysConsent = mutableStateOf(false)
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -76,6 +80,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
+                    if (showKeysConsent.value) KeysConsentDialog(::onKeysConsent)
                     state.value?.let { s ->
                         VolumeScreen(
                             s,
@@ -106,6 +111,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as Volume100App).uiVisible = true
         engine.start() // no-op when already running (e.g. by the service)
         engine.recheckDevice() // output may have changed (headphones) while we were away
         engine.addListener(listener)
@@ -130,7 +136,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
-            VolumeService.start(this)
+            if (!VolumeService.start(this)) {
+                Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+                prefs.serviceWanted = false
+                serviceOn.value = false
+                return
+            }
         } else {
             prefs.overlayWanted = false
             VolumeService.stop(this)
@@ -141,10 +152,25 @@ class MainActivity : ComponentActivity() {
         overlayOn.value = prefs.overlayWanted
     }
 
+    /**
+     * Turning the buttons on first shows a separate disclosure that needs an explicit "Agree"
+     * (Google Play policy for AccessibilityService). Only after that do we open Android's settings.
+     */
     private fun setKeys(on: Boolean) {
-        prefs.keysWanted = on
-        keysWanted.value = on
-        if (on && !isKeyServiceEnabled()) openAccessibilitySettings()
+        if (on) {
+            showKeysConsent.value = true
+            return
+        }
+        prefs.keysWanted = false
+        keysWanted.value = false
+    }
+
+    private fun onKeysConsent(agreed: Boolean) {
+        showKeysConsent.value = false
+        if (!agreed) return
+        prefs.keysWanted = true
+        keysWanted.value = true
+        if (!isKeyServiceEnabled()) openAccessibilitySettings()
     }
 
     private fun openAccessibilitySettings() {
@@ -172,6 +198,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        (application as Volume100App).uiVisible = false
+        if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
         tone.stop() // never leave the test tone running in the background
         tonePlaying.value = false
@@ -186,7 +214,13 @@ class MainActivity : ComponentActivity() {
 
     private fun copyDiagnostics(s: EngineState) {
         val clipboard = getSystemService(ClipboardManager::class.java)
-        clipboard.setPrimaryClip(ClipData.newPlainText("Volume100", diagnosticsText(s)))
+        val clip = ClipData.newPlainText("Volume100", diagnosticsText(s)).apply {
+            // Android 13+: don't show the copied text in the clipboard preview.
+            description.extras = android.os.PersistableBundle().apply {
+                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+        clipboard.setPrimaryClip(clip)
         Toast.makeText(this, R.string.copied, Toast.LENGTH_LONG).show()
     }
 
@@ -235,16 +269,16 @@ private fun VolumeScreen(
     ) {
         Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleMedium)
         Text("${s.percent}%", fontSize = 64.sp)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { onStep(-1) }) { Text("−") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StepButton("−", "−1%") { onStep(-1) }
+            // No "steps": with 99 steps Material draws 99 tick marks on the track. We round instead.
             Slider(
                 value = s.percent.toFloat(),
                 onValueChange = { onPercent(it.roundToInt()) },
                 valueRange = 0f..100f,
-                steps = 99,
                 modifier = Modifier.weight(1f),
             )
-            Button(onClick = { onStep(+1) }) { Text("+") }
+            StepButton("+", "+1%") { onStep(+1) }
         }
         OutlinedButton(onClick = onToggleTone) {
             Text(stringResource(if (tonePlaying) R.string.tone_stop else R.string.tone_start))
@@ -321,11 +355,12 @@ private fun KeysCard(k: KeysUi) {
             Text(stringResource(R.string.keys_disclosure), style = MaterialTheme.typography.bodySmall)
             SwitchRow(stringResource(R.string.keys_switch), stringResource(R.string.keys_switch_help), k.wanted, k.onWanted)
             if (k.wanted) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.keys_step))
+                Text(stringResource(R.string.keys_step))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(1, 2, 5).forEach { n ->
-                        if (n == k.step) Button(onClick = { k.onStep(n) }) { Text("$n%") }
-                        else OutlinedButton(onClick = { k.onStep(n) }) { Text("$n%") }
+                        val m = Modifier.weight(1f)
+                        if (n == k.step) Button(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
+                        else OutlinedButton(onClick = { k.onStep(n) }, modifier = m) { Text("$n%", maxLines = 1) }
                     }
                 }
                 if (!k.serviceEnabled) {
@@ -348,5 +383,33 @@ private fun ChoiceRow(title: String, help: String, selected: Boolean, onClick: (
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(help, style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+@Composable
+private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { onResult(false) },
+        title = { Text(stringResource(R.string.keys_consent_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.keys_disclosure))
+            }
+        },
+        confirmButton = { Button(onClick = { onResult(true) }) { Text(stringResource(R.string.keys_consent_agree)) } },
+        dismissButton = { OutlinedButton(onClick = { onResult(false) }) { Text(stringResource(R.string.keys_consent_decline)) } },
+    )
+}
+
+/** Round button with a centred, large symbol. */
+@Composable
+private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
+    androidx.compose.material3.FilledTonalIconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(52.dp)
+            .semantics { contentDescription = description },
+    ) {
+        Text(symbol, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

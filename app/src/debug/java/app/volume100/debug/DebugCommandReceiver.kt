@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.volume100.debug
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import app.volume100.Volume100App
+import app.volume100.service.VolumeService
+import app.volume100.settings.Prefs
+
+/**
+ * DEBUG BUILDS ONLY: test hooks for automated stress tests over adb. Examples:
+ *   adb shell am broadcast -a app.volume100.debug.COMMAND -p app.volume100 --es cmd percent --ei value 37
+ *   ... --es cmd sweep --ei cycles 5 --ei delayMs 20
+ *   ... --es cmd service --es value on|off      ... --es cmd overlay --es value on|off
+ *   ... --es cmd mode --es value global|per_app ... --es cmd keys --es value on|off --ei step 2
+ *   ... --es cmd state
+ * Results are written to logcat with tag Volume100Debug.
+ */
+class DebugCommandReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext as Volume100App
+        val engine = app.engine
+        val prefs = Prefs(context)
+        val value = intent.getStringExtra("value")
+        engine.start()
+        when (intent.getStringExtra("cmd")) {
+            "percent" -> engine.setPercent(intent.getIntExtra("value", engine.percent))
+            "step" -> engine.step(intent.getIntExtra("value", 1))
+            "sweep" -> sweep(context, intent.getIntExtra("cycles", 1), intent.getIntExtra("delayMs", 20).toLong())
+            "service" -> if (value == "on") {
+                prefs.serviceWanted = true
+                if (!VolumeService.start(context)) Log.w(TAG, "service start refused by Android (app not in foreground?)")
+            } else {
+                prefs.serviceWanted = false
+                VolumeService.stop(context)
+            }
+            "overlay" -> {
+                prefs.overlayWanted = value == "on"
+                VolumeService.start(context, VolumeService.ACTION_REFRESH_OVERLAY)
+            }
+            "panel" -> VolumeService.start(context, VolumeService.ACTION_SHOW_PANEL)
+            "mode" -> engine.setMode(value ?: Prefs.MODE_GLOBAL)
+            "keys" -> {
+                prefs.keysWanted = value == "on"
+                prefs.keyStep = intent.getIntExtra("step", prefs.keyStep)
+            }
+            "state" -> Unit
+            else -> Log.w(TAG, "unknown cmd")
+        }
+        logState(context)
+    }
+
+    /** 0 -> 100 -> 0 in 1% steps, [cycles] times, then logs the state. */
+    private fun sweep(context: Context, cycles: Int, delayMs: Long) {
+        val engine = (context.applicationContext as Volume100App).engine
+        val handler = Handler(Looper.getMainLooper())
+        val sequence = (0 until cycles).flatMap { (0..100).toList() + (99 downTo 0).toList() }
+        sequence.forEachIndexed { i, p -> handler.postDelayed({ engine.setPercent(p) }, i * delayMs) }
+        handler.postDelayed({ Log.i(TAG, "sweep done: ${sequence.size} steps"); logState(context) }, sequence.size * delayMs + 50)
+    }
+
+    private fun logState(context: Context) {
+        val s = (context.applicationContext as Volume100App).engine.state()
+        val am = context.getSystemService(AudioManager::class.java)
+        Log.i(
+            TAG,
+            "state percent=${s.percent} wantIndex=${s.target.systemIndex} realIndex=${am.getStreamVolume(AudioManager.STREAM_MUSIC)} " +
+                "gainDb=${"%.2f".format(s.target.gainDb)} effect=${s.effectName} control=${s.effectHasControl} " +
+                "mode=${s.mode} running=${s.running} service=${VolumeService.isRunning}",
+        )
+    }
+
+    private companion object { const val TAG = "Volume100Debug" }
+}

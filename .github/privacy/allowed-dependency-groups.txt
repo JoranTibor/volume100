@@ -1,0 +1,10 @@
+# Library publishers allowed in the app. CI fails if a library from anyone else ends up in the
+# APK (for example analytics, ads or crash reporters). Adding a line is a privacy decision: ask JT.
+# A trailing * matches subgroups (androidx.* matches androidx.core, androidx.compose.ui, ...).
+# group:artifact allows one single library from a publisher.
+androidx.*
+org.jetbrains
+org.jetbrains.kotlin
+org.jetbrains.kotlinx
+org.jspecify
+com.google.guava:listenablefuture  # one Java interface used by AndroidX; no code that does anything itself
