@@ -117,6 +117,12 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 24 | Melding | Trek het meldingenmenu omlaag | Melding zegt "Scherm gedimd ..%" en heeft de knop **Dimmer uit** |
 | 25 | Scherm aan | Zet **Scherm aan houden** aan en leg de telefoon 3 minuten weg | Scherm blijft aan (gedimd) |
 | 26 | Screenshot | Veeg de zwevende knop naar de rand en maak een screenshot | Alleen het dunne lipje staat op de screenshot. (Android laat apps hun knop niet uit screenshots weglaten; "beveiligd" maakte er een zwart vlak van) |
+| 27 | App-icoon | Tik op het Volume100-icoon op je startscherm | De balk verschijnt bovenin (volume + dimmer), de app zelf opent niet |
+| 28 | Nog eens tikken | Tik nog een keer op het icoon terwijl de balk open is, of tik op ⚙ in de balk | De app met alle instellingen opent |
+| 29 | Dimmer in de balk | Schuif de onderste schuif in de balk | Dimmer gaat aan en wordt donkerder; ☾ wordt oranje |
+| 30 | Geavanceerd dimmen | Kaart Schermdimmer: zet **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord** | Statusbalk en meldingen worden ook gedimd; schuif gaat tot 95% |
+| 31 | Schema | Zet **Op vaste tijden** aan, kies Van = over 2 minuten, Tot = over 4 minuten | Dimmer gaat vanzelf aan en weer uit |
+| 32 | Timer | Timer: **Uit na**, 2 minuten, **Start** (dimmer aan) | Melding toont "uit om ..", na 2 minuten gaat de dimmer uit |
 
 ### Terugmelden
 

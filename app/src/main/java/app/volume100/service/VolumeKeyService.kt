@@ -19,7 +19,11 @@ import app.volume100.Volume100App
 import app.volume100.settings.Prefs
 
 /**
- * Optional: makes the hardware volume buttons move media volume in 1/2/5% steps.
+ * Optional accessibility service with two jobs, each switched on separately in the app:
+ * 1. makes the hardware volume buttons move media volume in 1/2/5% steps;
+ * 2. draws the "advanced dimming" layer (a trusted accessibility overlay that may also cover the
+ *    status bar and notifications). Drawing needs no extra accessibility capability.
+ *
  * Only reads the two volume keys; it does not read the screen or anything you type
  * (see res/xml/volume_key_service.xml: no event types, no window content).
  * Works while the screen is on. Calls and ringing are left to the system.
@@ -27,6 +31,7 @@ import app.volume100.settings.Prefs
 class VolumeKeyService : AccessibilityService() {
 
     private val engine by lazy { (application as Volume100App).engine }
+    private val dimmer by lazy { (application as Volume100App).dimmer }
     private val prefs by lazy { Prefs(this) }
     private var vibrator: Vibrator? = null
 
@@ -41,6 +46,17 @@ class VolumeKeyService : AccessibilityService() {
             }
         }.getOrNull()
         engine.start()
+        dimmer.accessibilityContext = this // advanced dimming can now be drawn by this service
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        dimmer.accessibilityContext = null
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        dimmer.accessibilityContext = null
+        super.onDestroy()
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {

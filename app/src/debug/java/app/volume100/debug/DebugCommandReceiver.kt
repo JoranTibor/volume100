@@ -19,6 +19,9 @@ import app.volume100.settings.Prefs
  *   ... --es cmd service --es value on|off      ... --es cmd overlay --es value on|off
  *   ... --es cmd mode --es value global|per_app ... --es cmd keys --es value on|off --ei step 2
  *   ... --es cmd dim --es value on|off --ei level 60 --ei warm 30 --es keepOn true|false
+ *   ... --es cmd dimadv --es value on|off            (advanced dimming; needs the accessibility service)
+ *   ... --es cmd schedule --es value on|off --ei start 1380 --ei end 300   (minutes after midnight)
+ *   ... --es cmd timer --ei minutes 2 --es value off|on|cancel   (dimmer off/on after N minutes)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -61,6 +64,23 @@ class DebugCommandReceiver : BroadcastReceiver() {
                     else -> VolumeService.start(context, VolumeService.ACTION_DIM_REFRESH)
                 }
             }
+            "dimadv" -> {
+                prefs.dimAdvanced = value == "on"
+                app.dimmer.refresh()
+            }
+            "schedule" -> {
+                if (intent.hasExtra("start")) prefs.dimScheduleStart = intent.getIntExtra("start", 0)
+                if (intent.hasExtra("end")) prefs.dimScheduleEnd = intent.getIntExtra("end", 0)
+                prefs.dimScheduleOn = value == "on"
+                VolumeService.start(context, VolumeService.ACTION_DIM_SCHEDULE_CHANGED)
+            }
+            "timer" -> {
+                if (value == "cancel") prefs.dimTimerAt = 0L else {
+                    prefs.dimTimerTurnsOn = value == "on"
+                    prefs.dimTimerAt = System.currentTimeMillis() + intent.getIntExtra("minutes", 1) * 60_000L
+                }
+                VolumeService.start(context, VolumeService.ACTION_DIM_SCHEDULE_CHANGED)
+            }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")
         }
@@ -85,7 +105,10 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "gainDb=${"%.2f".format(s.target.gainDb)} effect=${s.effectName} control=${s.effectHasControl} " +
                 "mode=${s.mode} running=${s.running} service=${VolumeService.isRunning} " +
                 "dim=${(context.applicationContext as Volume100App).dimmer.isShowing} dimLevel=${Prefs(context).dimLevel} " +
-                "warm=${Prefs(context).warmLevel} maxDim=${(context.applicationContext as Volume100App).dimmer.maxDimPercent}",
+                "warm=${Prefs(context).warmLevel} maxDim=${(context.applicationContext as Volume100App).dimmer.maxDimPercent} " +
+                "advanced=${Prefs(context).dimAdvanced}/${(context.applicationContext as Volume100App).dimmer.advancedActive} " +
+                "schedule=${Prefs(context).dimScheduleOn}:${Prefs(context).dimScheduleStart}-${Prefs(context).dimScheduleEnd} " +
+                "timerAt=${Prefs(context).dimTimerAt} timerOn=${Prefs(context).dimTimerTurnsOn}",
         )
     }
 

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Volume100" parent="android:Theme.Material.NoActionBar" />
+
+    <!-- For QuickLaunchActivity: nothing is drawn, no preview or splash, no animation. -->
+    <style name="Theme.Volume100.Invisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowNoDisplay">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

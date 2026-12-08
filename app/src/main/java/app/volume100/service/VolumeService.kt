@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import app.volume100.R
 import app.volume100.Volume100App
 import app.volume100.audio.EngineState
+import app.volume100.core.DimSchedule
 import app.volume100.overlay.FloatingControl
 import app.volume100.settings.Prefs
 import app.volume100.ui.MainActivity
@@ -50,9 +51,68 @@ class VolumeService : Service() {
     private var floating: FloatingControl? = null
     private var engineStarted = false
     private var lastNotified = -1
-    private var lastDimNotified: Int? = null
+    private var lastDimNotified: String? = null
 
     private val dimListener: () -> Unit = { scheduleNotificationUpdate() }
+
+    // ---------- dimmer schedule and timer ----------
+    // No alarms (that would need an extra permission): while the service runs we check every
+    // 30 seconds, when the screen turns on and when the clock or time zone changes. With the screen
+    // off nothing needs to happen, so a check that waits for the screen is fine.
+
+    /** Whether the schedule window was open at the last check; null = not checked yet. */
+    private var lastScheduleActive: Boolean? = null
+
+    private val dimTick = object : Runnable {
+        override fun run() {
+            checkDimTimers()
+            handler.postDelayed(this, 30_000L)
+        }
+    }
+
+    private val clockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = checkDimTimers()
+    }
+
+    private fun checkDimTimers() {
+        val now = System.currentTimeMillis()
+        val timerAt = prefs.dimTimerAt
+        if (timerAt in 1..now) {
+            prefs.dimTimerAt = 0L
+            // Missed by a lot (phone was off)? Then just forget it instead of surprising the user.
+            if (now - timerAt < 10 * 60_000L) setDim(prefs.dimTimerTurnsOn)
+        } else if (timerAt > now) {
+            // Also fire on time while the screen is on, not only at the next 30 s tick.
+            handler.removeCallbacks(timerRunnable)
+            handler.postDelayed(timerRunnable, (timerAt - now).coerceAtMost(30_000L))
+        }
+        if (prefs.dimScheduleOn) {
+            val schedule = DimSchedule(prefs.dimScheduleStart, prefs.dimScheduleEnd)
+            val t = java.time.LocalTime.now()
+            val active = schedule.isActive(t.hour * 60 + t.minute)
+            val last = lastScheduleActive
+            // Only act when the window opens or closes, so turning the dimmer off by hand during the
+            // window is respected. At the very first check inside the window, switch it on.
+            if (last == null) { if (active && !dimmer.isShowing) setDim(true) }
+            else if (active != last) setDim(active)
+            lastScheduleActive = active
+        } else {
+            lastScheduleActive = null
+        }
+    }
+
+    private val timerRunnable = Runnable { checkDimTimers() }
+
+    private fun setDim(on: Boolean) {
+        prefs.dimWanted = on
+        if (on) dimmer.show() else dimmer.hide()
+        // Started only for the dimmer: stop again (the app screen keeps its own engine).
+        if (!on && !stillNeeded() && floating == null) stopSelf()
+    }
+
+    /** The service may stop when nothing needs it: no volume service, no dimmer, no schedule, no timer. */
+    private fun stillNeeded() =
+        prefs.serviceWanted || dimmer.isShowing || prefs.dimScheduleOn || prefs.dimTimerAt > 0L
 
     private val listener: (EngineState) -> Unit = { s ->
         floating?.update(s.percent)
@@ -87,6 +147,15 @@ class VolumeService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(engine.percent), type)
         dimmer.addListener(dimListener)
+        ContextCompat.registerReceiver(
+            this, clockReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED, // sent by Android itself
+        )
         isRunning = true
     }
 
@@ -96,18 +165,20 @@ class VolumeService : Service() {
             ACTION_STEP_UP -> engine.step(+1)
             ACTION_SHOW_PANEL -> if (!(application as Volume100App).uiVisible) showFloatingIfAllowed(forcePanel = true)
             ACTION_REFRESH_OVERLAY -> refreshOverlay()
-            ACTION_DIM_ON -> { prefs.dimWanted = true; dimmer.show() }
-            ACTION_DIM_OFF -> {
-                prefs.dimWanted = false
-                dimmer.hide()
-                // Started only for the dimmer: stop again (the app screen keeps its own engine).
-                if (!prefs.serviceWanted) { stopSelf(); return START_NOT_STICKY }
-            }
+            ACTION_DIM_ON -> setDim(true)
+            ACTION_DIM_OFF -> setDim(false)
             ACTION_DIM_REFRESH -> dimmer.refresh()
+            ACTION_DIM_SCHEDULE_CHANGED -> {
+                lastScheduleActive = null // re-evaluate as if just started
+                lastDimNotified = null
+                scheduleNotificationUpdate()
+            }
         }
         // After a reboot the dimmer stays off; after Android restarted us (START_STICKY) it comes back.
         if (intent?.getStringExtra(EXTRA_REASON) == REASON_BOOT) prefs.dimWanted = false
         if (prefs.dimWanted && !dimmer.isShowing) dimmer.show()
+        handler.removeCallbacks(dimTick)
+        dimTick.run() // checks schedule + timer now, then every 30 s
         if (!engineStarted) {
             // After a reboot the audio system may not be ready; wait like VolumeLockr does.
             val delay = when (intent?.getStringExtra(EXTRA_REASON)) {
@@ -158,6 +229,7 @@ class VolumeService : Service() {
         engine.removeListener(listener)
         removeFloating()
         dimmer.removeListener(dimListener)
+        runCatching { unregisterReceiver(clockReceiver) }
         dimmer.hide()
         prefs.dimWanted = false
         engine.stop()
@@ -170,7 +242,7 @@ class VolumeService : Service() {
 
     // Notification updates are throttled: Android drops updates that come too fast anyway.
     private val notifyRunnable = Runnable {
-        val dim = if (dimmer.isShowing) prefs.dimLevel else null
+        val dim = if (dimmer.isShowing) "${prefs.dimLevel}/${prefs.dimTimerAt}/${prefs.dimTimerTurnsOn}" else null
         if (engine.percent != lastNotified || dim != lastDimNotified) {
             lastNotified = engine.percent
             lastDimNotified = dim
@@ -202,8 +274,12 @@ class VolumeService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notification_title, percent))
             .setContentText(
-                if (dimmer.isShowing) getString(R.string.notification_dim_on, prefs.dimLevel)
-                else getString(R.string.notification_text),
+                when {
+                    dimmer.isShowing && prefs.dimTimerAt > 0L && !prefs.dimTimerTurnsOn ->
+                        getString(R.string.notification_dim_until, prefs.dimLevel, clock(prefs.dimTimerAt))
+                    dimmer.isShowing -> getString(R.string.notification_dim_on, prefs.dimLevel)
+                    else -> getString(R.string.notification_text)
+                },
             )
             .setContentIntent(open)
             .setOngoing(true)
@@ -220,6 +296,9 @@ class VolumeService : Service() {
             .build()
     }
 
+    private fun clock(millis: Long): String =
+        android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(millis))
+
     private fun actionIntent(action: String, requestCode: Int): PendingIntent =
         PendingIntent.getService(
             this, requestCode,
@@ -235,6 +314,8 @@ class VolumeService : Service() {
         const val ACTION_DIM_ON = "app.volume100.DIM_ON"
         const val ACTION_DIM_OFF = "app.volume100.DIM_OFF"
         const val ACTION_DIM_REFRESH = "app.volume100.DIM_REFRESH"
+        /** Schedule or timer settings changed: check them now (also starts the service when needed). */
+        const val ACTION_DIM_SCHEDULE_CHANGED = "app.volume100.DIM_SCHEDULE_CHANGED"
         const val EXTRA_REASON = "reason"
         const val REASON_BOOT = "boot"
         const val REASON_UPDATE = "update"

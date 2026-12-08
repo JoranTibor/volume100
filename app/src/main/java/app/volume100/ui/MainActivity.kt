@@ -75,7 +75,29 @@ class MainActivity : ComponentActivity() {
     private val dimLevel = mutableStateOf(40)
     private val warmLevel = mutableStateOf(0)
     private val dimKeepOn = mutableStateOf(false)
-    private val dimListener: () -> Unit = { dimOn.value = dimmer.isShowing }
+    private val dimAdvanced = mutableStateOf(false)
+    private val dimAdvancedActive = mutableStateOf(false)
+    private val dimMax = mutableStateOf(80)
+    private val showDimConsent = mutableStateOf(false)
+    private val scheduleOn = mutableStateOf(false)
+    private val scheduleStart = mutableStateOf(23 * 60)
+    private val scheduleEnd = mutableStateOf(5 * 60)
+    private val timerAt = mutableStateOf(0L)
+    private val timerTurnsOn = mutableStateOf(false)
+    private val timerMinutes = mutableStateOf("60")
+    private val dimListener: () -> Unit = { refreshDimState() }
+
+    private fun refreshDimState() {
+        dimOn.value = dimmer.isShowing
+        dimAdvanced.value = prefs.dimAdvanced
+        dimAdvancedActive.value = dimmer.advancedActive
+        dimMax.value = dimmer.maxDimPercent
+        scheduleOn.value = prefs.dimScheduleOn
+        scheduleStart.value = prefs.dimScheduleStart
+        scheduleEnd.value = prefs.dimScheduleEnd
+        timerAt.value = prefs.dimTimerAt.let { if (it > System.currentTimeMillis()) it else 0L }
+        timerTurnsOn.value = prefs.dimTimerTurnsOn
+    }
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -87,6 +109,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
                     if (showKeysConsent.value) KeysConsentDialog(::onKeysConsent)
+                    if (showDimConsent.value) DimConsentDialog(::onDimConsent)
                     state.value?.let { s ->
                         VolumeScreen(
                             s,
@@ -111,7 +134,7 @@ class MainActivity : ComponentActivity() {
                             dim = DimmerUi(
                                 on = dimOn.value,
                                 level = dimLevel.value,
-                                maxLevel = dimmer.maxDimPercent,
+                                maxLevel = dimMax.value,
                                 warm = warmLevel.value,
                                 keepOn = dimKeepOn.value,
                                 onSwitch = ::setDim,
@@ -121,6 +144,24 @@ class MainActivity : ComponentActivity() {
                                 openExtraDim = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                     { openExtraDim() }
                                 } else null,
+                                advanced = dimAdvanced.value,
+                                advancedActive = dimAdvancedActive.value,
+                                onAdvanced = ::setDimAdvanced,
+                                openAccessibility = ::openAccessibilitySettings,
+                                scheduleOn = scheduleOn.value,
+                                scheduleStart = scheduleStart.value,
+                                scheduleEnd = scheduleEnd.value,
+                                onSchedule = { prefs.dimScheduleOn = it; scheduleOn.value = it; dimTimersChanged() },
+                                onPickStart = { pickTime(prefs.dimScheduleStart) { prefs.dimScheduleStart = it; dimTimersChanged() } },
+                                onPickEnd = { pickTime(prefs.dimScheduleEnd) { prefs.dimScheduleEnd = it; dimTimersChanged() } },
+                                timerAt = timerAt.value,
+                                timerTurnsOn = timerTurnsOn.value,
+                                timerMinutes = timerMinutes.value,
+                                onTimerTurnsOn = { prefs.dimTimerTurnsOn = it; timerTurnsOn.value = it },
+                                onTimerMinutes = { timerMinutes.value = it },
+                                onTimerStart = ::startDimTimer,
+                                onTimerStop = { prefs.dimTimerAt = 0L; dimTimersChanged() },
+                                clock = { android.text.format.DateFormat.getTimeFormat(this@MainActivity).format(java.util.Date(it)) },
                             ),
                         )
                     }
@@ -146,7 +187,8 @@ class MainActivity : ComponentActivity() {
         keysWanted.value = prefs.keysWanted
         keysEnabled.value = isKeyServiceEnabled()
         keyStep.value = prefs.keyStep
-        dimOn.value = dimmer.isShowing
+        refreshDimState()
+        timerMinutes.value = prefs.dimTimerMinutes.toString()
         dimLevel.value = prefs.dimLevel
         warmLevel.value = prefs.warmLevel
         dimKeepOn.value = prefs.dimKeepScreenOn
@@ -228,6 +270,51 @@ class MainActivity : ComponentActivity() {
         val ok = VolumeService.start(this, if (on) VolumeService.ACTION_DIM_ON else VolumeService.ACTION_DIM_OFF)
         if (!ok) Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
         if (!on && !prefs.serviceWanted) window.decorView.postDelayed({ engine.start() }, 500)
+    }
+
+    /** Advanced dimming uses the accessibility service: first the Play-required disclosure + consent. */
+    private fun setDimAdvanced(on: Boolean) {
+        if (on) { showDimConsent.value = true; return }
+        prefs.dimAdvanced = false
+        dimmer.refresh()
+        refreshDimState()
+    }
+
+    private fun onDimConsent(agreed: Boolean) {
+        showDimConsent.value = false
+        if (!agreed) return
+        prefs.dimAdvanced = true
+        dimmer.refresh()
+        refreshDimState()
+        if (!isKeyServiceEnabled()) openAccessibilitySettings()
+    }
+
+    /** Schedule or timer changed: the service checks them (and starts if it is needed for them). */
+    private fun dimTimersChanged() {
+        if (prefs.dimScheduleOn || prefs.dimTimerAt > 0L || VolumeService.isRunning) {
+            if (!VolumeService.start(this, VolumeService.ACTION_DIM_SCHEDULE_CHANGED)) {
+                Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+            }
+        }
+        refreshDimState()
+    }
+
+    private fun startDimTimer() {
+        val minutes = timerMinutes.value.toIntOrNull()?.coerceIn(1, 24 * 60) ?: return
+        if (timerTurnsOn.value && !Settings.canDrawOverlays(this)) { setDim(true); return } // asks for the permission
+        prefs.dimTimerMinutes = minutes
+        prefs.dimTimerTurnsOn = timerTurnsOn.value
+        prefs.dimTimerAt = System.currentTimeMillis() + minutes * 60_000L
+        dimTimersChanged()
+    }
+
+    private fun pickTime(current: Int, onPicked: (Int) -> Unit) {
+        android.app.TimePickerDialog(
+            this,
+            { _, h, m -> onPicked(h * 60 + m); refreshDimState() },
+            current / 60, current % 60,
+            android.text.format.DateFormat.is24HourFormat(this),
+        ).show()
     }
 
     private fun openExtraDim() {
@@ -439,6 +526,21 @@ private fun ChoiceRow(title: String, help: String, selected: Boolean, onClick: (
             Text(help, style = MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+@Composable
+private fun DimConsentDialog(onResult: (Boolean) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { onResult(false) },
+        title = { Text(stringResource(R.string.dim_consent_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.dim_disclosure))
+            }
+        },
+        confirmButton = { Button(onClick = { onResult(true) }) { Text(stringResource(R.string.keys_consent_agree)) } },
+        dismissButton = { OutlinedButton(onClick = { onResult(false) }) { Text(stringResource(R.string.keys_consent_decline)) } },
+    )
 }
 
 @Composable

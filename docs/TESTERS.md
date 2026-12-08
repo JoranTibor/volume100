@@ -22,7 +22,7 @@ elkaar heen.
    **Instellingen**, zet **Toestaan van deze bron** aan en ga terug.
 4. Tik op **Installeren**. Krijg je een waarschuwing van Play Protect? Kies **Meer details** >
    **Toch installeren**. Dat komt doordat de app nog niet in de Play Store staat.
-5. Open **Volume100**.
+5. Tik op het **Volume100**-icoon. De eerste keer opent de app zelf. Later opent het icoon eerst een balk met volume en dimmer; tik nog eens op het icoon (of op ⚙ in de balk) voor alle instellingen.
 
 ## 2. Testen
 

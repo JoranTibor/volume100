@@ -21,7 +21,9 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED -> VolumeService.REASON_UPDATE
             else -> return
         }
-        if (!Prefs(context).serviceWanted) return
+        val prefs = Prefs(context)
+        // Also restart for the dimmer schedule or a running dimmer timer.
+        if (!prefs.serviceWanted && !prefs.dimScheduleOn && prefs.dimTimerAt == 0L) return
         try {
             context.startForegroundService(
                 Intent(context, VolumeService::class.java).putExtra(VolumeService.EXTRA_REASON, reason),

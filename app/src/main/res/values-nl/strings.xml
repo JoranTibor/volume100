@@ -32,12 +32,12 @@
     <string name="keys_switch">Volumeknoppen voor fijne stappen</string>
     <string name="keys_switch_help">Altijd weer uit te zetten, hier of in de Android-instellingen.</string>
     <string name="keys_step">Stap per druk:</string>
-    <string name="keys_not_enabled">Nog niet actief: zet "Volume100 buttons" aan bij Toegankelijkheid.</string>
+    <string name="keys_not_enabled">Nog niet actief: zet "Volume100" aan bij Toegankelijkheid.</string>
     <string name="keys_restricted_help">Is het grijs? Ga naar Instellingen > Apps > Volume100, tik op ⋮ (rechtsboven) en kies "Beperkte instellingen toestaan". Android vraagt dit bij apps die niet uit de Play Store komen.</string>
     <string name="keys_open_settings">Toegankelijkheid openen</string>
     <string name="keys_enabled">Actief. Druk op een volumeknop om het te proberen.</string>
-    <string name="key_service_summary" formatted="false">Volumeknoppen in fijne stappen van 1/2/5%</string>
-    <string name="key_service_description">Laat de volumeknoppen het mediavolume in fijne stappen regelen. Alleen de volumeknoppen worden gelezen, verder niets op je scherm.</string>
+    <string name="key_service_summary" formatted="false">Fijne volumestappen met de knoppen, en dimmen over de statusbalk</string>
+    <string name="key_service_description">Laat de volumeknoppen het mediavolume in fijne stappen regelen en kan de dimlaag over de statusbalk tekenen. Alleen de volumeknoppen worden gelezen, verder niets op je scherm.</string>
     <string name="keys_consent_title">Volumeknoppen gebruiken?</string>
     <string name="keys_consent_agree">Akkoord</string>
     <string name="keys_consent_decline">Niet nu</string>
@@ -54,4 +54,23 @@
     <string name="dim_needs_overlay">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>
     <string name="dim_off_action">Dimmer uit</string>
     <string name="notification_dim_on">Scherm gedimd %1$d%%</string>
+    <string name="notification_dim_until">Scherm gedimd %1$d%% · uit om %2$s</string>
+    <string name="dim_advanced">Geavanceerd dimmen</string>
+    <string name="dim_advanced_help" formatted="false">Dimt ook de statusbalk en meldingen, en kan tot 95% donkerder. Gebruikt de toegankelijkheidsdienst van Volume100.</string>
+    <string name="dim_advanced_not_enabled">Nog niet actief: zet "Volume100" aan bij Toegankelijkheid. Tot die tijd werkt de gewone dimmer.</string>
+    <string name="dim_advanced_active">Actief: de statusbalk en meldingen worden ook gedimd.</string>
+    <string name="dim_consent_title">Geavanceerd dimmen gebruiken?</string>
+    <string name="dim_disclosure" formatted="false">Voor geavanceerd dimmen gebruikt Volume100 een toegankelijkheidsdienst van Android. Alleen zo\'n dienst mag een donkere laag over de statusbalk en meldingen leggen waar je tikken toch doorheen gaan. De dienst tekent alleen die laag (en leest de twee volumeknoppen, als je die hebt aangezet). Hij kan je scherm en wat je typt niet lezen, en er wordt niets bewaard of verstuurd. Je kunt hem altijd uitzetten, hier of in de Android-instellingen.</string>
+    <string name="dim_schedule">Op vaste tijden</string>
+    <string name="dim_schedule_help">Zet de dimmer elke dag aan op de begintijd en uit op de eindtijd.</string>
+    <string name="dim_from">Van %1$s</string>
+    <string name="dim_to">Tot %1$s</string>
+    <string name="dim_timer">Timer</string>
+    <string name="dim_timer_off_after">Uit na</string>
+    <string name="dim_timer_on_in">Aan over</string>
+    <string name="dim_timer_minutes">minuten</string>
+    <string name="dim_timer_start">Start</string>
+    <string name="dim_timer_stop">Timer stoppen</string>
+    <string name="dim_timer_off_at">Dimmer gaat uit om %1$s</string>
+    <string name="dim_timer_on_at">Dimmer gaat aan om %1$s</string>
 </resources>

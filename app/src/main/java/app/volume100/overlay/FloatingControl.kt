@@ -35,7 +35,8 @@ import kotlin.math.abs
  *   left or right edge and it tucks away into a thin handle; tap or pull the handle to bring it back.
  * - the **panel**: [-] slider [+] with the percentage, shown near the top when you tap the bubble or
  *   the handle. Hold - or + to keep stepping. It closes by itself after a few seconds.
- *   The moon button turns the screen dimmer on and off.
+ *   Below it the dimmer row: the moon button turns the dimmer on and off, the slider sets how dark.
+ *   The gear opens the full app.
  *
  * @param showBubble false = panel only (opened from the tile, notification or hardware keys)
  */
@@ -110,11 +111,47 @@ class FloatingControl(
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
     }
 
+    // Two rows: volume (- slider + % settings) and dimmer (moon slider %).
     private val panel = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+        orientation = LinearLayout.VERTICAL
         setPadding(dp(8), dp(6), dp(8), dp(6))
         background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(0xF5202020.toInt()) }
+    }
+    private fun row() = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    private val volumeRow = row()
+    private val dimRow = row().apply { setPadding(0, dp(6), 0, 0) }
+
+    private val dimSeek = SeekBar(context).apply {
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    }
+    private val dimLabel = TextView(context).apply {
+        textSize = 15f
+        setTextColor(0xFFFFFFFF.toInt())
+        isSingleLine = true
+        minWidth = dp(60)
+        gravity = Gravity.CENTER
+        setPadding(dp(4), 0, dp(8), 0)
+    }
+
+    /** Opens the full app (settings). */
+    private val settingsButton = TextView(context).apply {
+        text = "⚙"
+        textSize = 20f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setTextColor(0xFFFFFFFF.toInt())
+        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(2), 0, dp(2), 0) }
+        contentDescription = "Settings"
+        setOnClickListener {
+            hidePanel()
+            context.startActivity(
+                android.content.Intent(context, app.volume100.ui.MainActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
     }
     private var panelAdded = false
     private val hideRunnable = Runnable { hidePanel() }
@@ -135,11 +172,28 @@ class FloatingControl(
     }
 
     init {
-        panel.addView(repeatButton("−", -1))
-        panel.addView(seek)
-        panel.addView(repeatButton("+", +1))
-        panel.addView(label)
-        panel.addView(dimButton)
+        volumeRow.addView(repeatButton("−", -1))
+        volumeRow.addView(seek)
+        volumeRow.addView(repeatButton("+", +1))
+        volumeRow.addView(label)
+        volumeRow.addView(settingsButton)
+        dimRow.addView(dimButton)
+        dimRow.addView(dimSeek)
+        dimRow.addView(dimLabel)
+        panel.addView(volumeRow)
+        panel.addView(dimRow)
+        dimSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                prefs.dimLevel = progress
+                dimLabel.text = "$progress%"
+                // Moving the dimmer slider while the dimmer is off switches it on.
+                if (dimmer.isShowing) dimmer.refresh()
+                else { VolumeService.start(context, VolumeService.ACTION_DIM_ON); handler.postDelayed({ styleDimButton() }, 150) }
+            }
+            override fun onStartTrackingTouch(s: SeekBar?) = handler.removeCallbacks(hideRunnable)
+            override fun onStopTrackingTouch(s: SeekBar?) = scheduleHide()
+        })
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -164,6 +218,7 @@ class FloatingControl(
         if (panelAdded) runCatching { wm.removeView(panel) }
         bubbleAdded = false
         panelAdded = false
+        panelVisible = false
     }
 
     private fun styleDimButton() {
@@ -185,7 +240,11 @@ class FloatingControl(
         if (!panelAdded) {
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
             styleDimButton()
+            dimSeek.max = dimmer.maxDimPercent
+            dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
+            dimLabel.text = "${dimSeek.progress}%"
             panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
+            panelVisible = panelAdded
             // The bubble would show the same number twice; hide it while the panel is open.
             if (panelAdded && bubbleAdded) bubble.visibility = View.INVISIBLE
         }
@@ -195,6 +254,7 @@ class FloatingControl(
     private fun hidePanel() {
         if (panelAdded) runCatching { wm.removeView(panel) }
         panelAdded = false
+        panelVisible = false
         bubble.visibility = View.VISIBLE
         if (!showBubble) onClosed()
     }
@@ -352,9 +412,13 @@ class FloatingControl(
         }
     }
 
-    private companion object {
-        const val HIDE_AFTER_MS = 5_000L
-        const val FIRST_REPEAT_MS = 400L
-        const val REPEAT_MS = 90L
+    companion object {
+        /** True while the slider panel is on screen (the app icon then opens the settings). */
+        @Volatile var panelVisible = false
+            private set
+
+        private const val HIDE_AFTER_MS = 5_000L
+        private const val FIRST_REPEAT_MS = 400L
+        private const val REPEAT_MS = 90L
     }
 }

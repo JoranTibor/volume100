@@ -35,13 +35,13 @@
     <string name="keys_switch">Use the volume buttons for fine steps</string>
     <string name="keys_switch_help">Turn off any time, here or in Android settings.</string>
     <string name="keys_step">Step per press:</string>
-    <string name="keys_not_enabled">Not active yet: turn on "Volume100 buttons" in Accessibility.</string>
+    <string name="keys_not_enabled">Not active yet: turn on "Volume100" in Accessibility.</string>
     <string name="keys_restricted_help">Is it greyed out? Go to Settings > Apps > Volume100, tap ⋮ (top right) and choose "Allow restricted settings". Android asks this for apps not from the Play Store.</string>
     <string name="keys_open_settings">Open accessibility settings</string>
     <string name="keys_enabled">Active. Press a volume button to try it.</string>
-    <string name="key_service_label">Volume100 buttons</string>
-    <string name="key_service_summary" formatted="false">Volume buttons in fine 1/2/5% steps</string>
-    <string name="key_service_description">Lets the volume buttons change media volume in fine steps. Only the volume buttons are read; nothing else on your screen.</string>
+    <string name="key_service_label">Volume100</string>
+    <string name="key_service_summary" formatted="false">Fine volume steps with the buttons, and dimming over the status bar</string>
+    <string name="key_service_description">Lets the volume buttons change media volume in fine steps, and can draw the dimming layer over the status bar. Only the volume buttons are read; nothing else on your screen.</string>
     <string name="keys_consent_title">Use the volume buttons?</string>
     <string name="keys_consent_agree">Agree</string>
     <string name="keys_consent_decline">Not now</string>
@@ -58,4 +58,23 @@
     <string name="dim_needs_overlay">Allow "Display over other apps" for Volume100 and come back.</string>
     <string name="dim_off_action">Dimmer off</string>
     <string name="notification_dim_on">Screen dimmed %1$d%%</string>
+    <string name="notification_dim_until">Screen dimmed %1$d%% · off at %2$s</string>
+    <string name="dim_advanced">Advanced dimming</string>
+    <string name="dim_advanced_help" formatted="false">Also dims the status bar and notifications, and can go up to 95% darker. Uses the Volume100 accessibility service.</string>
+    <string name="dim_advanced_not_enabled">Not active yet: turn on "Volume100" in Accessibility. Until then the normal dimmer is used.</string>
+    <string name="dim_advanced_active">Active: status bar and notifications are dimmed too.</string>
+    <string name="dim_consent_title">Use advanced dimming?</string>
+    <string name="dim_disclosure" formatted="false">For advanced dimming, Volume100 uses an Android accessibility service. Only an accessibility service may draw a dark layer over the status bar and notifications that still lets your taps through. The service only draws that layer (and, if you turned it on, reads the two volume buttons). It cannot read your screen or what you type, and nothing is stored or sent. You can turn it off at any time, here or in Android\'s settings.</string>
+    <string name="dim_schedule">On a schedule</string>
+    <string name="dim_schedule_help">Turns the dimmer on at the start time and off at the end time, every day.</string>
+    <string name="dim_from">From %1$s</string>
+    <string name="dim_to">To %1$s</string>
+    <string name="dim_timer">Timer</string>
+    <string name="dim_timer_off_after">Off after</string>
+    <string name="dim_timer_on_in">On in</string>
+    <string name="dim_timer_minutes">minutes</string>
+    <string name="dim_timer_start">Start</string>
+    <string name="dim_timer_stop">Stop timer</string>
+    <string name="dim_timer_off_at">Dimmer turns off at %1$s</string>
+    <string name="dim_timer_on_at">Dimmer turns on at %1$s</string>
 </resources>

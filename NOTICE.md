@@ -17,7 +17,7 @@ link, original file). Keep the original copyright and license notices.
 | [VolumeLockr](https://github.com/xunnv/VolumeLockr) | xunnv | GPL-3.0 | Idea: start the engine about 60 s after boot because the audio system is still starting | `app/.../service/VolumeService.kt` |
 | [DhwaniControl](https://f-droid.org/packages/io.github.rajnishkmehta.dhwanicontrol/) | rajnishkmehta | Apache-2.0 | Idea: quick settings tile and floating button for broken buttons (edge swipe still planned) | `app/.../service/VolumeTileService.kt`, `app/.../overlay/FloatingControl.kt` |
 | [Red Moon](https://github.com/LibreShift/red-moon) | LibreShift contributors (based on Shades, MIT) | GPL-3.0-or-later | Idea: dim below the lowest brightness with a see-through overlay, with an optional warm (red) filter. No code copied | `core/.../DimFilter.kt`, `app/.../overlay/ScreenDimmer.kt` |
-| [MidnightBeam](https://github.com/MadeinTaly/midnightbeam) | MadeinTaly | MIT | Idea: click-through dimming overlay with live strength and colour temperature. No code copied | `app/.../overlay/ScreenDimmer.kt` |
+| [MidnightBeam](https://github.com/MadeinTaly/midnightbeam) | MadeinTaly | MIT | Idea: click-through dimming overlay with live strength and colour temperature, and an optional accessibility overlay to dim above the status bar. No code copied | `app/.../overlay/ScreenDimmer.kt` |
 
 Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
 which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT

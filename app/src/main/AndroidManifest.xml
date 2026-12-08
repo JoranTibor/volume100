@@ -29,14 +29,25 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Volume100">
 
+        <!-- The app icon: shows the floating slider bar; a second tap opens the settings (MainActivity).
+             Invisible and finishes at once, in its own task so it never brings MainActivity forward. -->
         <activity
-            android:name=".ui.MainActivity"
-            android:exported="true">
+            android:name=".ui.QuickLaunchActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Volume100.Invisible">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Settings screen. Only opened from inside the app (icon, bar, notification, tile). -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false" />
 
         <!-- specialUse: keeps a volume-attenuation effect and a floating volume control alive while
              media plays in other apps. It does not play media itself, so mediaPlayback does not fit

@@ -73,6 +73,38 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_KEEP_ON, false)
         set(v) = sp.edit().putBoolean(KEY_KEEP_ON, v).apply()
 
+    /** Advanced dimming: also over the status bar, via the accessibility service. Needs the user's consent. */
+    var dimAdvanced: Boolean
+        get() = sp.getBoolean(KEY_DIM_ADV, false)
+        set(v) = sp.edit().putBoolean(KEY_DIM_ADV, v).apply()
+
+    /** Daily schedule on/off, and its window in minutes after midnight (default 23:00-05:00). */
+    var dimScheduleOn: Boolean
+        get() = sp.getBoolean(KEY_SCHED, false)
+        set(v) = sp.edit().putBoolean(KEY_SCHED, v).apply()
+
+    var dimScheduleStart: Int
+        get() = sp.getInt(KEY_SCHED_START, 23 * 60)
+        set(v) = sp.edit().putInt(KEY_SCHED_START, v).apply()
+
+    var dimScheduleEnd: Int
+        get() = sp.getInt(KEY_SCHED_END, 5 * 60)
+        set(v) = sp.edit().putInt(KEY_SCHED_END, v).apply()
+
+    /** One-off timer: wall-clock time (ms) when the dimmer turns [dimTimerTurnsOn] ? on : off. 0 = no timer. */
+    var dimTimerAt: Long
+        get() = sp.getLong(KEY_TIMER_AT, 0L)
+        set(v) = sp.edit().putLong(KEY_TIMER_AT, v).apply()
+
+    var dimTimerTurnsOn: Boolean
+        get() = sp.getBoolean(KEY_TIMER_ON, false)
+        set(v) = sp.edit().putBoolean(KEY_TIMER_ON, v).apply()
+
+    /** Last minutes typed for the timer, so the field remembers it (default 60). */
+    var dimTimerMinutes: Int
+        get() = sp.getInt(KEY_TIMER_MIN, 60)
+        set(v) = sp.edit().putInt(KEY_TIMER_MIN, v).apply()
+
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -90,5 +122,12 @@ class Prefs(context: Context) {
         private const val KEY_DIM_LEVEL = "dim_level"
         private const val KEY_WARM = "warm_level"
         private const val KEY_KEEP_ON = "dim_keep_screen_on"
+        private const val KEY_DIM_ADV = "dim_advanced"
+        private const val KEY_SCHED = "dim_schedule_on"
+        private const val KEY_SCHED_START = "dim_schedule_start"
+        private const val KEY_SCHED_END = "dim_schedule_end"
+        private const val KEY_TIMER_AT = "dim_timer_at"
+        private const val KEY_TIMER_ON = "dim_timer_turns_on"
+        private const val KEY_TIMER_MIN = "dim_timer_minutes"
     }
 }
