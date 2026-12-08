@@ -25,7 +25,7 @@ Een **APK** is het installatiebestand van een Android-app, zoals een `.exe` op W
 1. Open [Actions van volume100](https://github.com/JoranTibor/volume100/actions) en log in als dat gevraagd wordt.
 2. Klik op de bovenste regel met een **groen vinkje**. Dat is de nieuwste geslaagde build.
 3. Scrol naar **Artifacts** onderaan en klik op **volume100-debug-apk**. Je krijgt een zip-bestand.
-4. Pak de zip uit. Daarin zit `app-debug.apk`.
+4. Pak de zip uit. Daarin zit `app-github-debug.apk`.
 
 > Een rood kruisje betekent dat die build mislukt is. Neem dan de bovenste regel mét groen vinkje.
 
@@ -34,12 +34,12 @@ Een **APK** is het installatiebestand van een Android-app, zoals een `.exe` op W
 Kies wat het makkelijkst is:
 
 - **USB-kabel:** sluit de telefoon aan, kies op de telefoon "Bestandsoverdracht" en sleep
-  `app-debug.apk` naar de map **Download**.
+  `app-github-debug.apk` naar de map **Download**.
 - **Google Drive / e-mail aan jezelf:** zet het bestand erin en open het op de telefoon.
 
 ### Stap 3. Installeren
 
-1. Open op de telefoon de app **Bestanden** en tik op `app-debug.apk`.
+1. Open op de telefoon de app **Bestanden** en tik op `app-github-debug.apk`.
 2. Android zegt dat installeren uit deze bron niet is toegestaan. Tik op **Instellingen** en zet
    **Toestaan van deze bron** aan. Ga terug.
 3. Tik op **Installeren**.
