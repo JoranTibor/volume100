@@ -4,30 +4,35 @@
 // ContentObserver on Settings.System) follows 32steps by nulldio (MIT),
 // https://github.com/nulldio/32steps, VolumeController.kt. Copyright (c) 2026 32steps.
 // Rewritten; see NOTICE.md and LICENSES/MIT-32steps.txt.
+// "Never louder when stopping" follows the safety rule of granular-volume by Rzuss (GPL-3.0).
 
 package app.volume100.audio
 
 import android.content.Context
 import android.database.ContentObserver
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import app.volume100.core.PercentMapper
 import app.volume100.core.VolumeTarget
+import app.volume100.settings.Prefs
 
-/** Snapshot for the UI and the device check. */
+/** Snapshot for the UI, the notification, the tile and the device check. */
 data class EngineState(
     val percent: Int,
     val target: VolumeTarget,
     val effectName: String?,
     val effectHasControl: Boolean,
     val curve: DeviceCurveReader.Result,
+    val running: Boolean,
 )
 
 /**
  * Turns "set media volume to N%" into one hardware index plus a digital gain.
- * All calls on the main thread.
+ * One instance per process (see Volume100App). All calls on the main thread.
  */
 class VolumeEngine(context: Context) {
 
@@ -36,6 +41,7 @@ class VolumeEngine(context: Context) {
     private val stream = AudioManager.STREAM_MUSIC
     private val handler = Handler(Looper.getMainLooper())
     private val curveReader = DeviceCurveReader(audioManager)
+    private val prefs = Prefs(appContext)
 
     private var effect: AttenuationEffect? = null
     private var curve = curveReader.read(stream)
@@ -51,21 +57,34 @@ class VolumeEngine(context: Context) {
     fun addListener(l: (EngineState) -> Unit) { listeners += l; l(state()) }
     fun removeListener(l: (EngineState) -> Unit) { listeners -= l }
 
+    /** Safe to call more than once. Restores the last percentage if the hardware step still matches. */
     fun start() {
         if (started) return
         started = true
         effect = listOf(DynamicsProcessingEffect(), EqualizerEffect())
             .firstOrNull { it.initialize() }
             ?.also { it.onControlChanged = { handler.post { notifyListeners() } } }
+        percent = prefs.lastPercent.coerceAtLeast(0)
         recheckDevice()
         appContext.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
+        audioManager.registerAudioDeviceCallback(deviceCallback, handler)
     }
 
-    /** Re-reads the curve (call after switching speaker/headphones) and follows the current system volume. */
+    /**
+     * Re-reads the curve for the current output. Keeps the chosen percentage when it still belongs
+     * to the current hardware step; otherwise follows whatever the system volume is now.
+     */
     fun recheckDevice() {
         curve = curveReader.read(stream)
         mapper = PercentMapper(curve.curve)
-        followSystemIndex(audioManager.getStreamVolume(stream))
+        val index = audioManager.getStreamVolume(stream)
+        if (percent > 0 && mapper.map(percent).systemIndex == index) {
+            lastIndexWeSet = index
+            effect?.setGainDb(mapper.map(percent).gainDb)
+            notifyListeners()
+        } else {
+            followSystemIndex(index)
+        }
     }
 
     fun step(delta: Int) = setPercent(percent + delta)
@@ -84,15 +103,30 @@ class VolumeEngine(context: Context) {
             effect?.setGainDb(target.gainDb)
         }
         percent = target.percent
+        prefs.lastPercent = percent
         notifyListeners()
     }
 
+    /**
+     * Releases the effect. Before that, moves to the highest hardware step that is not louder than
+     * the current level, so stopping never makes the sound louder (except in the quiet zone below
+     * the lowest step, where the lowest step is the best we can do without muting).
+     */
     fun stop() {
         if (!started) return
+        val target = mapper.map(percent)
+        if (target.gainDb < 0f && target.systemIndex > 1) {
+            val safeIndex = (target.systemIndex downTo 1)
+                .firstOrNull { curve.curve.dbAt(it) <= target.targetDb } ?: 1
+            setIndex(safeIndex)
+        }
         started = false
+        handler.removeCallbacks(recheckRunnable)
         appContext.contentResolver.unregisterContentObserver(observer)
+        audioManager.unregisterAudioDeviceCallback(deviceCallback)
         effect?.release()
         effect = null
+        notifyListeners()
     }
 
     fun state(): EngineState = EngineState(
@@ -101,6 +135,7 @@ class VolumeEngine(context: Context) {
         effectName = effect?.name,
         effectHasControl = effect?.hasControl() ?: false,
         curve = curve,
+        running = started,
     )
 
     private fun setIndex(index: Int) {
@@ -115,6 +150,7 @@ class VolumeEngine(context: Context) {
         val p = mapper.percentForIndex(index)
         effect?.setGainDb(mapper.map(p).gainDb)
         percent = p
+        prefs.lastPercent = p
         notifyListeners()
     }
 
@@ -125,8 +161,22 @@ class VolumeEngine(context: Context) {
         }
     }
 
+    /** Speaker <-> headphones <-> Bluetooth: each output has its own curve and its own volume. */
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = scheduleRecheck()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = scheduleRecheck()
+    }
+
+    // Routing settles a moment after the device appears, so wait briefly before reading.
+    private val recheckRunnable = Runnable { if (started) recheckDevice() }
+
+    private fun scheduleRecheck() {
+        handler.removeCallbacks(recheckRunnable)
+        handler.postDelayed(recheckRunnable, 700)
+    }
+
     private fun notifyListeners() {
         val s = state()
-        listeners.forEach { it(s) }
+        listeners.toList().forEach { it(s) }
     }
 }
