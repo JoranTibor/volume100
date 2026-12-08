@@ -106,6 +106,18 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 18 | Koptelefoon wisselen | Testtoon aan, steek een koptelefoon in of verbind Bluetooth | Percentage springt naar het volume van dat apparaat, zonder de app te openen |
 | 19 | Uitzetten | Zet **Actief houden** uit | Melding en knop weg; het geluid wordt niet harder dan het was |
 
+### Tests schermdimmer en screenshots
+
+| # | Test | Hoe | Verwacht |
+| --- | --- | --- | --- |
+| 20 | Dimmer aan | Kaart **Schermdimmer**: zet **Scherm dimmen** aan | Het hele scherm wordt donkerder, ook in andere apps; tikken en vegen werkt gewoon |
+| 21 | Sterkte | Schuif **Donkerder** van 0 naar het einde (rond 80%) | Gaat soepel; ook op het einde blijft tikken werken |
+| 22 | Warm filter | Schuif **Warm filter** omhoog | Scherm wordt oranjer (minder blauw); dimmen blijft gelijk |
+| 23 | Maanknop | Open de schuif via de zwevende knop, tik op ☾ | Dimmer gaat aan/uit; de maan kleurt oranje als hij aan staat |
+| 24 | Melding | Trek het meldingenmenu omlaag | Melding zegt "Scherm gedimd ..%" en heeft de knop **Dimmer uit** |
+| 25 | Scherm aan | Zet **Scherm aan houden** aan en leg de telefoon 3 minuten weg | Scherm blijft aan (gedimd) |
+| 26 | Screenshot | Zet **Verbergen in screenshots** aan, maak een screenshot met de zwevende knop zichtbaar | Knop staat niet op de screenshot (en er staat geen zwart vlak voor in de plaats) |
+
 ### Terugmelden
 
 Plak in het project:

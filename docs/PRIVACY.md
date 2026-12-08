@@ -24,8 +24,11 @@ Alleen de instellingen van de app zelf (volume-%, aan/uit-schakelaars, plek van 
 stapgrootte). Niet in een cloudback-up en niet meegekopieerd naar een nieuwe telefoon
 ([`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml)).
 
-## Nog te doen vóór de repo openbaar wordt
+## Sleutels (ondertekening)
 
-De testsleutel `app/debug.keystore` staat in de repo (wachtwoord `android`). Wie hem heeft, kan
-een APK maken die Android als update van Volume100 ziet. Vóór de eerste openbare release komt er
-een eigen releasesleutel die alleen bij JT staat en nooit in de repo.
+- **Testsleutel**: ondertekent de testversies (debug). Staat alleen op JT's pc en als GitHub-geheim
+  (`TEST_KEYSTORE_BASE64`, `TEST_KEYSTORE_PASSWORD`), nooit in de repo. Tot 8 december 2026 stond er
+  een openbare testsleutel in de repo (`app/debug.keystore`, wachtwoord `android`); die staat nog in
+  de oude geschiedenis, maar geen enkele uitgedeelde versie gebruikt hem meer, dus er valt niets
+  mee na te maken.
+- **Uploadsleutel** (Play Store): komt na de Play-verificatie, ook alleen bij JT en als GitHub-geheim.

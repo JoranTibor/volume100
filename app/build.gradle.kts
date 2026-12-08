@@ -22,14 +22,19 @@ android {
         versionName = "0.2.0 (build $build)"
     }
 
-    // Fixed debug key, committed on purpose: every test build is signed the same way, so a new
-    // build installs over the old one. It is NOT secret and must never sign a release build.
+    // Test builds (debug) are signed with the Volume100 test key so a new test build installs over
+    // the old one. The key is NOT in the repo: GitHub Actions decodes it from repository secrets
+    // (TEST_KEYSTORE_BASE64 / TEST_KEYSTORE_PASSWORD); JT keeps the original on his own PC.
+    // Without it (a local build, or a pull request from someone else) Android's own debug key is used.
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        val testStore = providers.environmentVariable("TEST_KEYSTORE_PATH").orNull
+        if (testStore != null) {
+            create("test") {
+                storeFile = file(testStore)
+                storePassword = providers.environmentVariable("TEST_KEYSTORE_PASSWORD").get()
+                keyAlias = "volume100-test"
+                keyPassword = providers.environmentVariable("TEST_KEYSTORE_PASSWORD").get()
+            }
         }
         // Play Store upload key. Never in the repo: GitHub Actions decodes it from repository
         // secrets (see .github/workflows/release.yml). Absent locally, so release builds stay unsigned.
@@ -45,6 +50,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("test")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

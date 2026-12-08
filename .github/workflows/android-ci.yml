@@ -23,6 +23,21 @@ jobs:
       # Also checks that gradle/wrapper/gradle-wrapper.jar is an official Gradle release.
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
+      # Test signing key from repository secrets (not available to pull requests from forks: those
+      # builds get a random key and are only checked, not shared).
+      - name: Test signing key
+        env:
+          TEST_KEYSTORE_BASE64: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+          TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$TEST_KEYSTORE_BASE64" ]; then
+            echo "$TEST_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/test.p12"
+            echo "TEST_KEYSTORE_PATH=$RUNNER_TEMP/test.p12" >> "$GITHUB_ENV"
+            echo "TEST_KEYSTORE_PASSWORD=$TEST_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No test key secret: this APK will not install over earlier test builds"
+          fi
+
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
 
@@ -67,6 +82,12 @@ jobs:
           # Sanity check that this search works: the GitHub build must contain the link.
           mkdir -p github-apk && unzip -q -o app/build/outputs/apk/github/debug/app-github-debug.apk -d github-apk
           grep -rqa "ko-fi" github-apk || { echo "::error::Search found no link in the GitHub build either"; exit 1; }
+
+      - name: Show who signed the test APK
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/github/debug/app-github-debug.apk | grep -E "DN|SHA-256"
+          rm -f "$RUNNER_TEMP/test.p12"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -1,0 +1,61 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Volume100 testen: uitleg voor testers
+
+Bedankt dat je wilt meetesten! Volume100 is een kleine Android-app die het mediavolume in stappen
+van 1% regelt (in plaats van de 15 grove stappen van je telefoon). Er zit ook een schermdimmer in.
+
+**Privacy:** de app heeft geen internettoegang, toont geen reclame en stuurt of bewaart niets over jou.
+
+Werkt alleen op **Android 9 of nieuwer**. iPhone kan niet.
+
+## 1. Installeren (5 minuten)
+
+Had je al een oudere testversie van vóór 9 december 2026? Verwijder die dan eerst één keer
+(app-icoon ingedrukt houden > **Verwijderen**). Daarna installeren nieuwe testversies gewoon over
+elkaar heen.
+
+1. Open op je telefoon deze link en download **Volume100-test.apk**:
+   **https://github.com/JoranTibor/volume100/releases/latest/download/Volume100-test.apk**
+   (alle versies en wat er nieuw is: https://github.com/JoranTibor/volume100/releases)
+2. Tik op de download om hem te openen.
+3. Android vraagt of je browser (of Bestanden) apps mag installeren. Tik op
+   **Instellingen**, zet **Toestaan van deze bron** aan en ga terug.
+4. Tik op **Installeren**. Krijg je een waarschuwing van Play Protect? Kies **Meer details** >
+   **Toch installeren**. Dat komt doordat de app nog niet in de Play Store staat.
+5. Open **Volume100**.
+
+## 2. Testen
+
+Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
+
+| # | Probeer | Klopt het? |
+| --- | --- | --- |
+| 1 | Schuif het volume langzaam van 0 naar 100% | Elke stap een klein beetje harder, geen sprongen? |
+| 2 | Tik een paar keer op − en + | Telkens 1% zachter of harder? |
+| 3 | Zet **Actief houden** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
+| 4 | Tik op het knopje | Er komt een schuif bovenin; na 5 seconden verdwijnt hij |
+| 5 | Veeg het knopje snel naar de zijkant | Er blijft een dun lipje over; tik erop om het terug te halen |
+| 6 | Kaart **Schermdimmer**: zet **Scherm dimmen** aan en schuif met **Donkerder** en **Warm filter** | Scherm wordt donkerder / oranjer, en tikken blijft werken |
+| 7 | (Optioneel) Kaart **Fysieke volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100 buttons" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2% |
+
+Bij stap 7 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
+rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.
+
+## 3. Terugmelden
+
+Stuur een berichtje aan degene die je de link gaf, of meld het op GitHub
+(https://github.com/JoranTibor/volume100/issues, als je een account hebt), met:
+
+- je telefoonmerk en model (bijvoorbeeld Samsung Galaxy A54);
+- welke stappen goed gingen en wat raar deed, bijvoorbeeld: `1 goed, 3 goed, 6 knopje bleef hangen`;
+- graag ook de tekst van **Toestelcheck kopiëren** (onderaan in de app, daarna plakken in je bericht).
+  Daar staan alleen het telefoonmodel en geluidswaarden in, geen persoonlijke gegevens.
+
+## Nieuwe testversie
+
+Open dezelfde link opnieuw en installeer: je instellingen blijven bewaard.
+
+## Weer verwijderen
+
+Houd het app-icoon ingedrukt > **Verwijderen**. Heb je de volumeknoppen aangezet, dan gaat dat
+vanzelf mee weg.
