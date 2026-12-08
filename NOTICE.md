@@ -19,7 +19,7 @@ link, original file). Keep the original copyright and license notices.
 | [Red Moon](https://github.com/LibreShift/red-moon) | LibreShift contributors (based on Shades, MIT) | GPL-3.0-or-later | Idea: dim below the lowest brightness with a see-through overlay, with an optional warm (red) filter. No code copied | `core/.../DimFilter.kt`, `app/.../overlay/ScreenDimmer.kt` |
 | [MidnightBeam](https://github.com/MadeinTaly/midnightbeam) | MadeinTaly | MIT | Idea: click-through dimming overlay with live strength and colour temperature, and an optional accessibility overlay to dim above the status bar. No code copied | `app/.../overlay/ScreenDimmer.kt` |
 | [SleepTimer](https://github.com/SimonMarquis/SleepTimer) | Simon Marquis | Apache-2.0 | Approach of the sleep timer: lower the media volume step by step, send a "pause" media key, put the volume back; extend/cancel from the notification. No code copied | `core/.../SleepFade.kt`, `app/.../service/SleepTimer.kt` |
-| [Sleep Timer](https://github.com/Xitee1/sleep-timer) | Xitee | GPL-3.0-or-later | Idea: adjustable fade-out length and showing the exact end time. No code copied | `app/.../service/SleepTimer.kt` |
+| [Sleep Timer](https://github.com/Xitee1/sleep-timer) | Xitee | GPL-3.0-or-later | Idea: adjustable fade-out length, showing the exact end time, and a widget that starts the timer with one tap. No code copied | `app/.../service/SleepTimer.kt`, `app/.../widget/SleepWidget.kt` |
 
 Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
 which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT

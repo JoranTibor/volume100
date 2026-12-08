@@ -43,6 +43,7 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
 - Stopt muziek, podcasts en video's na een ingestelde tijd. Eerst wordt het volume in stappen van 1%
   zachter, dan pauzeert het afspelen en gaat het volume terug naar waar het was.
 - Melding met +5 min, +15 min en Stop.
+- Widget op het startscherm: met één tik starten; toont de eindtijd, +5 min en Stop.
 
 **Privacy**
 - Geen internettoegang, geen accounts, geen reclame, geen tracking. Instellingen blijven op de

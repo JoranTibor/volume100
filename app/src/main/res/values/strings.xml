@@ -99,4 +99,6 @@
     <string name="a11y_volume">Volume</string>
     <string name="a11y_settings">Settings</string>
     <string name="a11y_remove_bubble">Drop here to close the floating button</string>
+    <string name="sleep_widget_description">Start or stop the sleep timer with one tap</string>
+    <string name="sleep_widget_length">Stops media after %1$d min</string>
 </resources>

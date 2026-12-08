@@ -54,6 +54,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 10 | Card **Sleep timer**: music on, enter 1 minute (fade out: 30 s), **Start** | After half a minute it gets quieter, after 1 minute the music pauses. Press play: the volume is back to normal |
 | 11 | Card **Screen dimmer** > **Timer**: **Off after** 1 minute, **Start** (dimmer on) | After 1 minute the dimmer turns off by itself |
 | 12 | (Optional) **Advanced dimming** on, read the explanation, **Agree**, turn on "Volume100" under Accessibility | The status bar and notification shade get dark too; tapping still works |
+| 13 | Press and hold the home screen > **Widgets** > **Volume100** > **Sleep timer**, place it and tap **Start** | The widget shows "Media stops at …" with +5 min and Stop; **Stop** turns it off |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.

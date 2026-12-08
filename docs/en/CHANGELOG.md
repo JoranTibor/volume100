@@ -6,6 +6,12 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 8 December 2026, late (sleep-timer widget)
+
+- **Sleep-timer widget** for your home screen: tap **Start** and the sleep timer runs with the
+  length you chose last. Then it shows when media stops, with **+5 min** and **Stop**. Tap the
+  rest of the widget to open the app.
+
 ## 8 December 2026, evening (new layout)
 
 - **New look**: the app uses your phone's colours (Android 12+). At the top a large volume card;

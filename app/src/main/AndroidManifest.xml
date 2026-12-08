@@ -90,6 +90,20 @@
 
         <!-- Only signals that Android itself sends (BOOT_COMPLETED, MY_PACKAGE_REPLACED). The vendor
              signal QUICKBOOT_POWERON is left out on purpose: any app could send that one. -->
+        <!-- Sleep-timer widget. Exported because the home screen (Android) must be able to ask it
+             to draw itself; it only answers APPWIDGET_UPDATE and reads nothing from outside. -->
+        <receiver
+            android:name=".widget.SleepWidget"
+            android:exported="true"
+            android:label="@string/sleep_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sleep_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".service.BootReceiver"
             android:exported="true">

@@ -6,6 +6,12 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 8 december 2026, laat (slaaptimer-widget)
+
+- **Slaaptimer-widget** voor je startscherm: tik **Start** en de slaaptimer loopt met de lengte
+  die je het laatst koos. Daarna zie je hoe laat de media stopt, met **+5 min** en **Stop**.
+  Tik op de rest van de widget om de app te openen.
+
 ## 8 december 2026, avond (nieuwe layout)
 
 - **Nieuw uiterlijk**: de app gebruikt de kleuren van je telefoon (Android 12+). Bovenaan een
