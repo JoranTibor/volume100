@@ -1,5 +1,7 @@
 # Privacy-bewaking
 
+*[English version](en/PRIVACY.md)*
+
 Volume100 belooft: geen internet, niets wegsturen, alleen eigen instellingen op de telefoon.
 Deze belofte wordt bij **elke build** automatisch gecontroleerd door GitHub (de CI). Als er
 iets bijkomt dat niet is afgesproken, wordt de build rood en komt er geen APK.

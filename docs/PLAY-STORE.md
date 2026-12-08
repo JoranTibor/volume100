@@ -16,11 +16,12 @@ Stand: 8 december 2026. Dit is wat nodig is, wat al geregeld is, en wat alleen J
 
 ## Wat er nog moet gebeuren (door Claude)
 
-1. **Release-build**: Android App Bundle (`.aab`) maken in GitHub Actions, ondertekend met een
-   **uploadsleutel** die als GitHub-geheim (secret) wordt bewaard, nooit in de repo.
-2. **Play-variant** samenvoegen met de Ko-fi-PR (flavors `github` en `play`).
-3. **Privacyverklaring** als openbare pagina (bijvoorbeeld GitHub Pages; dat kan pas als de repo
-   openbaar is, of via een losse openbare pagina).
+1. **Release-build**: de workflow [`release.yml`](../.github/workflows/release.yml) maakt het
+   Android App Bundle (`.aab`) al. Nog nodig: de **uploadsleutel** maken en als GitHub-geheim
+   (secret) opslaan, nooit in de repo.
+2. **Play-variant**: klaar. Flavors `github` (met Ko-fi) en `play` (zonder donatielink).
+3. **Privacyverklaring** als openbare pagina. De repo is sinds 8 december openbaar, dus dit kan via
+   GitHub Pages of als openbaar bestand in de repo (basis: [PRIVACY.md](PRIVACY.md)).
 4. **Winkelvermelding**: titel, korte en lange beschrijving (NL + EN), schermafbeeldingen, icoon
    (eigen icoon, niet dat van Quiet Dial).
 5. **Video's** voor de declaraties: de stappen naar "Akkoord" en de knoppen in actie. Op te nemen
@@ -28,8 +29,8 @@ Stand: 8 december 2026. Dit is wat nodig is, wat al geregeld is, en wat alleen J
 
 ## Wat alleen JT kan doen
 
-1. **Google Play-ontwikkelaarsaccount** aanmaken op [play.google.com/console](https://play.google.com/console):
-   eenmalig **$25**, identiteitsverificatie met een document, en een telefoonnummer.
+1. **Google Play-ontwikkelaarsaccount** op [play.google.com/console](https://play.google.com/console):
+   aangemaakt; de identiteitsverificatie liep nog op 8 december 2026.
 2. **12 testers voor 14 dagen**: nieuwe persoonlijke accounts moeten eerst een gesloten test draaien
    met minstens 12 mensen die de app 14 dagen achter elkaar geïnstalleerd hebben. Pas daarna mag
    de app openbaar. (Bron: [Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/14151465))

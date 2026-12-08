@@ -1,5 +1,7 @@
 # Ontwerp: basis van de volume-app
 
+*[English version](en/DESIGN.md)*
+
 Datum: 8 december 2026. Werknaam: **Volume100** (pakket `app.volume100`, kan nog veranderen).
 
 ## Doel
@@ -55,7 +57,10 @@ volume-app/
     ├── overlay/ScreenDimmer         dimlaag: gewone overlay (max 80%) of via toegankelijkheid (95%)
     ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen
     ├── ui/QuickLaunchActivity       app-icoon: toont de balk, 2e tik opent de instellingen
-    └── ui/MainActivity              instellingen: volume, knoppen, slaaptimer, dimmer, toestelcheck
+    ├── ui/MainActivity              instellingen: volumekaart, bediening, knoppen, toestelcheck
+    ├── ui/DimmerCard, SleepCard     kaarten voor de schermdimmer en de slaaptimer
+    ├── ui/Style                     kleuren van de telefoon (Material You) en inklapbare kaarten
+    └── ui/SupportCard               Ko-fi-kaart (alleen in de github-versie; leeg in de play-versie)
 ```
 
 Waarom twee modules: de rekenkern is het hart van de app en moet kloppen op elk toestel. Zonder
@@ -118,9 +123,9 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 
 | Fase | Wat | Status |
 | --- | --- | --- |
-| 0. Basis | Projectskelet, licentie, credits, CI | Klaar in dit ontwerp, Android-build nog niet gedraaid |
+| 0. Basis | Projectskelet, licentie, credits, CI met privacycontroles | Klaar; GitHub Actions bouwt en controleert elke push |
 | 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
-| 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, testen op de Motorola |
+| 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, getest op de Motorola |
 | 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5%, vasthouden = doorgaan | Gebouwd 8 dec |
 | 3b. Dimmer | Schermdimmer, warm filter, geavanceerd dimmen, schema, timer | Gebouwd en getest 8 dec |
 | 3c. Slaaptimer | Uitfaden, pauzeren, volume terug, +5/+15/Stop | Gebouwd 8 dec |

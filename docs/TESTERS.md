@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Volume100 testen: uitleg voor testers
 
+*[English version](en/TESTERS.md)*
+
 Bedankt dat je wilt meetesten! Volume100 is een kleine Android-app met drie dingen:
 
 - **Volume in stappen van 1%** (in plaats van de 15 grove stappen van je telefoon), ook met de
@@ -31,20 +33,21 @@ elkaar heen.
 
 ## 2. Testen
 
-Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
+Zet muziek of een video aan (of tik op **Testtoon afspelen** in de app).
+De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 
 | # | Probeer | Klopt het? |
 | --- | --- | --- |
 | 1 | Schuif het volume langzaam van 0 naar 100% | Elke stap een klein beetje harder, geen sprongen? |
 | 2 | Tik een paar keer op − en + | Telkens 1% zachter of harder? |
-| 3 | Zet **Actief op de achtergrond** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
+| 3 | Kaart **Bediening op het scherm**: zet **Actief op de achtergrond** aan en daarna **Zwevende knop** (sta "Weergeven boven andere apps" toe) | Er verschijnt een rond knopje met het percentage, ook in andere apps |
 | 4 | Tik op het knopje | Er komt een schuif bovenin; hij verdwijnt als je ernaast of op het knopje tikt, of na 8 seconden |
 | 5 | Veeg het knopje snel naar de zijkant. Sleep het daarna naar het ✕ onderaan | Er blijft een dun lipje over; tik erop om het terug te halen. Op het ✕ verdwijnt het knopje helemaal (weer aanzetten in de app) |
 | 6 | Kaart **Schermdimmer**: zet **Scherm dimmen** aan en schuif met **Donkerder** en **Warm filter** | Scherm wordt donkerder / oranjer, en tikken blijft werken |
-| 7 | (Optioneel) Kaart **Volumeknoppen**: lees de uitleg, kies **Akkoord** en zet "Volume100" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2%; vasthouden blijft doorgaan tot je loslaat |
+| 7 | (Optioneel) Kaart **Volumeknoppen**: lees de uitleg, zet **Volumeknoppen voor fijne stappen** aan, kies **Akkoord** en zet "Volume100" aan bij Toegankelijkheid | De echte volumeknoppen gaan nu per 2% (te wijzigen in 1 of 5%); vasthouden blijft doorgaan tot je loslaat |
 | 8 | Ga naar je startscherm en tik op het **Volume100**-icoon | Er komt een balk bovenin met volume en dimmer (☾); de app zelf opent niet |
 | 9 | Tik nog eens op het icoon, of op ⚙ in de balk | Nu opent de app met alle instellingen |
-| 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in, **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |
+| 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in (uitfaden: 30 s), **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |
 | 11 | Kaart **Schermdimmer** > **Timer**: **Uit na** 1 minuut, **Start** (dimmer aan) | Na 1 minuut gaat de dimmer vanzelf uit |
 | 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
 
@@ -58,7 +61,8 @@ Stuur een berichtje aan degene die je de link gaf, of meld het op GitHub
 
 - je telefoonmerk en model (bijvoorbeeld Samsung Galaxy A54);
 - welke stappen goed gingen en wat raar deed, bijvoorbeeld: `1 goed, 3 goed, 6 knopje bleef hangen`;
-- graag ook de tekst van **Toestelcheck kopiëren** (onderaan in de app, daarna plakken in je bericht).
+- graag ook de tekst van **Toestelcheck kopiëren** (onderaan in de app, in de kaart **Geavanceerd en
+  toestelcheck**; daarna plakken in je bericht).
   Daar staan alleen het telefoonmodel en geluidswaarden in, geen persoonlijke gegevens.
 
 ## Nieuwe testversie
