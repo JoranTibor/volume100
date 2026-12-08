@@ -1,0 +1,34 @@
+# Volume100 (working name)
+
+Media volume from 0 to 100 % in 1 % steps on Android, fully on your phone: no internet
+permission, no accounts, no tracking. Made for people whose lowest volume is too loud, who want
+finer steps, or whose volume buttons are broken.
+
+**Status:** phase 1 of 6 (volume engine + device check). Not yet released.
+
+## How it works
+
+Android only lets apps choose whole hardware steps (usually 15). Volume100 picks the hardware
+step at or just above the loudness you ask for and lowers the rest with a digital gain
+(`DynamicsProcessing` on the global output, `Equalizer` as fallback). Below the lowest hardware
+step it keeps attenuating, so 1 % is truly quiet. The loudness curve is read from the phone itself
+(`AudioManager.getStreamVolumeDb`) where possible.
+
+Details (Dutch): [docs/ONTWERP.md](docs/ONTWERP.md).
+
+## Build
+
+```
+./gradlew :core:test          # percent math, runs on any computer
+./gradlew :app:assembleDebug  # needs the Android SDK (Android Studio)
+```
+
+## Credits
+
+Built on [32steps](https://github.com/nulldio/32steps) by nulldio (MIT) and
+[granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) by Rzuss (GPL-3.0).
+Full list in [NOTICE.md](NOTICE.md).
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).

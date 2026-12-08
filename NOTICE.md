@@ -1,0 +1,59 @@
+# Credits and notices
+
+Volume100 (working name) is free software under the GNU General Public License v3.0 or later
+(see `LICENSE`). It is built on the work of other open-source authors. We credit every source we
+learn from or take code from, here and in the header of each file that uses it.
+
+**Rule for contributors:** when you copy or adapt code, or take over a specific idea, add the
+source to the table below and put a credit line in the file header (project, author, license,
+link, original file). Keep the original copyright and license notices.
+
+## Code and ideas we use
+
+| Source | Author | License | What we use | Where |
+| --- | --- | --- | --- | --- |
+| [32steps](https://github.com/nulldio/32steps) | nulldio ("32steps") | MIT | Equalizer fallback (same level on every band, clamped); engine structure with system index + effect gain; ContentObserver on `Settings.System` to follow outside volume changes; maximum effect priority; synthetic `20·log10(i/max)` curve; idea of "hardware step at or above + negative gain" | `app/.../audio/EqualizerEffect.kt`, `app/.../audio/VolumeEngine.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
+| [granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) | Rzuss (Granular Volume) | GPL-3.0 | Effect strategy interface with control tracking; DynamicsProcessing as a pure gain block on the global session; reading the real curve with `AudioManager.getStreamVolumeDb`; quiet zone below the lowest hardware step; safety rule that the digital gain never exceeds one hardware gap | `app/.../audio/AttenuationEffect.kt`, `app/.../audio/DynamicsProcessingEffect.kt`, `app/.../audio/DeviceCurveReader.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
+| [VolumeLockr](https://github.com/xunnv/VolumeLockr) | xunnv | GPL-3.0 | Idea only (planned, phase 2): restore volume about 60 s after boot because the audio HAL is still starting | not yet used |
+| [DhwaniControl](https://f-droid.org/packages/io.github.rajnishkmehta.dhwanicontrol/) | rajnishkmehta | Apache-2.0 | Idea only (planned, phase 2): quick settings tile and edge swipe for broken buttons | not yet used |
+
+Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
+which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT
+license requires.
+
+granular-volume asks that modified versions use their own name and icon. This app therefore does
+not use the names "Quiet Dial" or "Granular Volume" or their artwork.
+
+## Libraries
+
+AndroidX and Jetpack Compose (Apache-2.0), Kotlin standard library (Apache-2.0).
+Before the first release, an in-app "Open-source licenses" screen will list these and the
+sources above.
+
+---
+
+## MIT license of 32steps
+
+```
+MIT License
+
+Copyright (c) 2026 32steps
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
