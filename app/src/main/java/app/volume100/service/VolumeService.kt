@@ -61,7 +61,8 @@ class VolumeService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             val id = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, -1)
             when (intent.action) {
-                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> engine.attachSession(id)
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION ->
+                    engine.attachSession(id, intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME))
                 AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> engine.detachSession(id)
             }
         }

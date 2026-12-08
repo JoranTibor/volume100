@@ -132,7 +132,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
-            VolumeService.start(this)
+            if (!VolumeService.start(this)) {
+                Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
+                prefs.serviceWanted = false
+                serviceOn.value = false
+                return
+            }
         } else {
             prefs.overlayWanted = false
             VolumeService.stop(this)

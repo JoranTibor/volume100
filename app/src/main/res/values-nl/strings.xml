@@ -41,4 +41,5 @@
     <string name="keys_consent_title">Volumeknoppen gebruiken?</string>
     <string name="keys_consent_agree">Akkoord</string>
     <string name="keys_consent_decline">Niet nu</string>
+    <string name="service_refused">Android stond starten op de achtergrond niet toe. Open de app en probeer het opnieuw.</string>
 </resources>

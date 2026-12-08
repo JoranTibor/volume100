@@ -47,7 +47,7 @@ class VolumeEngine(context: Context) {
     /** Mode "global": one effect on all audio (session 0). */
     private var effect: AttenuationEffect? = null
     /** Mode "per app": one effect per media session that an app announced (official route). */
-    private val sessionEffects = mutableMapOf<Int, AttenuationEffect>()
+    private val sessionEffects = linkedMapOf<Int, AttenuationEffect>() // insertion order = age
     private var mode = prefs.effectMode
     private var curve = curveReader.read(stream)
     private var mapper = PercentMapper(curve.curve)
@@ -86,6 +86,9 @@ class VolumeEngine(context: Context) {
             lastIndexWeSet = index
             applyGain(mapper.map(percent).gainDb)
             notifyListeners()
+        } else if (percent > 0 && effectActive() && safeStopIndex(percent) == index) {
+            // We lowered the step ourselves when we were stopped (see stop()); go back to the exact level.
+            setPercent(percent)
         } else {
             followSystemIndex(index)
         }
@@ -104,9 +107,18 @@ class VolumeEngine(context: Context) {
         setPercent(keep)
     }
 
-    /** A media app opened an audio session (ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION). */
-    fun attachSession(sessionId: Int) {
+    /**
+     * A media app opened an audio session (ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION). Any app can send
+     * this broadcast, so we only accept announcements that name a package and keep at most
+     * [MAX_SESSIONS] effects (oldest dropped first). Suggested by the privacy review, 8 Dec 2026.
+     */
+    fun attachSession(sessionId: Int, packageName: String?) {
         if (!started || mode != Prefs.MODE_PER_APP || sessionId <= 0 || sessionEffects.containsKey(sessionId)) return
+        if (packageName.isNullOrBlank()) return
+        while (sessionEffects.size >= MAX_SESSIONS) {
+            val oldest = sessionEffects.keys.first()
+            sessionEffects.remove(oldest)?.release()
+        }
         createEffect(sessionId)?.let {
             sessionEffects[sessionId] = it
             it.setGainDb(mapper.map(percent).gainDb)
@@ -161,12 +173,7 @@ class VolumeEngine(context: Context) {
      */
     fun stop() {
         if (!started) return
-        val target = mapper.map(percent)
-        if (target.gainDb < 0f && target.systemIndex > 1) {
-            val safeIndex = (target.systemIndex downTo 1)
-                .firstOrNull { curve.curve.dbAt(it) <= target.targetDb } ?: 1
-            setIndex(safeIndex)
-        }
+        if (mapper.map(percent).gainDb < 0f) setIndex(safeStopIndex(percent))
         started = false
         handler.removeCallbacks(recheckRunnable)
         appContext.contentResolver.unregisterContentObserver(observer)
@@ -174,6 +181,15 @@ class VolumeEngine(context: Context) {
         releaseEffects()
         notifyListeners()
     }
+
+    /** Highest hardware step that is not louder than [p] (used when the effect goes away). */
+    private fun safeStopIndex(p: Int): Int {
+        val target = mapper.map(p)
+        if (target.systemIndex <= 1) return target.systemIndex
+        return (target.systemIndex downTo 1).firstOrNull { curve.curve.dbAt(it) <= target.targetDb } ?: 1
+    }
+
+    private fun effectActive() = effect != null // only the global effect is there at once; per-app effects arrive later
 
     fun state(): EngineState = EngineState(
         percent = percent,
@@ -224,6 +240,10 @@ class VolumeEngine(context: Context) {
     private fun scheduleRecheck() {
         handler.removeCallbacks(recheckRunnable)
         handler.postDelayed(recheckRunnable, 700)
+    }
+
+    private companion object {
+        const val MAX_SESSIONS = 32
     }
 
     private fun notifyListeners() {
