@@ -200,7 +200,7 @@ class FloatingControl(
     )
     private val scrim = View(context).apply {
         setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) closePanel()
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) { closePanel(); removeScrim() } // never stays behind
             true // swallow the whole tap
         }
     }
@@ -265,7 +265,7 @@ class FloatingControl(
         handler.removeCallbacksAndMessages(null)
         if (bubbleAdded) runCatching { wm.removeView(bubble) }
         if (panelAdded) runCatching { wm.removeView(panel) }
-        if (scrimAdded) runCatching { wm.removeView(scrim) }
+        removeScrim()
         hideTrash()
         bubbleAdded = false
         panelAdded = false
@@ -289,7 +289,11 @@ class FloatingControl(
     /** 90% of the screen width, at most 560 dp (landscape, tablets). Measured again each time. */
     private fun panelWidth() = minOf((context.resources.displayMetrics.widthPixels * 0.9f).toInt(), dp(560))
 
+    private val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
+
     fun showPanel() {
+        // Never on the lock screen: the touch-catching layer would block the unlock swipe.
+        if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
             panelParams.width = panelWidth() // the screen may have turned since last time
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
@@ -298,9 +302,11 @@ class FloatingControl(
             dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
             dimLabel.text = "${dimSeek.progress}%"
             // Scrim first, so the bar lies on top of it. The bubble stays visible; tapping it closes the bar.
-            scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
+            if (!scrimAdded) scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
             panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
             panelVisible = panelAdded
+            // Never leave the touch-catching layer behind without the bar on top of it.
+            if (!panelAdded) { removeScrim(); return }
         }
         scheduleHide()
     }
@@ -308,14 +314,18 @@ class FloatingControl(
     /** Closes the slider bar if it is open (the bubble stays). */
     fun closePanel() {
         handler.removeCallbacks(hideRunnable)
-        if (panelAdded) hidePanel()
+        if (panelAdded || scrimAdded) hidePanel()
+    }
+
+    private fun removeScrim() {
+        if (scrimAdded || scrim.isAttachedToWindow) runCatching { wm.removeViewImmediate(scrim) }
+        scrimAdded = false
     }
 
     private fun hidePanel() {
         if (panelAdded) runCatching { wm.removeView(panel) }
-        if (scrimAdded) runCatching { wm.removeView(scrim) }
+        removeScrim()
         panelAdded = false
-        scrimAdded = false
         panelVisible = false
         if (!showBubble) onClosed()
     }
