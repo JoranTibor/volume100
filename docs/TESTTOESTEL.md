@@ -18,9 +18,15 @@ terugmelden wat je zag. Je hebt geen programmeerkennis nodig. Reken op ongeveer 
 
 ## Deel 1: de app op je telefoon zetten
 
-### Stap 1. APK downloaden (op je computer)
+### Stap 1. APK downloaden
 
 Een **APK** is het installatiebestand van een Android-app, zoals een `.exe` op Windows.
+
+De makkelijkste weg: open op de telefoon
+**https://github.com/JoranTibor/volume100/releases/latest/download/Volume100-test.apk**.
+Dat is altijd de nieuwste testversie. Ga dan direct door naar stap 3.
+
+Een build die (nog) geen testversie is, haal je zo op je computer:
 
 1. Open [Actions van volume100](https://github.com/JoranTibor/volume100/actions) en log in als dat gevraagd wordt.
 2. Klik op de bovenste regel met een **groen vinkje**. Dat is de nieuwste geslaagde build.
@@ -29,7 +35,7 @@ Een **APK** is het installatiebestand van een Android-app, zoals een `.exe` op W
 
 > Een rood kruisje betekent dat die build mislukt is. Neem dan de bovenste regel mét groen vinkje.
 
-### Stap 2. APK naar de telefoon
+### Stap 2. APK naar de telefoon (alleen bij een build van je computer)
 
 Kies wat het makkelijkst is:
 
@@ -39,7 +45,7 @@ Kies wat het makkelijkst is:
 
 ### Stap 3. Installeren
 
-1. Open op de telefoon de app **Bestanden** en tik op `app-github-debug.apk`.
+1. Tik op de download (of open de app **Bestanden** en tik op het APK-bestand).
 2. Android zegt dat installeren uit deze bron niet is toegestaan. Tik op **Instellingen** en zet
    **Toestaan van deze bron** aan. Ga terug.
 3. Tik op **Installeren**.
@@ -48,7 +54,7 @@ Kies wat het makkelijkst is:
 
 Een **nieuwere versie** installeer je op dezelfde manier: hij komt gewoon over de oude heen.
 (Lukt dat niet en zegt Android "app niet geïnstalleerd", verwijder de oude dan eerst. Dat geldt
-alleen voor de allereerste build van 8 december.)
+alleen voor versies van vóór de nieuwe testsleutel van 8 december.)
 
 ---
 
@@ -57,8 +63,11 @@ alleen voor de allereerste build van 8 december.)
 ### Voorbereiding
 
 - Zet het volume met de gewone knoppen op ongeveer de helft.
-- Open **Volume100**. Je ziet een groot percentage, een schuif, knoppen **−1%** en **+1%**, een knop
-  **Testtoon afspelen** en een kaart **Toestelcheck**.
+- Open **Volume100**. Bovenaan zie je een groot percentage, een schuif, knoppen **−** en **+**
+  (elk 1%) en een knop **Testtoon afspelen**. Daaronder staan kaarten die je met één tik open- en
+  dichtklapt. De toestelcheck staat onderaan in de kaart **Geavanceerd en toestelcheck**.
+- Opent het app-icoon alleen een balk bovenin? Tik dan nog een keer op het icoon (of op ⚙ in de
+  balk) voor de app zelf.
 - Gebruik voor de luistertests de **testtoon**: een rustige pieptoon die altijd even hard is. Muziek
   wordt vanzelf harder en zachter, dan hoor je de verschillen slecht.
 
@@ -66,11 +75,11 @@ alleen voor de allereerste build van 8 december.)
 
 | Regel | Betekenis | Goed als |
 | --- | --- | --- |
-| `Steps: 15` | Aantal volumestappen van Android voor media | Een getal, meestal 15 |
-| `Curve: measured` | De telefoon vertelt zelf hoe hard elke stap is | `measured`. `estimated` is ook bruikbaar, maar minder precies |
-| `Effect: DynamicsProcessing` | Het digitale volume-effect | `DynamicsProcessing` is het beste; `Equalizer` is de reserve |
-| `Control: true` | Ons effect heeft de controle | `true` |
-| `Now: step 8 -0.6 dB` | Huidige systeemstap plus extra demping | Wisselt mee met de schuif |
+| `Phone` | Telefoonmodel en Android-versie | |
+| `Output` | Waar het geluid nu heen gaat (speaker, koptelefoon, Bluetooth) | Wisselt mee als je iets aansluit |
+| `Steps: 15 · curve measured` | Aantal volumestappen van Android voor media, en of de telefoon zelf vertelt hoe hard elke stap is | Een getal (meestal 15) en `measured`. `estimated` is ook bruikbaar, maar minder precies |
+| `Effect: DynamicsProcessing · control yes` | Het digitale volume-effect, en of ons effect de controle heeft | `DynamicsProcessing` is het beste, `Equalizer` is de reserve; `control yes` |
+| `Now: step 8 · -0.6 dB` | Huidige systeemstap plus extra demping | Wisselt mee met de schuif |
 
 ### De tests
 
@@ -80,10 +89,10 @@ Noteer per test **Goed**, **Fout** of **Twijfel**, met een korte opmerking.
 | --- | --- | --- | --- |
 | 1 | Toestelcheck | Tik op **Toestelcheck kopiëren** en plak de tekst in een notitie | Lange tekst met toestel, stappen en een lijst dB-waarden |
 | 2 | Testtoon | Tik **Testtoon afspelen** | Rustige pieptoon. Stoppen werkt, en de toon stopt als je de app verlaat |
-| 3 | Elke stap iets harder (speaker) | Testtoon aan, zet de schuif op 0%, druk 20 keer op **+1%**, daarna door tot 100% (de schuif mag ook) | Bij elke druk een héél klein beetje harder. Geen tik, plop of plotselinge sprong |
+| 3 | Elke stap iets harder (speaker) | Testtoon aan, zet de schuif op 0%, druk 20 keer op **+**, daarna door tot 100% (de schuif mag ook) | Bij elke druk een héél klein beetje harder. Geen tik, plop of plotselinge sprong |
 | 4 | Zachter dan normaal kan | Zet met de gewone knoppen het volume op de laagste stand (net niet uit) en luister. Ga dan in de app naar **1%** | 1% is duidelijk zachter dan de laagste gewone stand |
 | 5 | App volgt de knoppen | App open, druk op de gewone volumeknop omhoog | Percentage in de app springt mee (bijv. naar 13%, 20%, 26% ...) |
-| 6 | Effect blijft de baas | Zet in Instellingen > Geluid **Dolby Atmos** (of Moto Audio) aan en weer uit. Ga terug naar de app | `Control: true`, geen rode waarschuwing. Zie je die toch, noteer het: dat is nuttige informatie |
+| 6 | Effect blijft de baas | Zet in Instellingen > Geluid **Dolby Atmos** (of Moto Audio) aan en weer uit. Ga terug naar de app | `control yes`, geen rode waarschuwing. Zie je die toch, noteer het: dat is nuttige informatie |
 | 7 | Koptelefoon met draad / USB-C | Sluit aan, open de app opnieuw, herhaal test 3 en 4 | Zelfde gedrag. `Curve` kan andere waarden tonen, dat is normaal |
 | 8 | Bluetooth | Verbind een Bluetooth-oortje, open de app opnieuw, herhaal test 3 | Werkt het, of springt het volume per stap? Bij Bluetooth is dit een bekend zwak punt |
 | 9 | Echte muziek | Speel iets af in Spotify of YouTube, regel het volume in de app | Fijne stappen ook bij muziek |
@@ -96,9 +105,9 @@ of de app meldingen mag sturen: kies **Toestaan**.
 
 | # | Test | Hoe | Wat je verwacht |
 | --- | --- | --- | --- |
-| 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%**, **+1%**, **Schuif**. De knoppen werken ook terwijl je in een andere app zit |
-| 12 | Zwevende knop | Zet **Zwevende knop** aan. Android opent "Weergeven boven andere apps": zet Volume100 aan en ga terug | Ronde groene knop met het percentage, ook boven YouTube/Spotify |
-| 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; de schuif verdwijnt bij een tik ernaast of na 8 seconden |
+| 11 | Melding | Veeg omlaag | Melding "Media 37%" met knoppen **−1%** en **+1%**. De knoppen werken ook terwijl je in een andere app zit |
+| 12 | Zwevende knop | Zet **Zwevende knop** aan. Android opent "Weergeven boven andere apps": zet Volume100 aan en ga terug | Ronde knop met het percentage, ook boven YouTube/Spotify |
+| 13 | Knop bedienen | Tik op de ronde knop | Schuif met − en + verschijnt; vasthouden op − of + blijft doorstappen; de schuif verdwijnt bij een tik ernaast, een tik op de ronde knop of na 8 seconden |
 | 14 | Knop verplaatsen | Sleep de ronde knop | Hij blijft waar je hem loslaat, ook na het herstarten van de app |
 | 15 | Snelmenu-tegel | Veeg 2x omlaag, potlood, sleep **Volume** naar je tegels. Tik erop | Tegel toont het percentage; tikken opent de schuif bovenin |
 | 16 | Achtergrond | Zet 3%, veeg de app weg uit "recente apps", wacht 1 minuut | Blijft 3%. (In fase 1 kon het hier harder worden) |
@@ -123,7 +132,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 30 | Geavanceerd dimmen | Kaart Schermdimmer: zet **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord** | Statusbalk en meldingen worden ook gedimd; schuif gaat tot 95% |
 | 31 | Schema | Zet **Op vaste tijden** aan, kies Van = over 2 minuten, Tot = over 4 minuten | Dimmer gaat vanzelf aan en weer uit |
 | 32 | Timer | Timer: **Uit na**, 2 minuten, **Start** (dimmer aan) | Melding toont "uit om ..", na 2 minuten gaat de dimmer uit |
-| 33 | Slaaptimer | Muziek aan (Spotify/YouTube). Kaart **Slaaptimer**: tik 15, zet het getal op 1, uitfaden 30 s, **Start** | Melding "Slaaptimer: 1 min" met +5 / +15 / Stop. Na 30 s wordt het geluid in kleine stapjes zachter, na 1 min pauzeert de muziek |
+| 33 | Slaaptimer | Muziek aan (Spotify/YouTube). Kaart **Slaaptimer**: zet het getal op 1, uitfaden 30 s, **Start** | Melding "Slaaptimer: 1 min" met +5 / +15 / Stop. Na 30 s wordt het geluid in kleine stapjes zachter, na 1 min pauzeert de muziek |
 | 34 | Volume terug | Druk daarna weer op play | Muziek speelt op het volume van vóór de timer (niet stil) |
 | 35 | Verlengen | Start opnieuw 1 minuut, tik tijdens het uitfaden op **+5 min** in de melding | Volume springt meteen terug, eindtijd 5 minuten later |
 | 36 | Knop vasthouden | Houd de echte volume-omhoog-knop 2 seconden vast (knoppen aan, stap 2%). Daarna hetzelfde met − en + in de app | Volume blijft stijgen zolang je vasthoudt en stopt meteen bij loslaten

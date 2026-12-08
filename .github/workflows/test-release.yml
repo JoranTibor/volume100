@@ -61,7 +61,15 @@ jobs:
             # The first "## " section of docs/WIJZIGINGEN.md (without its heading line).
             awk '/^## /{n++; if (n==2) exit; next} n==1' docs/WIJZIGINGEN.md
             echo
-            echo "Ondertekend met de Volume100-testsleutel:"
+            echo "---"
+            echo
+            echo "**English:** test version of Volume100, not from the Play Store. How to install and test: see the [guide for testers](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs/en/TESTERS.md)."
+            echo
+            echo "### What's new"
+            # Same section from the English changelog.
+            awk '/^## /{n++; if (n==2) exit; next} n==1' docs/en/CHANGELOG.md
+            echo
+            echo "Ondertekend met de Volume100-testsleutel (signed with the Volume100 test key):"
             echo '```'
             cat signer.txt
             echo '```'
