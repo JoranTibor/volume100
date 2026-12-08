@@ -93,7 +93,7 @@ class FloatingControl(
         textSize = 15f
         gravity = Gravity.CENTER
         setTextColor(onAccent)
-        contentDescription = "Volume"
+        contentDescription = context.getString(app.volume100.R.string.a11y_volume)
     }
 
     private var dockSide = prefs.dockSide // 0 = free, -1 = left edge, 1 = right edge
@@ -103,7 +103,7 @@ class FloatingControl(
 
     // Fixed width (most of the screen) so the slider, buttons and percentage always fit on one line.
     private val panelParams = overlayParams().apply {
-        width = (context.resources.displayMetrics.widthPixels * 0.9f).toInt()
+        width = panelWidth()
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         y = dp(56)
     }
@@ -176,7 +176,7 @@ class FloatingControl(
     private val dimLabel = valueLabel()
 
     /** Opens the full app (settings). */
-    private val settingsButton = roundButton("⚙", 20f, "Settings").apply {
+    private val settingsButton = roundButton("⚙", 20f, context.getString(app.volume100.R.string.a11y_settings)).apply {
         setOnClickListener {
             hidePanel()
             context.startActivity(
@@ -207,7 +207,7 @@ class FloatingControl(
     private var scrimAdded = false
     private val hideRunnable = Runnable { hidePanel() }
 
-    private val dimButton = roundButton("☾", 20f, "Dimmer").apply {
+    private val dimButton = roundButton("☾", 20f, context.getString(app.volume100.R.string.dim_title)).apply {
         setOnClickListener {
             performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             VolumeService.start(context, if (dimmer.isShowing) VolumeService.ACTION_DIM_OFF else VolumeService.ACTION_DIM_ON)
@@ -286,8 +286,12 @@ class FloatingControl(
         seek.progress = percent
     }
 
+    /** 90% of the screen width, at most 560 dp (landscape, tablets). Measured again each time. */
+    private fun panelWidth() = minOf((context.resources.displayMetrics.widthPixels * 0.9f).toInt(), dp(560))
+
     fun showPanel() {
         if (!panelAdded) {
+            panelParams.width = panelWidth() // the screen may have turned since last time
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
             styleDimButton()
             dimSeek.max = dimmer.maxDimPercent
@@ -439,6 +443,7 @@ class FloatingControl(
         textSize = 22f
         gravity = Gravity.CENTER
         includeFontPadding = false
+        contentDescription = context.getString(app.volume100.R.string.a11y_remove_bubble)
     }
     private val trashParams = overlayParams().apply {
         width = trashSize

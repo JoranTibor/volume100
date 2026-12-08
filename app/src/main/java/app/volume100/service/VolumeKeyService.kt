@@ -83,6 +83,7 @@ class VolumeKeyService : AccessibilityService() {
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         stopHold()
+        handler.removeCallbacks(showPanel)
         dimmer.accessibilityContext = null
         return super.onUnbind(intent)
     }

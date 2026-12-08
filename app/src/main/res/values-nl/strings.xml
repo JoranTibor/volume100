@@ -92,4 +92,7 @@
     <string name="more_info">Meer uitleg</string>
     <string name="less_info">Minder uitleg</string>
     <string name="bubble_removed">Zwevende knop uit. Zet hem weer aan in de app.</string>
+    <string name="a11y_volume">Volume</string>
+    <string name="a11y_settings">Instellingen</string>
+    <string name="a11y_remove_bubble">Hier loslaten om de zwevende knop te sluiten</string>
 </resources>
