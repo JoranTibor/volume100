@@ -100,5 +100,10 @@
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"
                 tools:node="remove" />
         </provider>
+        <!-- Compose tooling adds this screen to debug builds for Android Studio previews. It is
+             exported without protection (any app could open it) and we don't need it on the phone. -->
+        <activity
+            android:name="androidx.compose.ui.tooling.PreviewActivity"
+            tools:node="remove" />
     </application>
 </manifest>

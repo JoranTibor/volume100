@@ -145,7 +145,6 @@ def check_accessibility():
 
 if __name__ == "__main__":
     AAPT2, APK, privacy_dir = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-    check_permissions(set(read_list(privacy_dir / "allowed-permissions.txt")))
     variant = sys.argv[4] if len(sys.argv) > 4 else "debug"
     exported = set()
     for line in read_list(privacy_dir / "allowed-exported.txt"):
@@ -154,6 +153,7 @@ if __name__ == "__main__":
             continue
         exported.add(parts[0])
     print(f"Checking {APK} ({variant})")
+    check_permissions(set(read_list(privacy_dir / "allowed-permissions.txt")))
     check_manifest(exported)
     check_accessibility()
     if errors:
