@@ -26,32 +26,49 @@ jobs:
       - name: Unit tests (percent math)
         run: ./gradlew :core:test
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Build debug APKs (github + play)
+        run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug
 
       # Built only to check it: a release build must not contain the debug-only test hooks.
-      - name: Build release APK (unsigned, for the check only)
-        run: ./gradlew :app:assembleRelease
+      - name: Build release APKs (unsigned, for the check only)
+        run: ./gradlew :app:assembleGithubRelease :app:assemblePlayRelease
 
       # Privacy guard 1: only libraries from known publishers (no analytics, ads, crash reporters).
       - name: Check which libraries are in the app
         run: |
-          ./gradlew -q :app:dependencies --no-configuration-cache --configuration debugRuntimeClasspath > deps-debug.txt
-          ./gradlew -q :app:dependencies --no-configuration-cache --configuration releaseRuntimeClasspath > deps-release.txt
+          for V in githubDebug githubRelease playDebug playRelease; do
+            ./gradlew -q :app:dependencies --no-configuration-cache --configuration ${V}RuntimeClasspath > deps-$V.txt
+          done
           python3 -I .github/scripts/check_dependency_groups.py \
-            .github/privacy/allowed-dependency-groups.txt deps-debug.txt deps-release.txt
+            .github/privacy/allowed-dependency-groups.txt deps-*.txt
 
       # Privacy guard 2: the APK may only ask for the agreed permissions (so never INTERNET), only the
       # agreed parts may be started by other apps, and the accessibility service may only filter keys.
       - name: Check permissions, exported parts and accessibility scope
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-          python3 -I .github/scripts/check_apk_privacy.py \
-            "$AAPT2" app/build/outputs/apk/debug/app-debug.apk .github/privacy debug
-          python3 -I .github/scripts/check_apk_privacy.py \
-            "$AAPT2" "$(ls app/build/outputs/apk/release/*.apk | head -1)" .github/privacy release
+          for FLAVOR in github play; do
+            python3 -I .github/scripts/check_apk_privacy.py \
+              "$AAPT2" app/build/outputs/apk/$FLAVOR/debug/app-$FLAVOR-debug.apk .github/privacy debug
+            python3 -I .github/scripts/check_apk_privacy.py \
+              "$AAPT2" "$(ls app/build/outputs/apk/$FLAVOR/release/*.apk | head -1)" .github/privacy release
+          done
+
+      # Google Play policy: the Play build must not contain the donation link.
+      - name: Check that the Play APKs have no donation link
+        run: |
+          for APK in app/build/outputs/apk/play/debug/app-play-debug.apk app/build/outputs/apk/play/release/*.apk; do
+            rm -rf play-apk && mkdir -p play-apk && unzip -q -o "$APK" -d play-apk
+            if grep -rail "ko-fi" play-apk; then
+              echo "::error::Donation link found in $APK"; exit 1
+            fi
+          done
+          echo "OK: no donation link in the Play builds"
+          # Sanity check that this search works: the GitHub build must contain the link.
+          mkdir -p github-apk && unzip -q -o app/build/outputs/apk/github/debug/app-github-debug.apk -d github-apk
+          grep -rqa "ko-fi" github-apk || { echo "::error::Search found no link in the GitHub build either"; exit 1; }
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: volume100-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/github/debug/app-github-debug.apk

@@ -35,12 +35,14 @@ jobs:
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "UPLOAD_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed bundle
+      # The "play" flavor: identical to the GitHub version but without the donation link,
+      # because Google Play only allows donations through its own billing.
+      - name: Build signed bundle (Play version)
         env:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleRelease
+        run: ./gradlew :app:bundlePlayRelease
 
       - name: Remove key from runner
         if: always()
@@ -49,4 +51,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: volume100-release-aab
-          path: app/build/outputs/bundle/release/*.aab
+          path: app/build/outputs/bundle/playRelease/*.aab

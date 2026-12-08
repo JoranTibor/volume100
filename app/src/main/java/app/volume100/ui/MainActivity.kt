@@ -319,6 +319,7 @@ private fun VolumeScreen(
                 OutlinedButton(onClick = onCopy) { Text(stringResource(R.string.copy_diagnostics)) }
             }
         }
+        SupportCard()
         Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall)
         Text("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodySmall)
     }

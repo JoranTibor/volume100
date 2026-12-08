@@ -52,6 +52,21 @@ android {
         }
     }
 
+    // Two versions of the app that differ only in the optional donation card:
+    //  - github: GitHub releases / F-Droid / test builds. Shows the Ko-fi card (src/github).
+    //  - play:   Google Play. No donation link at all (src/play), because Play only allows
+    //            donations through its own billing or to registered charities.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "store"
+        }
+    }
+
     buildFeatures { compose = true }
 
     // F-Droid / reproducible builds: no Google-encrypted dependency metadata in the APK.
