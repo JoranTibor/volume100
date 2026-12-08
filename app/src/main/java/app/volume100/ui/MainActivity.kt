@@ -163,6 +163,7 @@ class MainActivity : ComponentActivity() {
         val am = getSystemService(AudioManager::class.java)
         val c = s.curve
         return buildString {
+            appendLine("Volume100 ${app.volume100.BuildConfigInfo.versionName(this@MainActivity)}")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
             appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Media steps: min ${am.getStreamMinVolume(AudioManager.STREAM_MUSIC)}, max ${c.curve.maxIndex}")
@@ -244,6 +245,7 @@ private fun VolumeScreen(
             }
         }
         Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall)
+        Text("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodySmall)
     }
 }
 

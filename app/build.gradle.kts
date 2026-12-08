@@ -16,8 +16,10 @@ android {
         applicationId = "app.volume100" // working name, change before the first release
         minSdk = 28   // DynamicsProcessing and AudioManager.getStreamVolumeDb need API 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Every GitHub Actions build gets its own number, so you can see which build is on the phone.
+        val build = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "0.2.0 (build $build)"
     }
 
     // Fixed debug key, committed on purpose: every test build is signed the same way, so a new
