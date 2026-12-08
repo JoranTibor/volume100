@@ -126,6 +126,7 @@ of de app meldingen mag sturen: kies **Toestaan**.
 | 33 | Slaaptimer | Muziek aan (Spotify/YouTube). Kaart **Slaaptimer**: tik 15, zet het getal op 1, uitfaden 30 s, **Start** | Melding "Slaaptimer: 1 min" met +5 / +15 / Stop. Na 30 s wordt het geluid in kleine stapjes zachter, na 1 min pauzeert de muziek |
 | 34 | Volume terug | Druk daarna weer op play | Muziek speelt op het volume van vóór de timer (niet stil) |
 | 35 | Verlengen | Start opnieuw 1 minuut, tik tijdens het uitfaden op **+5 min** in de melding | Volume springt meteen terug, eindtijd 5 minuten later |
+| 36 | Knop vasthouden | Houd de echte volume-omhoog-knop 2 seconden vast (knoppen aan, stap 2%). Daarna hetzelfde met − en + in de app | Volume blijft stijgen zolang je vasthoudt en stopt meteen bij loslaten
 
 ### Terugmelden
 

@@ -24,6 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -597,15 +603,41 @@ private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
     )
 }
 
-/** Round button with a centred, large symbol. */
+/** Round button with a centred, large symbol. Tap = one step; hold = keeps stepping until released. */
 @Composable
 private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
-    androidx.compose.material3.FilledTonalIconButton(
-        onClick = onClick,
+    val current = androidx.compose.runtime.rememberUpdatedState(onClick)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.foundation.layout.Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(52.dp)
-            .semantics { contentDescription = description },
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .semantics { contentDescription = description; role = androidx.compose.ui.semantics.Role.Button }
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    current.value()
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    val repeat = scope.launch {
+                        kotlinx.coroutines.delay(400)
+                        while (true) {
+                            current.value()
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            kotlinx.coroutines.delay(90)
+                        }
+                    }
+                    tryAwaitRelease()
+                    repeat.cancel()
+                })
+            },
     ) {
-        Text(symbol, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(
+            symbol,
+            fontSize = 26.sp,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
 }

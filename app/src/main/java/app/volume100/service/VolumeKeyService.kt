@@ -10,6 +10,9 @@ package app.volume100.service
 import android.accessibilityservice.AccessibilityService
 import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -34,6 +37,31 @@ class VolumeKeyService : AccessibilityService() {
     private val dimmer by lazy { (application as Volume100App).dimmer }
     private val prefs by lazy { Prefs(this) }
     private var vibrator: Vibrator? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    // Holding a button keeps stepping until it is released. Android repeats held keys only after
+    // the accessibility filter, so we never see those repeats and do the repeating ourselves.
+    private var holdDelta = 0
+    private var holdSteps = 0
+    private var holdStartedAt = 0L
+    private val holdRepeat = object : Runnable {
+        override fun run() {
+            if (holdDelta == 0) return
+            holdSteps++
+            val size = prefs.keyStep * if (holdSteps > 15) 2 else 1 // faster after a while
+            engine.step(holdDelta * size)
+            tick()
+            val atEnd = engine.percent <= 0 || engine.percent >= 100
+            // Safety net in case the release never arrives: stop at 0/100% or after 15 s.
+            if (atEnd || SystemClock.uptimeMillis() - holdStartedAt > 15_000L) stopHold()
+            else handler.postDelayed(this, REPEAT_MS)
+        }
+    }
+
+    private fun stopHold() {
+        holdDelta = 0
+        handler.removeCallbacks(holdRepeat)
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -50,6 +78,7 @@ class VolumeKeyService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
+        stopHold()
         dimmer.accessibilityContext = null
         return super.onUnbind(intent)
     }
@@ -65,18 +94,23 @@ class VolumeKeyService : AccessibilityService() {
             KeyEvent.KEYCODE_VOLUME_DOWN -> -1
             else -> return false
         }
+        // A release always ends a hold, even if the buttons were switched off meanwhile.
+        if (event.action == KeyEvent.ACTION_UP && holdDelta != 0) { stopHold(); return true }
         if (!prefs.keysWanted || !isMediaContext()) return false
 
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            // Held button: Android repeats ACTION_DOWN; speed up after a while.
-            val size = prefs.keyStep * if (event.repeatCount > 15) 2 else 1
-            if (event.repeatCount == 0) {
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
                 engine.start()
                 // Show our slider instead of the system volume popup (if the floating control is allowed).
                 if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
-            }
-            engine.step(delta * size)
-            tick()
+                engine.step(delta * prefs.keyStep)
+                tick()
+                stopHold()
+                holdDelta = delta
+                holdSteps = 0
+                holdStartedAt = SystemClock.uptimeMillis()
+                handler.postDelayed(holdRepeat, FIRST_REPEAT_MS)
+            } // repeats (if a device sends them) are ignored: holdRepeat does the repeating
         }
         return true // consumed: the system volume popup does not appear
     }
@@ -96,5 +130,10 @@ class VolumeKeyService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
-    override fun onInterrupt() = Unit
+    override fun onInterrupt() = stopHold()
+
+    private companion object {
+        const val FIRST_REPEAT_MS = 400L
+        const val REPEAT_MS = 90L
+    }
 }
