@@ -56,8 +56,9 @@ rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.
 
 ## 3. Terugmelden
 
-Stuur een berichtje aan degene die je de link gaf, of meld het op GitHub
-(https://github.com/JoranTibor/volume100/issues, als je een account hebt), met:
+Stuur een berichtje aan degene die je de link gaf, of meld het op GitHub als je een account hebt:
+https://github.com/JoranTibor/volume100/issues/new/choose en kies **Testverslag**. Dat formulier
+vraagt precies het onderstaande. Let op: wat je daar zet is openbaar. Graag:
 
 - je telefoonmerk en model (bijvoorbeeld Samsung Galaxy A54);
 - welke stappen goed gingen en wat raar deed, bijvoorbeeld: `1 goed, 3 goed, 6 knopje bleef hangen`;

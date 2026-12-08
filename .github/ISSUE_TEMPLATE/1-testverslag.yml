@@ -1,0 +1,37 @@
+name: "Testverslag / Test report"
+description: "Je hebt een testversie geprobeerd / You tried a test version"
+title: "[Test] "
+labels: ["testverslag", "nieuw"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bedankt voor het testen! / Thanks for testing!
+        ⚠️ Dit bericht is openbaar: zet er geen persoonlijke gegevens in.
+        ⚠️ This report is public: please don't include personal data.
+  - type: input
+    id: phone
+    attributes:
+      label: "Telefoon (merk en model) / Phone (brand and model)"
+      placeholder: "Samsung Galaxy A54"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: "Testversie / Test build"
+      description: "Staat onderaan in de app of in de naam van de release / Shown at the bottom of the app or in the release name"
+      placeholder: "build 11"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Welke stappen gingen goed, wat deed raar? / Which steps went well, what behaved oddly?"
+      placeholder: "1 goed, 3 goed, 6 knopje bleef hangen / 1 ok, 3 ok, 6 button got stuck"
+    validations:
+      required: true
+  - type: textarea
+    id: devicecheck
+    attributes:
+      label: "Toestelcheck (optioneel) / Device check (optional)"
+      description: "Plak hier de tekst van 'Toestelcheck kopiëren'. Alleen telefoonmodel en geluidswaarden. / Paste the text from 'Copy device check'. Only phone model and sound values."
+      render: text
