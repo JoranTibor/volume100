@@ -41,7 +41,8 @@ fun SleepCard(s: SleepUi) {
     SectionCard(
         symbol = "zᶻ",
         title = stringResource(R.string.sleep_title),
-        status = if (running) stringResource(R.string.sleep_notification_text, s.clock(s.endsAt)) else null,
+        status = if (running) stringResource(R.string.sleep_notification_text, s.clock(s.endsAt))
+        else stringResource(R.string.sleep_status_off, s.minutes),
         active = running,
     ) {
         run {

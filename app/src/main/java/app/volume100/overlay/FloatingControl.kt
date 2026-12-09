@@ -28,6 +28,7 @@ import app.volume100.Volume100App
 import app.volume100.audio.VolumeEngine
 import app.volume100.service.VolumeService
 import app.volume100.settings.Prefs
+import app.volume100.settings.StepHaptics
 import kotlin.math.abs
 
 /**
@@ -70,8 +71,12 @@ class FloatingControl(
     private val panelFill = (sys(android.R.color.system_neutral1_900, 0xFF1C1B1F) and 0x00FFFFFF) or 0xFF000000.toInt()
 
     private val bubbleSize = dp(56)
-    private val handleW = dp(14)
+    // The edge handle looks 14 dp thin; with "large touch targets" its touch area is 48 dp wide.
+    private val handleLook = dp(14)
+    private val handleW = if (prefs.largeTargets) dp(48) else handleLook
     private val handleH = dp(72)
+    /** Round buttons on the bar: 48 dp (Android's minimum touch target) or the older 44 dp. */
+    private val btn = if (prefs.largeTargets) 48 else 44
 
     private fun overlayParams() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -108,7 +113,7 @@ class FloatingControl(
         y = dp(56)
     }
 
-    // Fixed grid, the same for both rows: [button 44][slider][button 44][value 56][button 44].
+    // Fixed grid, the same for both rows: [button][slider][button][value 56][button] (buttons 48 or 44 dp).
     private fun valueLabel() = TextView(context).apply {
         textSize = 17f
         setTextColor(0xFFFFFFFF.toInt())
@@ -135,11 +140,17 @@ class FloatingControl(
         includeFontPadding = false // keeps the symbol optically centred in the circle
         setTextColor(buttonText)
         background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(buttonFill) }
-        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(4), 0, dp(4), 0) }
+        layoutParams = LinearLayout.LayoutParams(dp(btn), dp(btn)).apply { setMargins(dp(4), 0, dp(4), 0) }
         contentDescription = description
     }
 
-    private val label = valueLabel()
+    private val label = valueLabel().apply {
+        if (prefs.tapToMute) {
+            isClickable = true
+            setOnClickListener { toggleMute() }
+            contentDescription = context.getString(app.volume100.R.string.a11y_mute)
+        }
+    }
 
     private val seek = slider().apply { max = 100 }
 
@@ -225,9 +236,9 @@ class FloatingControl(
         // Same columns as the volume row: [moon][slider][  ][value][  ] under [-][slider][+][value][gear]
         dimRow.addView(dimButton)
         dimRow.addView(dimSeek)
-        dimRow.addView(spacer(44))
+        dimRow.addView(spacer(btn))
         dimRow.addView(dimLabel)
-        dimRow.addView(spacer(44))
+        dimRow.addView(spacer(btn))
         panel.addView(volumeRow)
         panel.addView(divider)
         panel.addView(dimRow)
@@ -246,13 +257,30 @@ class FloatingControl(
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                s?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 engine.setPercent(progress)
+                s?.let { StepHaptics.step(it, prefs, progress) }
             }
             override fun onStartTrackingTouch(s: SeekBar?) = handler.removeCallbacks(hideRunnable)
             override fun onStopTrackingTouch(s: SeekBar?) = scheduleHide()
         })
         setupBubbleTouch()
+        setupBubbleActions()
+    }
+
+    /**
+     * Dragging must never be the only way (WCAG 2.5.7, Android accessibility): TalkBack users get
+     * these actions in the actions menu of the bubble instead.
+     */
+    private fun setupBubbleActions() {
+        fun action(res: Int, run: () -> Unit) {
+            androidx.core.view.ViewCompat.addAccessibilityAction(bubble, context.getString(res)) { _, _ -> run(); true }
+        }
+        action(app.volume100.R.string.a11y_open_bar) { showPanel() }
+        action(app.volume100.R.string.a11y_to_edge) {
+            if (dockSide == 0) dock(if (bubbleParams.x + bubbleSize / 2 < screenW / 2) -1 else 1)
+        }
+        action(app.volume100.R.string.a11y_from_edge) { if (dockSide != 0) undock() }
+        action(app.volume100.R.string.a11y_remove_bubble_action) { dismissBubble() }
     }
 
     fun add() {
@@ -281,9 +309,26 @@ class FloatingControl(
     }
 
     fun update(percent: Int) {
+        if (percent > 0 && prefs.mutedFrom >= 0) prefs.mutedFrom = -1 // volume changed another way
+        val muted = percent == 0 && prefs.mutedFrom > 0
         bubble.text = if (dockSide == 0) "$percent%" else ""
-        label.text = "$percent%"
+        label.text = if (muted) "🔇" else "$percent%"
         seek.progress = percent
+    }
+
+    /** Tap on the percentage: mute; tap again: back to where it was (like Android's own panel). */
+    private fun toggleMute() {
+        val back = prefs.mutedFrom
+        if (engine.percent == 0 && back > 0) {
+            prefs.mutedFrom = -1
+            engine.setPercent(back)
+        } else if (engine.percent > 0) {
+            prefs.mutedFrom = engine.percent
+            engine.setPercent(0)
+        }
+        label.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        update(engine.percent)
+        scheduleHide()
     }
 
     /** 90% of the screen width, at most 560 dp (landscape, tablets). Measured again each time. */
@@ -291,11 +336,44 @@ class FloatingControl(
 
     private val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
 
+    /** Where the bar goes: top (like Android's own popup), bottom, or right next to the bubble. */
+    private fun placePanel() {
+        val dm = context.resources.displayMetrics
+        when {
+            prefs.barPosition == Prefs.BAR_BOTTOM -> {
+                // Above the gesture bar and the ✕ drop target.
+                panelParams.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                panelParams.y = dp(96)
+            }
+            prefs.barPosition == Prefs.BAR_NEAR_BUBBLE && showBubble && bubbleAdded -> {
+                panel.measure(
+                    View.MeasureSpec.makeMeasureSpec(panelParams.width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                )
+                val h = panel.measuredHeight
+                val bubbleH = if (dockSide != 0) handleH else bubbleSize
+                val below = bubbleParams.y + bubbleH + dp(8)
+                val above = bubbleParams.y - h - dp(8)
+                panelParams.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                panelParams.y = when {
+                    below + h < dm.heightPixels - dp(96) -> below
+                    above > dp(24) -> above
+                    else -> dp(56)
+                }
+            }
+            else -> {
+                panelParams.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                panelParams.y = dp(56)
+            }
+        }
+    }
+
     fun showPanel() {
         // Never on the lock screen: the touch-catching layer would block the unlock swipe.
         if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
             panelParams.width = panelWidth() // the screen may have turned since last time
+            placePanel()
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
             styleDimButton()
             dimSeek.max = dimmer.maxDimPercent
@@ -334,14 +412,27 @@ class FloatingControl(
 
     private fun scheduleHide() {
         handler.removeCallbacks(hideRunnable)
-        handler.postDelayed(hideRunnable, HIDE_AFTER_MS)
+        handler.postDelayed(hideRunnable, hideDelay())
+    }
+
+    /**
+     * 8 s, or Android's "Time to take action" (Accessibility) when the user chose that option:
+     * people who need more time set it longer there, and our pop-up follows it.
+     */
+    private fun hideDelay(): Long {
+        if (!prefs.barSystemTimeout || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return HIDE_AFTER_MS
+        val a11y = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java) ?: return HIDE_AFTER_MS
+        val flags = android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS or
+            android.view.accessibility.AccessibilityManager.FLAG_CONTENT_ICONS or
+            android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT
+        return a11y.getRecommendedTimeoutMillis(HIDE_AFTER_MS.toInt(), flags).toLong().coerceAtLeast(HIDE_AFTER_MS)
     }
 
     // ---------- docking ----------
 
     private fun styleBubble() {
         val docked = dockSide != 0
-        bubble.background = GradientDrawable().apply {
+        val shape = GradientDrawable().apply {
             if (docked) {
                 cornerRadius = dp(7).toFloat()
                 setColor((accent and 0x00FFFFFF) or 0x99000000.toInt()) // see-through: present but out of the way
@@ -349,6 +440,18 @@ class FloatingControl(
                 shape = GradientDrawable.OVAL
                 setColor((accent and 0x00FFFFFF) or 0xE6000000.toInt())
             }
+        }
+        // Docked with a wide touch area: draw only the thin strip at the screen edge.
+        val extra = handleW - handleLook
+        bubble.background = when {
+            !docked || extra <= 0 -> shape
+            dockSide < 0 -> android.graphics.drawable.InsetDrawable(shape, 0, 0, extra, 0)
+            else -> android.graphics.drawable.InsetDrawable(shape, extra, 0, 0, 0)
+        }
+        // The handle sits where the Back gesture starts; ask Android to leave this strip to us.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            bubble.systemGestureExclusionRects =
+                if (docked) listOf(android.graphics.Rect(0, 0, handleW, handleH)) else emptyList()
         }
         bubble.width = if (docked) handleW else bubbleSize
         bubble.height = if (docked) handleH else bubbleSize
@@ -394,24 +497,35 @@ class FloatingControl(
         var touchX = 0f
         var touchY = 0f
         var moved = false
+        var longPressed = false
         var tracker: VelocityTracker? = null
+        // Option "undock by long press": pulling from the edge can also start Android's Back gesture.
+        val longPress = Runnable {
+            if (dockSide != 0 && !moved) {
+                longPressed = true
+                undock()
+                bubble.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            }
+        }
         bubble.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = bubbleParams.x; startY = bubbleParams.y
                     touchX = e.rawX; touchY = e.rawY
                     moved = false
+                    longPressed = false
                     tracker = VelocityTracker.obtain().also { it.addMovement(e) }
+                    if (dockSide != 0 && prefs.undockLongPress) handler.postDelayed(longPress, LONG_PRESS_MS)
                 }
                 MotionEvent.ACTION_MOVE -> {
                     tracker?.addMovement(e)
                     val dx = e.rawX - touchX
                     val dy = e.rawY - touchY
-                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) moved = true
+                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) { moved = true; handler.removeCallbacks(longPress) }
                     if (moved) {
                         if (dockSide != 0) {
-                            // Pulling a handle away from its edge brings the bubble back.
-                            if (dx * dockSide < -dp(24)) undock()
+                            // Pulling a handle away from its edge brings the bubble back (unless long press is chosen).
+                            if (!prefs.undockLongPress && dx * dockSide < -dp(24)) undock()
                             bubbleParams.y = startY + dy.toInt()
                         } else {
                             bubbleParams.x = startX + dx.toInt()
@@ -423,6 +537,7 @@ class FloatingControl(
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPress)
                     tracker?.addMovement(e)
                     tracker?.computeCurrentVelocity(1000)
                     val vx = tracker?.xVelocity ?: 0f
@@ -431,6 +546,7 @@ class FloatingControl(
                     val dropOnTrash = trashAdded && overTrash()
                     hideTrash()
                     when {
+                        longPressed -> savePosition()
                         dropOnTrash -> dismissBubble()
                         // Tapping the edge handle opens the bar but keeps the handle at the edge (pull it out to undock).
                         !moved && dockSide != 0 -> togglePanel()
@@ -526,7 +642,7 @@ class FloatingControl(
         val repeat = object : Runnable {
             override fun run() {
                 engine.step(delta)
-                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                StepHaptics.step(this@apply, prefs, engine.percent)
                 handler.postDelayed(this, REPEAT_MS)
             }
         }
@@ -535,7 +651,7 @@ class FloatingControl(
                 MotionEvent.ACTION_DOWN -> {
                     handler.removeCallbacks(hideRunnable)
                     engine.step(delta)
-                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    StepHaptics.step(v, prefs, engine.percent)
                     handler.postDelayed(repeat, FIRST_REPEAT_MS)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -556,5 +672,6 @@ class FloatingControl(
         private const val HIDE_AFTER_MS = 8_000L
         private const val FIRST_REPEAT_MS = 400L
         private const val REPEAT_MS = 90L
+        private const val LONG_PRESS_MS = 500L
     }
 }

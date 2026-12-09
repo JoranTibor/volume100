@@ -134,8 +134,14 @@ class VolumeKeyService : AccessibilityService() {
         }
     }
 
+    /** Same choice as on the bar: Off / Soft / Normal (Volume100 settings). */
     private fun tick() {
-        runCatching { vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)) }
+        val effect = when (prefs.haptics) {
+            Prefs.HAPTIC_OFF -> return
+            Prefs.HAPTIC_NORMAL -> VibrationEffect.EFFECT_CLICK
+            else -> VibrationEffect.EFFECT_TICK
+        }
+        runCatching { vibrator?.vibrate(VibrationEffect.createPredefined(effect)) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit

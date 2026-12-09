@@ -347,8 +347,11 @@ class VolumeService : Service() {
             private set
 
         /** Start from a user action (activity, tile). Returns false if Android refused. */
-        fun start(context: Context, action: String? = null): Boolean = try {
-            context.startForegroundService(Intent(context, VolumeService::class.java).setAction(action))
+        fun start(context: Context, action: String? = null, minutes: Int? = null): Boolean = try {
+            context.startForegroundService(
+                Intent(context, VolumeService::class.java).setAction(action)
+                    .apply { if (minutes != null) putExtra(EXTRA_MINUTES, minutes) },
+            )
             true
         } catch (e: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException (API 31+) extends IllegalStateException.

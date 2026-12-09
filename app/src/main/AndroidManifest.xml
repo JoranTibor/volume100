@@ -73,6 +73,21 @@
             </intent-filter>
         </service>
 
+        <!-- Second (and last) tile: the sleep timer. Google advises at most two tiles per app. -->
+        <service
+            android:name=".service.SleepTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_sleep"
+            android:label="@string/sleep_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <!-- Phase 3, optional: hardware volume buttons in fine steps. Off until the user turns it
              on in Android's accessibility settings after reading the in-app explanation. -->
         <service
