@@ -637,8 +637,8 @@ class FloatingControl(
                     val dropOnTrash = trashAdded && overTrash()
                     hideTrash()
                     when {
-                        longPressed -> savePosition()
                         dropOnTrash -> dismissBubble()
+                        longPressed -> savePosition()
                         // Tapping the edge handle opens the bar but keeps the handle at the edge (pull it out to undock).
                         !moved && dockSide != 0 -> togglePanel()
                         !moved -> togglePanel()
