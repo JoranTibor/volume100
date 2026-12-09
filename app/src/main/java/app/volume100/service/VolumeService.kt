@@ -48,6 +48,7 @@ class VolumeService : Service() {
     private val dimmer by lazy { (application as Volume100App).dimmer }
     private val prefs by lazy { Prefs(this) }
     private val handler = Handler(Looper.getMainLooper())
+    private val keepAwake by lazy { app.volume100.overlay.KeepAwake(this) }
     private var floating: FloatingControl? = null
     private var engineStarted = false
     private var lastNotified = -1
@@ -119,7 +120,7 @@ class VolumeService : Service() {
 
     /** The service may stop when nothing needs it: no volume service, no dimmer, no schedule, no timer. */
     private fun stillNeeded() =
-        prefs.serviceWanted || dimmer.isShowing || prefs.dimScheduleOn || prefs.dimTimerAt > 0L || prefs.sleepAt > 0L
+        prefs.serviceWanted || prefs.keepScreenOn || dimmer.isShowing || prefs.dimScheduleOn || prefs.dimTimerAt > 0L || prefs.sleepAt > 0L
 
     private val listener: (EngineState) -> Unit = { s ->
         floating?.update(s.percent)
@@ -181,6 +182,10 @@ class VolumeService : Service() {
             ACTION_DIM_ON -> setDim(true)
             ACTION_DIM_OFF -> setDim(false)
             ACTION_DIM_REFRESH -> dimmer.refresh()
+            ACTION_KEEP_AWAKE -> {
+                keepAwake.set(prefs.keepScreenOn && Settings.canDrawOverlays(this))
+                if (!stillNeeded() && floating == null) stopSelf()
+            }
             ACTION_SLEEP_START -> sleepTimer.start(intent.getIntExtra(EXTRA_MINUTES, prefs.sleepMinutes))
             ACTION_SLEEP_EXTEND -> sleepTimer.extend(intent.getIntExtra(EXTRA_MINUTES, 5))
             ACTION_SLEEP_CANCEL -> sleepTimer.cancel()
@@ -193,6 +198,7 @@ class VolumeService : Service() {
         // After a reboot the dimmer stays off; after Android restarted us (START_STICKY) it comes back.
         if (intent?.getStringExtra(EXTRA_REASON) == REASON_BOOT) prefs.dimWanted = false
         if (prefs.dimWanted && !dimmer.isShowing) dimmer.show()
+        keepAwake.set(prefs.keepScreenOn && Settings.canDrawOverlays(this))
         handler.removeCallbacks(dimTick)
         dimTick.run() // checks schedule + timer now, then every 30 s
         // A sleep timer that was running when Android restarted the service: plan it again.
@@ -250,6 +256,7 @@ class VolumeService : Service() {
         runCatching { unregisterReceiver(clockReceiver) }
         sleepTimer.release()
         dimmer.hide()
+        keepAwake.set(false)
         prefs.dimWanted = false
         engine.stop()
         isRunning = false
@@ -337,6 +344,8 @@ class VolumeService : Service() {
         const val ACTION_DIM_ON = "app.volume100.DIM_ON"
         const val ACTION_DIM_OFF = "app.volume100.DIM_OFF"
         const val ACTION_DIM_REFRESH = "app.volume100.DIM_REFRESH"
+        /** "Keep the screen on" changed: show or remove the keep-awake window. */
+        const val ACTION_KEEP_AWAKE = "app.volume100.KEEP_AWAKE"
         /** Schedule or timer settings changed: check them now (also starts the service when needed). */
         const val ACTION_DIM_SCHEDULE_CHANGED = "app.volume100.DIM_SCHEDULE_CHANGED"
         const val ACTION_SLEEP_START = "app.volume100.SLEEP_START"

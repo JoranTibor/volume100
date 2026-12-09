@@ -48,7 +48,7 @@
     <string name="dim_level">Donkerder · %1$d%%</string>
     <string name="warm_level">Warm filter (minder blauw licht) · %1$d%%</string>
     <string name="dim_keep_on">Scherm aan houden</string>
-    <string name="dim_keep_on_help">Het scherm gaat niet vanzelf uit zolang het dimmen aan staat.</string>
+    <string name="dim_keep_on_help">Het scherm gaat niet vanzelf uit, met of zonder dimmer. Kost meer batterij; zet het uit als je klaar bent.</string>
     <string name="dim_limit_help" formatted="false">Android staat maximaal ongeveer 80% donkerder toe, anders komen tikken niet meer bij de app eronder. De statusbalk en het uitklapmenu worden niet gedimd. Nog donkerder: gebruik daarnaast Android\'s eigen "Extra dimmen".</string>
     <string name="dim_open_extra_dim">"Extra dimmen" openen</string>
     <string name="dim_needs_overlay">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>

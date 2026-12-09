@@ -20,6 +20,8 @@ Dutch one. Keep both files in step.
   hold stays precise.
 - **App icon**: with the bar open, tapping the Volume100 icon again now opens the app itself.
   Before, that tap only closed the bar. Tapping anywhere else next to the bar closes it as before.
+- **Keep the screen on** is now its own setting in the card **Controls on screen**: the screen does not switch off
+  by itself, also without the dimmer.
 - **Ringer and media buttons in the bar** (optional, card **Bar and floating button**): a ringer
   slider with a ring/vibrate button, and previous, play/pause and next.
 

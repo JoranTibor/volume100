@@ -61,6 +61,7 @@ De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 | 21 | Kaart **Balk en zwevende knop**: zet **Beltoon en mediaknoppen in de balk** aan en open de balk | Extra regel met 🔔 en een schuif voor de beltoon, en knoppen ⏮ ⏯ ⏭ die je muziek bedienen |
 | 22 | Houd **+** in de app (of een volumeknop, met Volumeknoppen aan) 3 seconden vast, daarna **−** | Het volume gaat eerst langzaam en daarna steeds sneller; een korte druk blijft precies 1 stap |
 | 23 | Tik op het **Volume100**-icoon (de balk verschijnt) en tik meteen nog eens op hetzelfde icoon | De app opent met alle instellingen. Tik je naast de balk ergens anders, dan sluit alleen de balk |
+| 24 | Kaart **Bediening op het scherm**: zet **Scherm aan houden** aan (dimmer uit) en leg de telefoon langer weg dan je schermtime-out | Het scherm blijft aan. Zet het weer uit: het scherm gaat weer vanzelf uit |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

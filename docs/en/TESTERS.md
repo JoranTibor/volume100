@@ -65,6 +65,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 21 | Card **Bar and floating button**: switch on **Ringer and media buttons in the bar** and open the bar | An extra row with 🔔 and a ringer slider, and ⏮ ⏯ ⏭ buttons that control your music |
 | 22 | Hold **+** in the app (or a volume button, with Volume buttons on) for 3 seconds, then **−** | The volume moves slowly at first, then faster and faster; a short press is still exactly 1 step |
 | 23 | Tap the **Volume100** icon (the bar appears) and tap the same icon again right away | The app opens with all settings. Tapping anywhere else next to the bar only closes the bar |
+| 24 | Card **Controls on screen**: switch on **Keep the screen on** (dimmer off) and leave the phone longer than your screen timeout | The screen stays on. Switch it off again: the screen times out as usual |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.

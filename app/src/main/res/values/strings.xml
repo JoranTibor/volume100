@@ -52,7 +52,7 @@
     <string name="dim_level">Darker · %1$d%%</string>
     <string name="warm_level">Warm filter (less blue light) · %1$d%%</string>
     <string name="dim_keep_on">Keep the screen on</string>
-    <string name="dim_keep_on_help">The screen does not switch off by itself while dimming is on.</string>
+    <string name="dim_keep_on_help">The screen does not switch off by itself, with or without the dimmer. Uses more battery; switch it off when you are done.</string>
     <string name="dim_limit_help" formatted="false">Android allows at most about 80% darker, otherwise taps would no longer reach the app below. The status bar and pull-down menu are not dimmed. Even darker: use Android\'s own "Extra dim" together with this.</string>
     <string name="dim_open_extra_dim">Open "Extra dim"</string>
     <string name="dim_needs_overlay">Allow "Display over other apps" for Volume100 and come back.</string>

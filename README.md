@@ -45,8 +45,9 @@ on a Motorola Edge 50 Fusion with Android 16.
   never louder. Works for apps that announce their audio to Android (most music players; not YouTube).
 
 **Screen dimmer**
-- Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter
-  and "keep the screen on". Taps keep working.
+- Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter.
+  Taps keep working.
+- "Keep the screen on" as its own setting, with or without the dimmer.
 - Advanced dimming (optional): also dims the status bar and notifications, up to 95 % darker.
 - Schedule (for example 23:00-05:00) and a timer ("off after 78 minutes" or "on in 10 minutes").
 - Moon button and dimmer slider on the slider bar.

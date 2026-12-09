@@ -45,8 +45,9 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
   harder. Werkt voor apps die hun geluid bij Android aanmelden (de meeste muziekspelers; YouTube niet).
 
 **Schermdimmer**
-- Donkerder dan de laagste helderheid, in elke app, met optioneel warm filter (minder blauw licht)
-  en "scherm aan houden". Tikken blijft werken.
+- Donkerder dan de laagste helderheid, in elke app, met optioneel warm filter (minder blauw licht).
+  Tikken blijft werken.
+- "Scherm aan houden" als losse instelling, met of zonder dimmer.
 - Geavanceerd dimmen (optioneel): dimt ook de statusbalk en meldingen, tot 95% donkerder.
 - Schema (bijvoorbeeld 23:00-05:00) en een timer ("uit na 78 minuten" of "aan over 10 minuten").
 - Maanknop en dimmerschuif in de schuifbalk.

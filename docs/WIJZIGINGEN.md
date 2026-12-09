@@ -21,6 +21,8 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 - **App-icoon**: staat de balk open en tik je nog eens op het Volume100-icoon, dan opent nu de app
   zelf. Voorheen sloot die tik alleen de balk. Tikken ergens anders naast de balk sluit hem zoals
   eerst.
+- **Scherm aan houden** is nu een losse instelling in de kaart **Bediening op het scherm**: het scherm gaat niet vanzelf
+  uit, ook zonder dimmer. Handig bij het testen of als je iets wilt blijven zien.
 - **Beltoon en mediaknoppen in de balk** (optioneel, kaart **Balk en zwevende knop**): een schuif
   voor de beltoon met een knop bellen/trillen, en vorige, afspelen/pauze en volgende.
 

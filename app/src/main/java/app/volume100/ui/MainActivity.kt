@@ -182,6 +182,8 @@ class MainActivity : ComponentActivity() {
                             onService = ::setService,
                             overlayOn = overlayOn.value,
                             onOverlay = ::setOverlay,
+                            keepOn = dimKeepOn.value,
+                            onKeepOn = ::setKeepOn,
                             keys = KeysUi(
                                 wanted = keysWanted.value,
                                 serviceEnabled = keysEnabled.value,
@@ -205,11 +207,9 @@ class MainActivity : ComponentActivity() {
                                 level = dimLevel.value,
                                 maxLevel = dimMax.value,
                                 warm = warmLevel.value,
-                                keepOn = dimKeepOn.value,
                                 onSwitch = ::setDim,
                                 onLevel = { prefs.dimLevel = it; dimLevel.value = it; dimmer.refresh() },
                                 onWarm = { prefs.warmLevel = it; warmLevel.value = it; dimmer.refresh() },
-                                onKeepOn = { prefs.dimKeepScreenOn = it; dimKeepOn.value = it; dimmer.refresh() },
                                 openExtraDim = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                     { openExtraDim() }
                                 } else null,
@@ -284,7 +284,11 @@ class MainActivity : ComponentActivity() {
         uiTick.run()
         dimLevel.value = prefs.dimLevel
         warmLevel.value = prefs.warmLevel
-        dimKeepOn.value = prefs.dimKeepScreenOn
+        dimKeepOn.value = prefs.keepScreenOn
+        // Keep the screen on lives in the service; start it if it is not running (e.g. after a reboot).
+        if (prefs.keepScreenOn && !VolumeService.isRunning && Settings.canDrawOverlays(this)) {
+            VolumeService.start(this, VolumeService.ACTION_KEEP_AWAKE)
+        }
         // Came back from "Display over other apps" after switching the dimmer on.
         if (pendingDim && Settings.canDrawOverlays(this)) { pendingDim = false; setDim(true) }
         if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
@@ -415,6 +419,18 @@ class MainActivity : ComponentActivity() {
             .onFailure { openAccessibilitySettings() }
     }
 
+    /** Screen stays on while this is on, with or without the dimmer (JT's request, 9 Dec 2026). */
+    private fun setKeepOn(on: Boolean) {
+        prefs.keepScreenOn = on
+        dimKeepOn.value = on
+        if (on && !Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, R.string.overlay_permission_needed, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return // refreshControls() starts it when we come back
+        }
+        if (on || VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_KEEP_AWAKE)
+    }
+
     private fun setOverlay(on: Boolean) {
         prefs.overlayWanted = on
         if (on && !Settings.canDrawOverlays(this)) {
@@ -492,6 +508,8 @@ private fun VolumeScreen(
     onService: (Boolean) -> Unit,
     overlayOn: Boolean,
     onOverlay: (Boolean) -> Unit,
+    keepOn: Boolean,
+    onKeepOn: (Boolean) -> Unit,
     keys: KeysUi,
     onMode: (String) -> Unit,
     mixer: MixerUi,
@@ -561,6 +579,8 @@ private fun VolumeScreen(
             val lowRam = androidx.compose.ui.platform.LocalContext.current
                 .getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
             if (lowRam) Text(stringResource(R.string.overlay_low_ram), color = MaterialTheme.colorScheme.error)
+            HorizontalDivider()
+            SettingSwitch(stringResource(R.string.dim_keep_on), stringResource(R.string.dim_keep_on_help), keepOn, onKeepOn)
             HorizontalDivider()
             HelpText(stringResource(R.string.tile_help))
         }
