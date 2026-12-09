@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Sleep-timer widget: [zZ  Sleep timer / status]  [+5 min] [Start|Stop] -->
+<!-- Sleep-timer widget, one row:  zZ  [−]  30 min / Sleep timer  [+]  [Start]
+     While running:                zZ  [−]  29:59 / until 23:45    [+]  [Stop]   (− / + = 5 minutes) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -8,91 +9,19 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="14dp"
+    android:paddingStart="12dp"
     android:paddingEnd="10dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <TextView
         android:id="@+id/widget_icon"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:background="@drawable/widget_button"
-        android:gravity="center"
-        android:text="zᶻ"
-        android:textColor="@color/widget_text"
-        android:textSize="15sp" />
-
-    <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:text="@string/sleep_title"
-            android:textColor="@color/widget_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- Counts down to the stop time while the timer runs (Android ticks it; no updates from us). -->
-            <Chronometer
-                android:id="@+id/widget_countdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/widget_status"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="@color/widget_text_dim"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/widget_extend"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/widget_button"
-        android:gravity="center"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:textColor="@color/widget_text"
-        android:textSize="14sp" />
-
-    <TextView
-        android:id="@+id/widget_main"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/widget_button_accent"
-        android:gravity="center"
-        android:minWidth="64dp"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:textColor="@color/widget_on_accent"
-        android:textSize="14sp"
+        android:text="zᶻ"
+        android:textColor="@color/widget_accent"
+        android:textSize="16sp"
         android:textStyle="bold" />
+
+    <include layout="@layout/widget_sleep_controls" />
 </LinearLayout>
