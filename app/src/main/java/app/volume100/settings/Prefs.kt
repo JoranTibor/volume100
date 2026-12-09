@@ -120,7 +120,72 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SLEEP_FADE, 30)
         set(v) = sp.edit().putInt(KEY_SLEEP_FADE, v).apply()
 
+    // ---------- bar and bubble options (all changeable in the app; see "Bar and floating button") ----------
+
+    /** Bar closes after Android's "Time to take action" setting instead of a fixed 8 s. */
+    var barSystemTimeout: Boolean
+        get() = sp.getBoolean(KEY_BAR_TIMEOUT, true)
+        set(v) = sp.edit().putBoolean(KEY_BAR_TIMEOUT, v).apply()
+
+    /** Large touch targets: 48 dp buttons and a 48 dp wide (still thin-looking) edge handle. */
+    var largeTargets: Boolean
+        get() = sp.getBoolean(KEY_LARGE, true)
+        set(v) = sp.edit().putBoolean(KEY_LARGE, v).apply()
+
+    /** Undock the edge handle by long-pressing it (instead of pulling, which can trigger Back). */
+    var undockLongPress: Boolean
+        get() = sp.getBoolean(KEY_UNDOCK_LONG, false)
+        set(v) = sp.edit().putBoolean(KEY_UNDOCK_LONG, v).apply()
+
+    /** Vibration per 1% step: HAPTIC_OFF, HAPTIC_SOFT (default) or HAPTIC_NORMAL. */
+    var haptics: String
+        get() = sp.getString(KEY_HAPTICS, HAPTIC_SOFT) ?: HAPTIC_SOFT
+        set(v) = sp.edit().putString(KEY_HAPTICS, v).apply()
+
+    /** Where the bar appears: BAR_TOP (default), BAR_BOTTOM or BAR_NEAR_BUBBLE. */
+    var barPosition: String
+        get() = sp.getString(KEY_BAR_POS, BAR_TOP) ?: BAR_TOP
+        set(v) = sp.edit().putString(KEY_BAR_POS, v).apply()
+
+    /**
+     * After a hardware volume button: the normal bar (KEYBAR_NORMAL, default), or an upright bar at
+     * the right or left edge, next to the buttons, like Android's own volume popup.
+     */
+    var keyBarSide: String
+        get() = sp.getString(KEY_KEYBAR_SIDE, KEYBAR_NORMAL) ?: KEYBAR_NORMAL
+        set(v) = sp.edit().putString(KEY_KEYBAR_SIDE, v).apply()
+
+    /** Tap the percentage on the bar to mute, tap again to go back. */
+    var tapToMute: Boolean
+        get() = sp.getBoolean(KEY_TAP_MUTE, true)
+        set(v) = sp.edit().putBoolean(KEY_TAP_MUTE, v).apply()
+
+    /** Percentage before muting with the bar (-1 = not muted by us). */
+    var mutedFrom: Int
+        get() = sp.getInt(KEY_MUTED_FROM, -1)
+        set(v) = sp.edit().putInt(KEY_MUTED_FROM, v).apply()
+
+    /** Status line ("Bubble · Dimmer 40% · Timer until 23:45") under the volume on the app screen. */
+    var showStatusLine: Boolean
+        get() = sp.getBoolean(KEY_STATUS_LINE, true)
+        set(v) = sp.edit().putBoolean(KEY_STATUS_LINE, v).apply()
+
+    /** We asked once (in context) whether to add the sleep-timer tile; never ask again. */
+    var sleepTileOffered: Boolean
+        get() = sp.getBoolean(KEY_SLEEP_TILE_OFFERED, false)
+        set(v) = sp.edit().putBoolean(KEY_SLEEP_TILE_OFFERED, v).apply()
+
     companion object {
+        const val HAPTIC_OFF = "off"
+        const val HAPTIC_SOFT = "soft"
+        const val HAPTIC_NORMAL = "normal"
+        const val BAR_TOP = "top"
+        const val BAR_BOTTOM = "bottom"
+        const val BAR_NEAR_BUBBLE = "bubble"
+        const val KEYBAR_NORMAL = "normal"
+        const val KEYBAR_RIGHT = "right"
+        const val KEYBAR_LEFT = "left"
+
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
 
@@ -147,5 +212,15 @@ class Prefs(context: Context) {
         private const val KEY_SLEEP_AT = "sleep_at"
         private const val KEY_SLEEP_MIN = "sleep_minutes"
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
+        private const val KEY_BAR_TIMEOUT = "bar_system_timeout"
+        private const val KEY_LARGE = "large_targets"
+        private const val KEY_UNDOCK_LONG = "undock_long_press"
+        private const val KEY_HAPTICS = "haptics"
+        private const val KEY_BAR_POS = "bar_position"
+        private const val KEY_KEYBAR_SIDE = "key_bar_side"
+        private const val KEY_TAP_MUTE = "tap_to_mute"
+        private const val KEY_MUTED_FROM = "muted_from"
+        private const val KEY_STATUS_LINE = "show_status_line"
+        private const val KEY_SLEEP_TILE_OFFERED = "sleep_tile_offered"
     }
 }

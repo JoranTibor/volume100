@@ -47,7 +47,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -110,6 +112,24 @@ class MainActivity : ComponentActivity() {
         } catch (e: IllegalStateException) { false }
         if (!ok) Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
         window.decorView.postDelayed({ sleepAt.value = prefs.sleepAt }, 300)
+        if (ok && action == VolumeService.ACTION_SLEEP_START) offerSleepTile()
+    }
+
+    /**
+     * The first time you start the sleep timer, Android 13+ may ask once whether to add its tile to
+     * quick settings (Google: offer a tile in context, not at first start). Never asked again.
+     */
+    private fun offerSleepTile() {
+        if (prefs.sleepTileOffered || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        prefs.sleepTileOffered = true
+        runCatching {
+            getSystemService(android.app.StatusBarManager::class.java)?.requestAddTileService(
+                android.content.ComponentName(this, app.volume100.service.SleepTileService::class.java),
+                getString(R.string.sleep_title),
+                android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile_sleep),
+                mainExecutor,
+            ) { }
+        }
     }
 
     private fun refreshDimState() {
@@ -188,6 +208,7 @@ class MainActivity : ComponentActivity() {
                                 onTimerStop = { prefs.dimTimerAt = 0L; dimTimersChanged() },
                                 clock = { android.text.format.DateFormat.getTimeFormat(this@MainActivity).format(java.util.Date(it)) },
                             ),
+                            prefs = prefs,
                             sleep = SleepUi(
                                 endsAt = sleepAt.value,
                                 minutes = sleepMinutes.value,
@@ -380,6 +401,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         (application as Volume100App).uiVisible = false
+        app.volume100.widget.SleepWidget.update(this) // timer length may have changed
         if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
         dimmer.removeListener(dimListener)
@@ -444,7 +466,9 @@ private fun VolumeScreen(
     onMode: (String) -> Unit,
     dim: DimmerUi,
     sleep: SleepUi,
+    prefs: Prefs,
 ) {
+    var statusLineOn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(prefs.showStatusLine) }
     Column(
         Modifier
             .safeDrawingPadding()
@@ -480,6 +504,7 @@ private fun VolumeScreen(
                     )
                     StepButton("+", "+1%") { onStep(+1) }
                 }
+                if (statusLineOn) StatusLine(overlayOn, dim, sleep, keys)
                 androidx.compose.material3.FilledTonalButton(
                     onClick = onToggleTone,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
@@ -500,9 +525,14 @@ private fun VolumeScreen(
             SettingSwitch(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
             HorizontalDivider()
             SettingSwitch(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
+            // Android Go phones do not allow floating windows at all: explain instead of a dead switch.
+            val lowRam = androidx.compose.ui.platform.LocalContext.current
+                .getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
+            if (lowRam) Text(stringResource(R.string.overlay_low_ram), color = MaterialTheme.colorScheme.error)
             HorizontalDivider()
             HelpText(stringResource(R.string.tile_help))
         }
+        BarOptionsCard(prefs) { statusLineOn = it }
         SleepCard(sleep)
         DimmerCard(dim)
         KeysCard(keys)
@@ -522,10 +552,19 @@ private fun VolumeScreen(
             OutlinedButton(onClick = onCopy) { Text(stringResource(R.string.copy_diagnostics)) }
         }
         SupportCard()
-        // Same left edge as the text inside the cards.
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Version, licences and privacy in their own "About" card at the bottom (Android settings guidance).
+        val context = androidx.compose.ui.platform.LocalContext.current
+        SectionCard(symbol = "ⓘ", title = stringResource(R.string.about_title), startExpanded = false) {
             HelpText(stringResource(R.string.privacy_note))
-            HelpText("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}")
+            HelpText("Volume100 ${app.volume100.BuildConfigInfo.versionName(context)}")
+            OutlinedButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/JoranTibor/volume100/blob/main/NOTICE.md"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }) { Text(stringResource(R.string.about_licences)) }
         }
     }
 }
@@ -617,7 +656,8 @@ private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
 private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
     val current = androidx.compose.runtime.rememberUpdatedState(onClick)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    val stepPrefs = androidx.compose.runtime.remember { Prefs(view.context) }
     androidx.compose.foundation.layout.Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -628,12 +668,12 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     current.value()
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
                     val repeat = scope.launch {
                         kotlinx.coroutines.delay(400)
                         while (true) {
                             current.value()
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
                             kotlinx.coroutines.delay(90)
                         }
                     }
@@ -648,5 +688,19 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
+    }
+}
+
+/** "Bubble · Dimmer 40% · Timer until 23:45 · Buttons 2%": what is on right now, under the volume. */
+@Composable
+private fun StatusLine(overlayOn: Boolean, dim: DimmerUi, sleep: SleepUi, keys: KeysUi) {
+    val parts = buildList {
+        if (overlayOn) add(stringResource(R.string.status_bubble))
+        if (dim.on) add(stringResource(R.string.status_dimmer, dim.level.coerceAtMost(dim.maxLevel)))
+        if (sleep.endsAt > 0L) add(stringResource(R.string.status_sleep, sleep.clock(sleep.endsAt)))
+        if (keys.wanted && keys.serviceEnabled) add(stringResource(R.string.status_keys, keys.step))
+    }
+    if (parts.isNotEmpty()) {
+        Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium)
     }
 }

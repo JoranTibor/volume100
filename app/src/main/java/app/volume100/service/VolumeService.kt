@@ -172,6 +172,7 @@ class VolumeService : Service() {
             ACTION_STEP_DOWN -> engine.step(-1)
             ACTION_STEP_UP -> engine.step(+1)
             ACTION_SHOW_PANEL -> if (!(application as Volume100App).uiVisible) showFloatingIfAllowed(forcePanel = true)
+            ACTION_SHOW_KEY_PANEL -> if (!(application as Volume100App).uiVisible) showFloatingIfAllowed(forcePanel = true, fromKeys = true)
             ACTION_REFRESH_OVERLAY -> refreshOverlay()
             ACTION_DIM_ON -> setDim(true)
             ACTION_DIM_OFF -> setDim(false)
@@ -221,14 +222,14 @@ class VolumeService : Service() {
     }
 
     /** Bubble when the user wants it; otherwise a slider-only window that disappears when it closes. */
-    private fun showFloatingIfAllowed(forcePanel: Boolean) {
+    private fun showFloatingIfAllowed(forcePanel: Boolean, fromKeys: Boolean = false) {
         if (!Settings.canDrawOverlays(this)) return
         val wantBubble = prefs.overlayWanted
         floating?.let { if (it.showBubble != wantBubble) removeFloating() }
         val f = floating ?: FloatingControl(this, engine, prefs, wantBubble) { removeFloating() }
             .also { floating = it; it.add() }
         f.update(engine.percent)
-        if (forcePanel) f.showPanel()
+        if (forcePanel) f.showPanel(fromKeys)
     }
 
     private fun removeFloating() {
@@ -324,6 +325,8 @@ class VolumeService : Service() {
         const val ACTION_STEP_DOWN = "app.volume100.STEP_DOWN"
         const val ACTION_STEP_UP = "app.volume100.STEP_UP"
         const val ACTION_SHOW_PANEL = "app.volume100.SHOW_PANEL"
+        /** Same, but opened by a hardware volume button (may show the upright bar at the edge). */
+        const val ACTION_SHOW_KEY_PANEL = "app.volume100.SHOW_KEY_PANEL"
         const val ACTION_REFRESH_OVERLAY = "app.volume100.REFRESH_OVERLAY"
         const val ACTION_DIM_ON = "app.volume100.DIM_ON"
         const val ACTION_DIM_OFF = "app.volume100.DIM_OFF"
@@ -347,8 +350,11 @@ class VolumeService : Service() {
             private set
 
         /** Start from a user action (activity, tile). Returns false if Android refused. */
-        fun start(context: Context, action: String? = null): Boolean = try {
-            context.startForegroundService(Intent(context, VolumeService::class.java).setAction(action))
+        fun start(context: Context, action: String? = null, minutes: Int? = null): Boolean = try {
+            context.startForegroundService(
+                Intent(context, VolumeService::class.java).setAction(action)
+                    .apply { if (minutes != null) putExtra(EXTRA_MINUTES, minutes) },
+            )
             true
         } catch (e: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException (API 31+) extends IllegalStateException.

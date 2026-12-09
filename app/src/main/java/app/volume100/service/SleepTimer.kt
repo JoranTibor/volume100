@@ -22,6 +22,7 @@ import app.volume100.audio.VolumeEngine
 import app.volume100.core.SleepFade
 import app.volume100.settings.Prefs
 import app.volume100.ui.MainActivity
+import app.volume100.widget.SleepWidget
 
 /**
  * Stops media after a set time: in the last [Prefs.sleepFadeSeconds] the media volume goes down
@@ -53,6 +54,8 @@ class SleepTimer(
     /** (Re)plan from the end time in the settings. Call after start, extend, cancel or service start. */
     fun reschedule() {
         clearPending()
+        SleepTileService.refresh(context)
+        SleepWidget.update(context)
         val at = prefs.sleepAt
         if (at <= 0L) { notifications.cancel(NOTIFICATION_ID); return }
         val now = System.currentTimeMillis()
@@ -80,6 +83,8 @@ class SleepTimer(
         prefs.sleepAt = 0L
         clearPending()
         notifications.cancel(NOTIFICATION_ID)
+        SleepTileService.refresh(context)
+        SleepWidget.update(context)
         onFinished()
     }
 
@@ -110,6 +115,8 @@ class SleepTimer(
         fadeRunnables.clear()
         handler.removeCallbacks(tick)
         notifications.cancel(NOTIFICATION_ID)
+        SleepTileService.refresh(context)
+        SleepWidget.update(context)
         // Give the player a moment to pause before the volume goes back up; only then may the
         // service stop (stopping earlier would cancel this and leave the volume at 0).
         handler.postDelayed({

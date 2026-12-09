@@ -50,6 +50,11 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 VolumeService.start(context, VolumeService.ACTION_REFRESH_OVERLAY)
             }
             "panel" -> VolumeService.start(context, VolumeService.ACTION_SHOW_PANEL)
+            // Opens the bar as if a volume button was pressed; value = normal/right/left sets the option first.
+            "keypanel" -> {
+                value?.let { prefs.keyBarSide = it }
+                VolumeService.start(context, VolumeService.ACTION_SHOW_KEY_PANEL)
+            }
             "mode" -> engine.setMode(value ?: Prefs.MODE_GLOBAL)
             "keys" -> {
                 prefs.keysWanted = value == "on"

@@ -30,6 +30,12 @@ on a Motorola Edge 50 Fusion with Android 16.
   − / + on screen) and the volume keeps moving until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
+- Your choice: where the bar appears (top, bottom, by the button), upright at the edge after a
+  volume button, vibration per step (off, soft,
+  normal), close time from Android, large buttons, long press to free the handle, tap the
+  percentage to mute. Works with TalkBack.
+- Everything also works without the floating button: from the notification, the quick settings
+  tiles and the app icon.
 
 **Screen dimmer**
 - Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter
@@ -41,7 +47,8 @@ on a Motorola Edge 50 Fusion with Android 16.
 **Sleep timer**
 - Stops music, podcasts and videos after a set time. The volume fades out in 1 % steps first,
   then playback pauses and the volume goes back to where it was.
-- Notification with +5 min, +15 min and Stop.
+- Notification with +5 min, +15 min and Stop, and its own quick settings tile.
+- Home-screen widget: start with one tap; shows a countdown, the end time, +5 min and Stop.
 
 **Privacy**
 - No internet permission, no accounts, no ads, no tracking. Settings stay on the phone and are not

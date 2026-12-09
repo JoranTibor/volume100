@@ -6,3 +6,5 @@ app.volume100.service.VolumeKeyService        # only Android may bind (BIND_ACCE
 app.volume100.service.BootReceiver            # BOOT_COMPLETED / MY_PACKAGE_REPLACED, only Android sends these
 androidx.profileinstaller.ProfileInstallReceiver  # AndroidX; protected by the DUMP permission (adb only)
 app.volume100.debug.DebugCommandReceiver debug-only  # adb test hooks; protected by DUMP (adb only)
+app.volume100.service.SleepTileService       # second quick settings tile (sleep timer); only Android may bind (BIND_QUICK_SETTINGS_TILE)
+app.volume100.widget.SleepWidget              # home-screen widget; only Android sends APPWIDGET_UPDATE, reads nothing from outside

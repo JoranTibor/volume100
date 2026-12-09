@@ -6,6 +6,31 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 9 December 2026 (bar and button your way)
+
+New card **Bar and floating button**. Everything is a setting you can turn on or off:
+
+- **Where the bar appears**: Top, Bottom or By the button (next to the floating button, closer to
+  your thumb).
+- **Bar after a volume button**: Normal, or an upright bar at the right or left edge, next to
+  the buttons, like Android's own. **⋯** opens the full bar.
+- **Vibrate per step**: Off, Soft (a very soft tick per 1 %, Android 14+) or Normal. At 0 % and
+  100 % you feel a clearer tick.
+- **Close time from Android**: the bar stays open as long as you set in Android under
+  Accessibility > **Time to take action** (never shorter than 8 seconds).
+- **Large buttons**: − and + are 48 dp, and the handle at the edge is easier to hit (it still looks
+  thin). The handle no longer clashes with the Back gesture.
+- **Long press to free the handle**: useful with gesture navigation.
+- **Tap the percentage to mute**; another tap brings the old volume back.
+- **Show what is on**: one line at the top, for example "Floating button · Dimmer 60 % · Timer until 23:45".
+- **Sleep-timer tile** in quick settings: starts with your last length or stops the timer. The app
+  offers it once when you first use the sleep timer (Android 13+).
+- **Sleep-timer widget** for your home screen: tap **Start** and the sleep timer runs with the
+  length you chose last. Then it shows a countdown and when media stops, with **+5 min** and
+  **Stop**. Tap the rest of the widget to open the app.
+- TalkBack: the floating button now has actions (Open bar, To the edge, Remove).
+- Version and licences have their own card **About Volume100**.
+
 ## 8 December 2026, evening (new layout)
 
 - **New look**: the app uses your phone's colours (Android 12+). At the top a large volume card;
