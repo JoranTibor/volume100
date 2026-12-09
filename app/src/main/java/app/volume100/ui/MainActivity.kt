@@ -557,6 +557,9 @@ private fun VolumeScreen(
         SectionCard(symbol = "ⓘ", title = stringResource(R.string.about_title), startExpanded = false) {
             HelpText(stringResource(R.string.privacy_note))
             HelpText("Volume100 ${app.volume100.BuildConfigInfo.versionName(context)}")
+            // GPL-3.0 section 5(d): an interactive program shows a copyright notice, that there is no
+            // warranty, and where to find the licence.
+            HelpText(stringResource(R.string.about_legal))
             OutlinedButton(onClick = {
                 runCatching {
                     context.startActivity(

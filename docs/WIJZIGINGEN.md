@@ -6,6 +6,13 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 9 december 2026 (juridische check)
+
+- **Over Volume100** toont nu de licentie-melding: wie de app maakt, dat hij vrij te delen is onder
+  de GPL versie 3 en dat er geen garantie is.
+- Nieuw: een [privacybeleid](PRIVACYBELEID.md) (ook [in het Engels](en/PRIVACY-POLICY.md)), nodig voor de Play Store.
+- Credits aangevuld in NOTICE.md. Niets aan de werking veranderd.
+
 ## 9 december 2026 (balk en knop naar keuze)
 
 Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of uit zet:

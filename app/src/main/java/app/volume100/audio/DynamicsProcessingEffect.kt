@@ -1,4 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
+// (GPL-3.0-only, not "or later": this file adapts code from granular-volume, which is licensed
+// under GPL version 3 without the "or any later version" option. See NOTICE.md.)
 //
 // Adapted from granular-volume / Quiet Dial by Rzuss (GPL-3.0),
 // https://github.com/Rzuss/granular-volume, .../audio/DynamicsProcessingStrategy.kt

@@ -50,7 +50,8 @@
             android:exported="false" />
 
         <!-- specialUse: keeps a volume-attenuation effect and a floating volume control alive while
-             media plays in other apps. It does not play media itself, so mediaPlayback does not fit
+             media plays in other apps, and runs the dimmer schedule/timer and the sleep timer.
+             The Play Console declaration must name the same three uses. It does not play media itself, so mediaPlayback does not fit
              (same reasoning as granular-volume). -->
         <service
             android:name=".service.VolumeService"
@@ -59,7 +60,7 @@
             android:stopWithTask="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps a fine-grained media volume control (audio attenuation effect and floating control) active while the user listens to media in other apps." />
+                android:value="Keeps user-started features active while other apps are in front: a fine-grained media volume control (audio attenuation effect and floating control), the screen dimmer with its schedule and timer, and the sleep timer that fades out and pauses media. The notification shows what is on." />
         </service>
 
         <service

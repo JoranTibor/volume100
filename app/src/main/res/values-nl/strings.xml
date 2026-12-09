@@ -123,6 +123,7 @@
     <string name="overlay_low_ram">Dit toestel staat geen zwevende vensters toe (Android Go). Gebruik de melding, de tegels of de volumeknoppen.</string>
     <string name="about_title">Over Volume100</string>
     <string name="about_licences">Licenties en makers</string>
+    <string name="about_legal">© 2026 JoranTibor en bijdragers. Vrije software onder de GNU General Public License versie 3: je mag hem gebruiken, delen en aanpassen. ZONDER ENIGE GARANTIE. Broncode, de volledige licentie en iedereen op wiens werk we voortbouwen: zie \"Licenties en makers\".</string>
     <string name="status_bubble">Zwevende knop</string>
     <string name="status_dimmer">Dimmer %1$d%%</string>
     <string name="status_sleep">Timer tot %1$s</string>
