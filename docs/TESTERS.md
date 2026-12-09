@@ -51,7 +51,7 @@ De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 | 11 | Kaart **Schermdimmer** > **Timer**: **Uit na** 1 minuut, **Start** (dimmer aan) | Na 1 minuut gaat de dimmer vanzelf uit |
 | 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
 | 13 | Houd het startscherm ingedrukt > **Widgets** > **Volume100** > **Slaaptimer**, zet hem neer en tik **Start** | De widget telt af en toont "Media stopt om …" met +5 min en Stop; **Stop** zet hem terug |
-| 14 | Kaart **Balk en zwevende knop**: kies bij **Plek van de balk** eerst **Onder**, daarna **Bij de knop**, en tik telkens op de ronde knop | De balk staat onderaan, daarna naast de ronde knop |
+| 14 | Kaart **Balk en zwevende knop**: kies bij **Plek van de balk** eerst **Onder**, daarna **Bij knop**, en tik telkens op de ronde knop | De balk staat onderaan, daarna naast de ronde knop |
 | 15 | Zelfde kaart: zet **Trillen per stap** op **Zacht** en schuif langzaam | Bij elke 1% een heel zacht tikje; bij 0% en 100% een duidelijkere tik |
 | 16 | Open de balk en tik op het percentage, daarna nog eens | Eerst 🔇 en stil, daarna het oude volume terug |
 | 17 | Veeg het snelmenu open, tik op het potlood en sleep **Slaaptimer** erbij. Tik erop | De slaaptimer start met je laatste lengte en de tegel toont de eindtijd; nog een tik stopt hem |

@@ -104,7 +104,7 @@
     <string name="bar_position">Plek van de balk</string>
     <string name="bar_position_top">Boven</string>
     <string name="bar_position_bottom">Onder</string>
-    <string name="bar_position_bubble">Bij de knop</string>
+    <string name="bar_position_bubble">Bij knop</string>
     <string name="haptics_title">Trillen per stap</string>
     <string name="haptics_off">Uit</string>
     <string name="haptics_soft">Zacht</string>
