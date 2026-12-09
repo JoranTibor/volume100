@@ -23,6 +23,8 @@ import app.volume100.settings.Prefs
  *   ... --es cmd schedule --es value on|off --ei start 1380 --ei end 300   (minutes after midnight)
  *   ... --es cmd timer --ei minutes 2 --es value off|on|cancel   (dimmer off/on after N minutes)
  *   ... --es cmd sleep --ei seconds 90 --ei fade 30   (sleep timer; --es value cancel to stop)
+ *   ... --es cmd mixer --es value on|off      ... --es cmd applevel --es pkg com.example.player --ei value 40
+ *   ... --es cmd session --ei id 1234 --es pkg com.example.player --es value open|close   (fake announcement)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -92,6 +94,12 @@ class DebugCommandReceiver : BroadcastReceiver() {
                         .putExtra(VolumeService.EXTRA_MINUTES, 0),
                 )
             }
+            "mixer" -> engine.setMixer(value == "on")
+            "applevel" -> intent.getStringExtra("pkg")?.let { engine.setAppLevel(it, intent.getIntExtra("value", 100)) }
+            "session" -> {
+                val id = intent.getIntExtra("id", -1)
+                if (value == "close") engine.detachSession(id) else engine.attachSession(id, intent.getStringExtra("pkg"))
+            }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")
         }
@@ -120,7 +128,8 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "advanced=${Prefs(context).dimAdvanced}/${(context.applicationContext as Volume100App).dimmer.advancedActive} " +
                 "schedule=${Prefs(context).dimScheduleOn}:${Prefs(context).dimScheduleStart}-${Prefs(context).dimScheduleEnd} " +
                 "timerAt=${Prefs(context).dimTimerAt} timerOn=${Prefs(context).dimTimerTurnsOn} " +
-                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds}",
+                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds} " +
+                "mixer=${s.mixerOn} apps=${s.activeApps.joinToString(",") { "$it:${Prefs(context).appLevel(it)}" }}",
         )
     }
 

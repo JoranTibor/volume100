@@ -95,6 +95,9 @@ class MainActivity : ComponentActivity() {
     private val sleepAt = mutableStateOf(0L)
     private val sleepMinutes = mutableStateOf("30")
     private val sleepFade = mutableStateOf(30)
+    /** Mixer levels shown in the list (stored ones, plus any moved during this visit). */
+    private val appLevels = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+    private val appLabels = HashMap<String, String>()
     private val uiTick = object : Runnable {
         override fun run() {
             sleepAt.value = prefs.sleepAt
@@ -110,6 +113,18 @@ class MainActivity : ComponentActivity() {
         } catch (e: IllegalStateException) { false }
         if (!ok) Toast.makeText(this, R.string.service_refused, Toast.LENGTH_LONG).show()
         window.decorView.postDelayed({ sleepAt.value = prefs.sleepAt }, 300)
+    }
+
+    /**
+     * The app's name as shown on the phone ("Spotify"), or its package name when Android does not let
+     * us see the app. Visibility comes from the <queries> entry for launcher apps in the manifest.
+     */
+    private fun appLabel(packageName: String): String = appLabels.getOrPut(packageName) {
+        try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+        } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+            packageName
+        }
     }
 
     private fun refreshDimState() {
@@ -156,6 +171,15 @@ class MainActivity : ComponentActivity() {
                                 openSettings = ::openAccessibilitySettings,
                             ),
                             onMode = engine::setMode,
+                            mixer = MixerUi(
+                                on = s.mixerOn,
+                                serviceOn = serviceOn.value,
+                                apps = (s.activeApps + appLevels.keys).distinct().map { pkg ->
+                                    MixerApp(pkg, appLabel(pkg), appLevels[pkg] ?: prefs.appLevel(pkg), playing = pkg in s.activeApps)
+                                },
+                                onSwitch = engine::setMixer,
+                                onLevel = { pkg, level -> appLevels[pkg] = level; engine.setAppLevel(pkg, level) },
+                            ),
                             dim = DimmerUi(
                                 on = dimOn.value,
                                 level = dimLevel.value,
@@ -229,6 +253,8 @@ class MainActivity : ComponentActivity() {
         timerMinutes.value = prefs.dimTimerMinutes.toString()
         sleepMinutes.value = prefs.sleepMinutes.toString()
         sleepFade.value = prefs.sleepFadeSeconds
+        appLevels.clear()
+        prefs.mixerApps().forEach { appLevels[it] = prefs.appLevel(it) }
         window.decorView.removeCallbacks(uiTick)
         uiTick.run()
         dimLevel.value = prefs.dimLevel
@@ -442,6 +468,7 @@ private fun VolumeScreen(
     onOverlay: (Boolean) -> Unit,
     keys: KeysUi,
     onMode: (String) -> Unit,
+    mixer: MixerUi,
     dim: DimmerUi,
     sleep: SleepUi,
 ) {
@@ -503,6 +530,7 @@ private fun VolumeScreen(
             HorizontalDivider()
             HelpText(stringResource(R.string.tile_help))
         }
+        MixerCard(mixer)
         SleepCard(sleep)
         DimmerCard(dim)
         KeysCard(keys)

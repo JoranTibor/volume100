@@ -47,6 +47,7 @@ Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
 | 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in, **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |
 | 11 | Kaart **Schermdimmer** > **Timer**: **Uit na** 1 minuut, **Start** (dimmer aan) | Na 1 minuut gaat de dimmer vanzelf uit |
 | 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
+| 13 | Kaart **Mixer per app**: zet **Mixer per app** aan (en **Actief op de achtergrond**), start muziek in je muziekapp | De app verschijnt in de lijst met "Speelt nu"; met zijn schuif wordt alleen die app zachter. Verschijnt hij niet? Meld welke app het is |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

@@ -3,6 +3,14 @@
 
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub.
 
+## 9 december 2026 (mixer per app)
+
+- **Mixer per app** (optioneel, staat uit): een schuif per app, bovenop het hoofdvolume. Zo zet je
+  bijvoorbeeld een spelletje zachter terwijl je muziek op hetzelfde volume blijft. Een app kan alleen
+  zachter, nooit harder, en houdt zijn stand de volgende keer.
+- Werkt voor apps die hun geluid bij Android aanmelden (de meeste muziekspelers; YouTube niet).
+- Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
+
 ## 8 december 2026, avond (nieuwe layout)
 
 - **Nieuw uiterlijk**: de app gebruikt de kleuren van je telefoon (Android 12+). Bovenaan een

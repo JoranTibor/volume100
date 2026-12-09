@@ -95,4 +95,16 @@
     <string name="sleep_fade_minutes">%1$d min</string>
     <string name="more_info">More info</string>
     <string name="less_info">Less info</string>
+    <string name="mixer_title">Mixer per app</string>
+    <string name="mixer_status_on">On · %1$d playing</string>
+    <string name="mixer_switch">Mixer per app</string>
+    <string name="mixer_switch_help">A slider per app, on top of the main volume. An app can only be made quieter, never louder.</string>
+    <string name="mixer_needs_service">Switch on "Run in the background" above. Without it Volume100 cannot see other apps.</string>
+    <string name="mixer_empty">No apps yet. Start music in a player; it appears here when it announces its sound.</string>
+    <string name="mixer_app_playing">Playing now</string>
+    <string name="mixer_app_silent">Not playing · level remembered</string>
+    <string name="mixer_mute">Muted</string>
+    <string name="mixer_help">Only apps that announce their sound to Android appear here (most music players do; YouTube and some streaming apps do not). An app keeps its level the next time it plays. Slide back to the right end to forget it. Volume100 stores the app name with its level on this phone only.</string>
+    <string name="together_title">Two apps at the same time</string>
+    <string name="together_help">Android can play several apps at once, but most music and video apps pause by themselves when another app starts playing. Volume100 cannot change that. Some players have their own setting to keep playing alongside other apps. Samsung phones have "MultiSound" in the SoundAssistant app.</string>
 </resources>

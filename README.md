@@ -28,6 +28,10 @@ Fusion with Android 16.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
 
+**Mixer per app** (optional)
+- A slider per app on top of the main volume, remembered per app. An app can only be made quieter,
+  never louder. Works for apps that announce their audio to Android (most music players; not YouTube).
+
 **Screen dimmer**
 - Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter
   and "keep the screen on". Taps keep working.

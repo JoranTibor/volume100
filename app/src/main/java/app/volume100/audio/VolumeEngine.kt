@@ -16,6 +16,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import app.volume100.core.AppMix
 import app.volume100.core.PercentMapper
 import app.volume100.core.VolumeTarget
 import app.volume100.settings.Prefs
@@ -29,6 +30,10 @@ data class EngineState(
     val curve: DeviceCurveReader.Result,
     val running: Boolean,
     val mode: String,
+    /** Mixer per app switched on in the settings. */
+    val mixerOn: Boolean = false,
+    /** Package names of apps that announced an open audio session right now (oldest first). */
+    val activeApps: List<String> = emptyList(),
 )
 
 /**
@@ -46,9 +51,16 @@ class VolumeEngine(context: Context) {
 
     /** Mode "global": one effect on all audio (session 0). */
     private var effect: AttenuationEffect? = null
-    /** Mode "per app": one effect per media session that an app announced (official route). */
-    private val sessionEffects = linkedMapOf<Int, AttenuationEffect>() // insertion order = age
+    /**
+     * Every audio session a media app announced (official route), insertion order = age. In mode
+     * "per app", or with the mixer on, each one gets its own effect; otherwise we only remember it,
+     * so switching the mixer or the mode on later works without restarting the music.
+     */
+    private val sessions = linkedMapOf<Int, Session>()
     private var mode = prefs.effectMode
+    private var mixerOn = prefs.mixerOn
+    /** Gain of the main volume right now (the part below the hardware step). */
+    private var mainDb = 0f
     private var curve = curveReader.read(stream)
     private var mapper = PercentMapper(curve.curve)
     private var lastIndexWeSet = -1
@@ -67,6 +79,7 @@ class VolumeEngine(context: Context) {
         if (started) return
         started = true
         mode = prefs.effectMode
+        mixerOn = prefs.mixerOn
         if (mode == Prefs.MODE_GLOBAL) effect = createEffect(AttenuationEffect.GLOBAL_SESSION)
         percent = prefs.lastPercent.coerceAtLeast(0)
         recheckDevice()
@@ -104,7 +117,54 @@ class VolumeEngine(context: Context) {
         releaseEffects()
         mode = newMode
         if (mode == Prefs.MODE_GLOBAL) effect = createEffect(AttenuationEffect.GLOBAL_SESSION)
+        refreshSessionEffects()
         setPercent(keep)
+    }
+
+    /**
+     * Mixer per app on or off. With the mixer on, every announced app gets its own slider on top of
+     * the main volume (in both modes). Off: all apps follow the main volume again.
+     */
+    fun setMixer(on: Boolean) {
+        prefs.mixerOn = on
+        mixerOn = on
+        if (!started) return
+        refreshSessionEffects()
+        applyGain(mainDb)
+        notifyListeners()
+    }
+
+    /** Mixer level of one app, 0..100 (100 = same as the main volume). Remembered per app. */
+    fun setAppLevel(packageName: String, level: Int) {
+        prefs.setAppLevel(packageName, level)
+        if (!started) return
+        sessions.values.filter { it.packageName == packageName }.forEach { it.effect?.setGainDb(sessionGainDb(it.packageName)) }
+        notifyListeners()
+    }
+
+    /** Effects are needed on app sessions in mode "per app" and whenever the mixer is on. */
+    private fun sessionsNeedEffects() = mode == Prefs.MODE_PER_APP || mixerOn
+
+    /** Creates or releases the per-session effects to match the current mode and mixer setting. */
+    private fun refreshSessionEffects() {
+        val need = started && sessionsNeedEffects()
+        sessions.forEach { (id, session) ->
+            if (need && session.effect == null) {
+                session.effect = createEffect(id)?.also { it.setGainDb(sessionGainDb(session.packageName)) }
+            } else if (!need) {
+                session.effect?.release()
+                session.effect = null
+            }
+        }
+    }
+
+    /**
+     * Gain for one app's session. Mode "per app": the main volume's gain plus the app's mixer level.
+     * Mode "global": the main volume is already on the whole mix, so only the app's mixer level.
+     */
+    private fun sessionGainDb(packageName: String): Float {
+        val appDb = if (mixerOn) AppMix.gainDb(prefs.appLevel(packageName)) else 0f
+        return if (mode == Prefs.MODE_PER_APP) AppMix.combine(mainDb, appDb) else appDb
     }
 
     /**
@@ -113,21 +173,22 @@ class VolumeEngine(context: Context) {
      * [MAX_SESSIONS] effects (oldest dropped first). Suggested by the privacy review, 8 Dec 2026.
      */
     fun attachSession(sessionId: Int, packageName: String?) {
-        if (!started || mode != Prefs.MODE_PER_APP || sessionId <= 0 || sessionEffects.containsKey(sessionId)) return
+        if (!started || sessionId <= 0 || sessions.containsKey(sessionId)) return
         if (packageName.isNullOrBlank()) return
-        while (sessionEffects.size >= MAX_SESSIONS) {
-            val oldest = sessionEffects.keys.first()
-            sessionEffects.remove(oldest)?.release()
+        while (sessions.size >= MAX_SESSIONS) {
+            val oldest = sessions.keys.first()
+            sessions.remove(oldest)?.effect?.release()
         }
-        createEffect(sessionId)?.let {
-            sessionEffects[sessionId] = it
-            it.setGainDb(mapper.map(percent).gainDb)
-            notifyListeners()
+        val session = Session(packageName)
+        sessions[sessionId] = session
+        if (sessionsNeedEffects()) {
+            session.effect = createEffect(sessionId)?.also { it.setGainDb(sessionGainDb(packageName)) }
         }
+        notifyListeners()
     }
 
     fun detachSession(sessionId: Int) {
-        sessionEffects.remove(sessionId)?.release()
+        sessions.remove(sessionId)?.effect?.release()
         notifyListeners()
     }
 
@@ -137,15 +198,15 @@ class VolumeEngine(context: Context) {
             ?.also { it.onControlChanged = { handler.post { notifyListeners() } } }
 
     private fun applyGain(db: Float) {
+        mainDb = db
         effect?.setGainDb(db)
-        sessionEffects.values.forEach { it.setGainDb(db) }
+        sessions.values.forEach { s -> s.effect?.setGainDb(sessionGainDb(s.packageName)) }
     }
 
     private fun releaseEffects() {
         effect?.release()
         effect = null
-        sessionEffects.values.forEach { it.release() }
-        sessionEffects.clear()
+        sessions.values.forEach { it.effect?.release(); it.effect = null }
     }
 
     fun setPercent(value: Int) {
@@ -179,6 +240,7 @@ class VolumeEngine(context: Context) {
         appContext.contentResolver.unregisterContentObserver(observer)
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
         releaseEffects()
+        sessions.clear()
         notifyListeners()
     }
 
@@ -195,12 +257,14 @@ class VolumeEngine(context: Context) {
         percent = percent,
         target = mapper.map(percent),
         effectName = when {
-            mode == Prefs.MODE_PER_APP && started -> "per app (${sessionEffects.size} apps)"
-            else -> effect?.name?.let { "$it (global)" }
+            mode == Prefs.MODE_PER_APP && started -> "per app (${sessionEffectCount()} apps)"
+            else -> effect?.name?.let { "$it (global)" + if (mixerOn && started) " + mixer (${sessionEffectCount()} apps)" else "" }
         },
-        effectHasControl = if (mode == Prefs.MODE_PER_APP) sessionEffects.values.all { it.hasControl() }
+        effectHasControl = if (mode == Prefs.MODE_PER_APP) sessions.values.all { it.effect?.hasControl() ?: true }
             else effect?.hasControl() ?: false,
         mode = mode,
+        mixerOn = mixerOn,
+        activeApps = sessions.values.map { it.packageName }.distinct(),
         curve = curve,
         running = started,
     )
@@ -241,6 +305,11 @@ class VolumeEngine(context: Context) {
         handler.removeCallbacks(recheckRunnable)
         handler.postDelayed(recheckRunnable, 700)
     }
+
+    private fun sessionEffectCount() = sessions.values.count { it.effect != null }
+
+    /** One announced audio session: which app, and our effect on it (if one is needed now). */
+    private class Session(val packageName: String, var effect: AttenuationEffect? = null)
 
     private companion object {
         const val MAX_SESSIONS = 32

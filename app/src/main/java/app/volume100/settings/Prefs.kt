@@ -120,6 +120,26 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SLEEP_FADE, 30)
         set(v) = sp.edit().putInt(KEY_SLEEP_FADE, v).apply()
 
+    /** Mixer per app: an extra slider per app that announced its audio (optional, off by default). */
+    var mixerOn: Boolean
+        get() = sp.getBoolean(KEY_MIXER, false)
+        set(v) = sp.edit().putBoolean(KEY_MIXER, v).apply()
+
+    /**
+     * Mixer level of one app, 0..100 (100 = as loud as the main volume). Only apps whose slider the
+     * user moved are stored (by package name, on the phone only); 100 removes the entry again.
+     */
+    fun appLevel(packageName: String): Int = sp.getInt(KEY_APP_LEVEL + packageName, 100)
+
+    fun setAppLevel(packageName: String, level: Int) {
+        val l = level.coerceIn(0, 100)
+        sp.edit().apply { if (l == 100) remove(KEY_APP_LEVEL + packageName) else putInt(KEY_APP_LEVEL + packageName, l) }.apply()
+    }
+
+    /** Package names with a stored mixer level (so the list can show them while they are silent). */
+    fun mixerApps(): Set<String> =
+        sp.all.keys.filter { it.startsWith(KEY_APP_LEVEL) }.map { it.removePrefix(KEY_APP_LEVEL) }.toSet()
+
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -147,5 +167,7 @@ class Prefs(context: Context) {
         private const val KEY_SLEEP_AT = "sleep_at"
         private const val KEY_SLEEP_MIN = "sleep_minutes"
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
+        private const val KEY_MIXER = "mixer_on"
+        private const val KEY_APP_LEVEL = "app_level_"
     }
 }
