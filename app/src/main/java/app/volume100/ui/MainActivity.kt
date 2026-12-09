@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
     private val prefs by lazy { Prefs(this) }
     private val serviceOn = mutableStateOf(false)
     private val overlayOn = mutableStateOf(false)
+    private val barExtras = mutableStateOf(false)
     private val keysWanted = mutableStateOf(false)
     private val keysEnabled = mutableStateOf(false)
     private val keyStep = mutableStateOf(2)
@@ -162,6 +163,8 @@ class MainActivity : ComponentActivity() {
                             onService = ::setService,
                             overlayOn = overlayOn.value,
                             onOverlay = ::setOverlay,
+                            barExtras = barExtras.value,
+                            onBarExtras = { prefs.barExtras = it; barExtras.value = it },
                             keys = KeysUi(
                                 wanted = keysWanted.value,
                                 serviceEnabled = keysEnabled.value,
@@ -246,6 +249,7 @@ class MainActivity : ComponentActivity() {
     private fun refreshControls() {
         serviceOn.value = prefs.serviceWanted && VolumeService.isRunning
         overlayOn.value = prefs.overlayWanted && Settings.canDrawOverlays(this)
+        barExtras.value = prefs.barExtras
         keysWanted.value = prefs.keysWanted
         keysEnabled.value = isKeyServiceEnabled()
         keyStep.value = prefs.keyStep
@@ -466,6 +470,8 @@ private fun VolumeScreen(
     onService: (Boolean) -> Unit,
     overlayOn: Boolean,
     onOverlay: (Boolean) -> Unit,
+    barExtras: Boolean,
+    onBarExtras: (Boolean) -> Unit,
     keys: KeysUi,
     onMode: (String) -> Unit,
     mixer: MixerUi,
@@ -528,6 +534,8 @@ private fun VolumeScreen(
             SettingSwitch(stringResource(R.string.service_switch), stringResource(R.string.service_switch_help), serviceOn, onService)
             HorizontalDivider()
             SettingSwitch(stringResource(R.string.overlay_switch), stringResource(R.string.overlay_switch_help), overlayOn, onOverlay)
+            HorizontalDivider()
+            SettingSwitch(stringResource(R.string.bar_extras_switch), stringResource(R.string.bar_extras_help), barExtras, onBarExtras)
             HorizontalDivider()
             HelpText(stringResource(R.string.tile_help))
         }

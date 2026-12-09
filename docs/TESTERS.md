@@ -49,6 +49,7 @@ Zet muziek of een video aan (of tik op **Testtoon starten** in de app).
 | 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
 | 13 | Kaart **Mixer per app**: zet **Mixer per app** aan (en **Actief op de achtergrond**), start muziek in je muziekapp | De app verschijnt in de lijst met "Speelt nu"; met zijn schuif wordt alleen die app zachter. Verschijnt hij niet? Meld welke app het is |
 | 14 | Zet het volume op bijv. 12% via de luidspreker, sluit een koptelefoon of Bluetooth-apparaat aan, zet daar 37%, koppel los en weer aan | Bovenaan staat de naam van het apparaat; elk apparaat krijgt zijn eigen percentage terug |
+| 15 | Zet **Beltoon en mediaknoppen in de balk** aan en open de balk | Extra regel met 🔔 en een schuif voor de beltoon, en knoppen ⏮ ⏯ ⏭ die je muziek bedienen |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

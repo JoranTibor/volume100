@@ -108,4 +108,6 @@
     <string name="output_usb">USB-C-audio</string>
     <string name="output_bluetooth">Bluetooth</string>
     <string name="output_other">Andere uitgang</string>
+    <string name="bar_extras_switch">Beltoon en mediaknoppen in de balk</string>
+    <string name="bar_extras_help">Voegt aan de balk een schuif voor de beltoon met bellen/trillen toe, en vorige, afspelen/pauze en volgende.</string>
 </resources>

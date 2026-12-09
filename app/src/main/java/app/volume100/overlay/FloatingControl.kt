@@ -10,6 +10,7 @@ package app.volume100.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.media.AudioManager
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -17,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -216,7 +218,91 @@ class FloatingControl(
         }
     }
 
+    // ---------- optional extras (idea from the Windows Phone 8.1 volume panel; our own design) ----------
+    // Ringer: system steps only (Android plays the ringtone itself, our fine-step effect cannot reach
+    // it). Never down to 0: that would switch to silent, which needs "Do not disturb" access.
+    // Media buttons: plain media key events, like the sleep timer; no extra permission.
+
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val ringRow = row().apply { setPadding(0, dp(4), 0, 0) }
+    private val mediaRow = row().apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }
+    private val ringSeek = slider()
+    private val ringLabel = valueLabel()
+    private val extrasDivider = View(context).apply {
+        setBackgroundColor(0x1FFFFFFF)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+            setMargins(dp(8), dp(6), dp(8), dp(2))
+        }
+    }
+
+    /** 🔔 = ring, 📳 = vibrate. Tapping switches between the two (silent is left to Android). */
+    private val ringerButton = roundButton("🔔", 18f, "Ringer").apply {
+        setOnClickListener {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val next = if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) AudioManager.RINGER_MODE_VIBRATE
+                else AudioManager.RINGER_MODE_NORMAL
+            runCatching { audio.ringerMode = next } // SecurityException when "Do not disturb" is in the way
+            handler.postDelayed({ refreshRinger() }, 150)
+            scheduleHide()
+        }
+    }
+
+    private fun mediaButton(symbol: String, keyCode: Int, description: String) = roundButton(symbol, 18f, description).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(52), dp(44)).apply { setMargins(dp(10), 0, dp(10), 0) }
+        setOnClickListener {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val t = android.os.SystemClock.uptimeMillis()
+            audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, keyCode, 0))
+            audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, keyCode, 0))
+            scheduleHide()
+        }
+    }
+
+    private fun refreshRinger() {
+        val mode = audio.ringerMode
+        ringerButton.text = if (mode == AudioManager.RINGER_MODE_NORMAL) "🔔" else "📳"
+        ringSeek.max = audio.getStreamMaxVolume(AudioManager.STREAM_RING)
+        ringSeek.progress = audio.getStreamVolume(AudioManager.STREAM_RING)
+        ringSeek.isEnabled = mode == AudioManager.RINGER_MODE_NORMAL
+        ringLabel.text = if (mode == AudioManager.RINGER_MODE_NORMAL) "${ringSeek.progress}/${ringSeek.max}" else "—"
+    }
+
+    /** Adds or removes the extra rows to match the setting; called each time the bar opens. */
+    private fun applyExtras() {
+        val want = prefs.barExtras
+        val shown = ringRow.parent != null
+        if (want && !shown) {
+            panel.addView(extrasDivider)
+            panel.addView(ringRow)
+            panel.addView(mediaRow)
+        } else if (!want && shown) {
+            panel.removeView(extrasDivider)
+            panel.removeView(ringRow)
+            panel.removeView(mediaRow)
+        }
+        if (want) refreshRinger()
+    }
+
     init {
+        ringRow.addView(ringerButton)
+        ringRow.addView(ringSeek)
+        ringRow.addView(spacer(44))
+        ringRow.addView(ringLabel)
+        ringRow.addView(spacer(44))
+        mediaRow.addView(mediaButton("⏮", KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Previous"))
+        mediaRow.addView(mediaButton("⏯", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "Play or pause"))
+        mediaRow.addView(mediaButton("⏭", KeyEvent.KEYCODE_MEDIA_NEXT, "Next"))
+        ringSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                s?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                runCatching { audio.setStreamVolume(AudioManager.STREAM_RING, progress.coerceAtLeast(1), 0) }
+                refreshRinger()
+            }
+            override fun onStartTrackingTouch(s: SeekBar?) = handler.removeCallbacks(hideRunnable)
+            override fun onStopTrackingTouch(s: SeekBar?) = scheduleHide()
+        })
+
         volumeRow.addView(repeatButton("−", -1))
         volumeRow.addView(seek)
         volumeRow.addView(repeatButton("+", +1))
@@ -289,6 +375,7 @@ class FloatingControl(
         if (!panelAdded) {
             // Always near the top, like Android's own volume popup, so it does not cover the bubble.
             styleDimButton()
+            applyExtras()
             dimSeek.max = dimmer.maxDimPercent
             dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
             dimLabel.text = "${dimSeek.progress}%"

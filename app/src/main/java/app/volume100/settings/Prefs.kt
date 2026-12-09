@@ -120,6 +120,11 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SLEEP_FADE, 30)
         set(v) = sp.edit().putInt(KEY_SLEEP_FADE, v).apply()
 
+    /** Slider bar also shows the ringer (slider + ring/vibrate) and media buttons. Off by default. */
+    var barExtras: Boolean
+        get() = sp.getBoolean(KEY_BAR_EXTRAS, false)
+        set(v) = sp.edit().putBoolean(KEY_BAR_EXTRAS, v).apply()
+
     /** Mixer per app: an extra slider per app that announced its audio (optional, off by default). */
     var mixerOn: Boolean
         get() = sp.getBoolean(KEY_MIXER, false)
@@ -183,6 +188,7 @@ class Prefs(context: Context) {
         private const val KEY_SLEEP_MIN = "sleep_minutes"
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
         private const val KEY_MIXER = "mixer_on"
+        private const val KEY_BAR_EXTRAS = "bar_extras"
         private const val KEY_APP_LEVEL = "app_level_"
         private const val KEY_DEVICE_PERCENT = "device_percent_"
         private const val MAX_DEVICES = 20

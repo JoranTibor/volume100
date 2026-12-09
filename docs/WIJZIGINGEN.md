@@ -12,6 +12,8 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
 - **Volume per apparaat**: luidspreker, koptelefoon en elk Bluetooth-apparaat onthouden hun eigen
   percentage. Bovenaan staat nu voor welk apparaat het volume geldt (bijv. "Mediavolume · JBL Flip 5").
+- **Beltoon en mediaknoppen in de balk** (optioneel): een schuif voor de beltoon met een knop
+  bellen/trillen, en vorige, afspelen/pauze en volgende.
 
 ## 8 december 2026, avond (nieuwe layout)
 

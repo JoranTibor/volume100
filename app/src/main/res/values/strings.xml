@@ -112,4 +112,6 @@
     <string name="output_usb">USB-C audio</string>
     <string name="output_bluetooth">Bluetooth</string>
     <string name="output_other">Other output</string>
+    <string name="bar_extras_switch">Ringer and media buttons in the bar</string>
+    <string name="bar_extras_help">Adds a ringer slider with ring/vibrate and previous, play/pause, next to the slider bar.</string>
 </resources>

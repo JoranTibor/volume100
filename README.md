@@ -29,6 +29,7 @@ Fusion with Android 16.
 - "Per app" mode as a fallback for future Android versions.
 - Each output (speaker, headphones, every Bluetooth device) remembers its own exact percentage;
   the volume card shows which output it is for.
+- Optional: ringer slider (ring/vibrate) and previous / play-pause / next on the slider bar.
 
 **Mixer per app** (optional)
 - A slider per app on top of the main volume, remembered per app. An app can only be made quieter,
