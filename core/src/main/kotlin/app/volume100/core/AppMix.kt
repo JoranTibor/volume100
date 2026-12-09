@@ -24,6 +24,7 @@ object AppMix {
     fun gainDb(level: Int): Float {
         val l = level.coerceIn(0, 100)
         if (l == 0) return MUTE_DB
+        if (l == 100) return 0f // not -0f: same value, but a plain 0 is clearer in logs and tests
         return MIN_DB * (100 - l) / 99f
     }
 
