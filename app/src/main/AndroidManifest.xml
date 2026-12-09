@@ -82,6 +82,21 @@
             </intent-filter>
         </service>
 
+        <!-- Second (and last) tile: the sleep timer. Google advises at most two tiles per app. -->
+        <service
+            android:name=".service.SleepTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_sleep"
+            android:label="@string/sleep_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <!-- Phase 3, optional: hardware volume buttons in fine steps. Off until the user turns it
              on in Android's accessibility settings after reading the in-app explanation. -->
         <service
@@ -99,6 +114,25 @@
 
         <!-- Only signals that Android itself sends (BOOT_COMPLETED, MY_PACKAGE_REPLACED). The vendor
              signal QUICKBOOT_POWERON is left out on purpose: any app could send that one. -->
+        <!-- Sleep-timer widget. Exported because the home screen (Android) must be able to ask it
+             to draw itself; it only answers APPWIDGET_UPDATE and reads nothing from outside. -->
+        <receiver
+            android:name=".widget.SleepWidget"
+            android:exported="true"
+            android:label="@string/sleep_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sleep_widget_info" />
+        </receiver>
+        <!-- − / + on the sleep-timer widget while the timer is off. Not exported: only the app's
+             own widget buttons can reach it. -->
+        <receiver
+            android:name=".widget.SleepWidgetActions"
+            android:exported="false" />
+
         <receiver
             android:name=".service.BootReceiver"
             android:exported="true">

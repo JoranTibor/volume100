@@ -59,7 +59,7 @@ class VolumeKeyService : AccessibilityService() {
     }
 
     private val showPanel = Runnable {
-        if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+        if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_KEY_PANEL)
     }
 
     private fun stopHold() {
@@ -83,6 +83,7 @@ class VolumeKeyService : AccessibilityService() {
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         stopHold()
+        handler.removeCallbacks(showPanel)
         dimmer.accessibilityContext = null
         return super.onUnbind(intent)
     }
@@ -133,8 +134,14 @@ class VolumeKeyService : AccessibilityService() {
         }
     }
 
+    /** Same choice as on the bar: Off / Soft / Normal (Volume100 settings). */
     private fun tick() {
-        runCatching { vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)) }
+        val effect = when (prefs.haptics) {
+            Prefs.HAPTIC_OFF -> return
+            Prefs.HAPTIC_NORMAL -> VibrationEffect.EFFECT_CLICK
+            else -> VibrationEffect.EFFECT_TICK
+        }
+        runCatching { vibrator?.vibrate(VibrationEffect.createPredefined(effect)) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit

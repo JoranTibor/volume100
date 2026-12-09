@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Sleep-timer widget, one row:  zZ  [−]  30 min / Sleep timer  [+]  [Start]
+     While running:                zZ  [−]  29:59 / until 23:45    [+]  [Stop]   (− / + = 5 minutes) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/widget_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="zᶻ"
+        android:textColor="@color/widget_accent"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <include layout="@layout/widget_sleep_controls" />
+</LinearLayout>

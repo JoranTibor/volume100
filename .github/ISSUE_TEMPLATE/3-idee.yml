@@ -1,0 +1,15 @@
+name: "Idee of wens / Idea or wish"
+description: "Iets wat de app zou moeten kunnen / Something the app should be able to do"
+title: "[Idee/Idea] "
+labels: ["enhancement", "nieuw"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Wat zou je willen? / What would you like?"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Waarom helpt dit jou? / Why would this help you?"

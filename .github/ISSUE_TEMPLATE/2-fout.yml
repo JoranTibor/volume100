@@ -1,0 +1,37 @@
+name: "Fout melden / Bug report"
+description: "Iets werkt niet zoals verwacht / Something doesn't work as expected"
+title: "[Fout/Bug] "
+labels: ["bug", "nieuw"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ Dit bericht is openbaar: zet er geen persoonlijke gegevens in.
+        ⚠️ This report is public: please don't include personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: "Wat ging er mis? / What went wrong?"
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: "Hoe krijg je het weer zo? / How can we make it happen again?"
+      placeholder: "1. Open de app ... / 1. Open the app ..."
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Wat had je verwacht? / What did you expect?"
+  - type: input
+    id: phone
+    attributes:
+      label: "Telefoon en Android-versie / Phone and Android version"
+      placeholder: "Motorola Edge 50 Fusion, Android 16"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: "Testversie / Test build"
+      placeholder: "build 11"

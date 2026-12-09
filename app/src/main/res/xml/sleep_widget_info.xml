@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- No periodic updates (updatePeriodMillis 0): the countdown is an Android Chronometer and the
+     rest only changes when you start, extend or stop the timer or change its length.
+     Two rows by default (4x2); can be made one row high (4x1). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/sleep_widget_description"
+    android:initialLayout="@layout/widget_sleep"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:previewLayout="@layout/widget_sleep_large"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

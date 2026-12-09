@@ -1,5 +1,7 @@
 # Ontwerp: basis van de volume-app
 
+*[English version](en/DESIGN.md)*
+
 Datum: 8 december 2026. Werknaam: **Volume100** (pakket `app.volume100`, kan nog veranderen).
 
 ## Doel
@@ -30,7 +32,7 @@ of aanpast, voegt eerst die regel toe. Vóór de eerste release komt er ook een 
 ## Architectuur
 
 ```
-volume-app/
+volume100/
 ├── core/   pure Kotlin, geen Android: de rekenkern (getest op elke computer)
 │   ├── VolumeCurve      dB per systeemstap, gemeten of geschat
 │   ├── PercentMapper    0..100% → (systeemstap, demping in dB)
@@ -50,12 +52,20 @@ volume-app/
     │   ├── SleepTimer               slaaptimer: uitfaden, pauze-toets, volume terug; eigen melding
     │   ├── VolumeKeyService         toegankelijkheidsdienst: volumeknoppen + geavanceerd dimmen
     │   ├── VolumeTileService        snelmenu-tegel
+    │   ├── SleepTileService         snelmenu-tegel slaaptimer (start met laatste lengte / stop)
     │   └── BootReceiver             start opnieuw na herstart of update
+    ├── widget/SleepWidget           slaaptimer-widget (lengte − / +, start, aftellen via Chronometer, −5/+5, stop; 1 of 2 rijen); alleen bijgewerkt bij wijziging
     ├── overlay/FloatingControl      zwevende knop + balk (volume, dimmer, ⚙) boven andere apps
+    ├── overlay/VerticalSlider       rechtopstaande schuif voor de balk naast de volumeknoppen
     ├── overlay/ScreenDimmer         dimlaag: gewone overlay (max 80%) of via toegankelijkheid (95%)
     ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen
+    ├── settings/StepHaptics         trillen per 1%-stap (uit / zacht / normaal)
     ├── ui/QuickLaunchActivity       app-icoon: toont de balk, 2e tik opent de instellingen
-    └── ui/MainActivity              instellingen: volume, knoppen, slaaptimer, dimmer, toestelcheck
+    ├── ui/MainActivity              instellingen: volumekaart, bediening, knoppen, toestelcheck
+    ├── ui/DimmerCard, SleepCard     kaarten voor de schermdimmer en de slaaptimer
+    ├── ui/BarOptionsCard            instellingen voor balk en zwevende knop
+    ├── ui/Style                     kleuren van de telefoon (Material You) en inklapbare kaarten
+    └── ui/SupportCard               Ko-fi-kaart (alleen in de github-versie; leeg in de play-versie)
 ```
 
 Waarom twee modules: de rekenkern is het hart van de app en moet kloppen op elk toestel. Zonder
@@ -95,6 +105,29 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
   prioriteit. Neemt een andere app (bijv. Dolby/Moto Audio of een equalizer) het over, dan toont de
   app een waarschuwing.
 
+### Bediening: platformregels (onderzoek 8 dec 2026)
+
+Elk punt is een instelling in de kaart **Balk en zwevende knop**; de standaard staat tussen haakjes.
+
+- **Sluittijd** (aan): de balk volgt `AccessibilityManager.getRecommendedTimeoutMillis`, dus de
+  Android-instelling "Tijd om actie te ondernemen", met 8 s als minimum.
+- **Aanraakmaten** (aan): − en + zijn 48 dp (Android-minimum). Het lipje is 48 dp breed om aan te
+  raken maar tekent maar 14 dp; `systemGestureExclusionRects` voorkomt dat het Terug-gebaar het
+  overneemt. Optie: lipje alleen losmaken met lang indrukken.
+- **Trillen** (zacht): `SEGMENT_FREQUENT_TICK` op Android 14+ (door Google bedoeld voor "individuele
+  percentages"), anders `CLOCK_TICK`; `CONFIRM` bij 0% en 100%.
+- **Plek** (boven): boven, onder (96 dp boven de onderrand, buiten de home-veeg) of naast de bubbel.
+  Na een volumeknop kan het ook een rechtopstaande balk aan de rechter- of linkerrand zijn (zoals
+  Android 16), met een eigen `VerticalSlider` en een Terug-gebaar-uitzondering op de schuif.
+- **Dempen**: tik op het percentage, zoals het luidsprekericoon in Android 15/16.
+- **Tegels**: maximaal twee (Volume en Slaaptimer), zoals Google aanraadt; de slaaptimer-tegel
+  wordt pas aangeboden als iemand de slaaptimer gebruikt (`requestAddTileService`, één keer).
+- **TalkBack**: de bubbel heeft voorleesacties, want slepen mag nooit de enige manier zijn.
+- **Zonder zwevend venster**: banken en Android-instellingen verbergen zwevende vensters, en Android
+  Go staat ze niet toe. Daarom werkt alles ook via melding, tegels, widget en app-icoon.
+- **Geen Live Update**: de melding vraagt geen promotie naar "Live Update"; Google staat dat niet
+  toe voor snelle toegang tot app-functies.
+
 ### Privacy
 
 - Geen INTERNET-permissie. Het manifest verwijdert die zelfs als een bibliotheek hem toevoegt, en de
@@ -118,9 +151,9 @@ Gemeten op de Motorola Edge 50 Fusion (15 stappen, ruim 58 dB bereik, elke 1% is
 
 | Fase | Wat | Status |
 | --- | --- | --- |
-| 0. Basis | Projectskelet, licentie, credits, CI | Klaar in dit ontwerp, Android-build nog niet gedraaid |
+| 0. Basis | Projectskelet, licentie, credits, CI met privacycontroles | Klaar; GitHub Actions bouwt en controleert elke push |
 | 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
-| 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, testen op de Motorola |
+| 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, getest op de Motorola |
 | 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5%, vasthouden = doorgaan | Gebouwd 8 dec |
 | 3b. Dimmer | Schermdimmer, warm filter, geavanceerd dimmen, schema, timer | Gebouwd en getest 8 dec |
 | 3c. Slaaptimer | Uitfaden, pauzeren, volume terug, +5/+15/Stop | Gebouwd 8 dec |

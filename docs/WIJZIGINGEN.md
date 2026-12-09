@@ -1,9 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Wat is er nieuw
 
-De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub.
+*[English version](en/CHANGELOG.md)*
 
-## 9 december 2026 (mixer per app)
+De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
+nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
+
+## 9 december 2026, avond (mixer per app en ideeën uit Windows Phone)
 
 - **Mixer per app** (optioneel, staat uit): een schuif per app, bovenop het hoofdvolume. Zo zet je
   bijvoorbeeld een spelletje zachter terwijl je muziek op hetzelfde volume blijft. Een app kan alleen
@@ -12,8 +15,43 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
 - **Volume per apparaat**: luidspreker, koptelefoon en elk Bluetooth-apparaat onthouden hun eigen
   percentage. Bovenaan staat nu voor welk apparaat het volume geldt (bijv. "Mediavolume · JBL Flip 5").
-- **Beltoon en mediaknoppen in de balk** (optioneel): een schuif voor de beltoon met een knop
-  bellen/trillen, en vorige, afspelen/pauze en volgende.
+- **Beltoon en mediaknoppen in de balk** (optioneel, kaart **Balk en zwevende knop**): een schuif
+  voor de beltoon met een knop bellen/trillen, en vorige, afspelen/pauze en volgende.
+
+## 9 december 2026, middag (slaaptimer-widget vernieuwd)
+
+- De **slaaptimer-widget** toont nu vóór het starten hoe lang de timer loopt ("30 min"). Met **−** en
+  **+** kies je de lengte in stappen van 5 minuten; daarna **Start**.
+- Loopt de timer, dan zie je een grote aftelklok met de eindtijd. **−** en **+** halen er 5 minuten af
+  of tellen 5 minuten op; **Stop** zet hem uit.
+- Nieuw ontwerp: standaard twee rijen (titel en status bovenaan, bediening eronder). Je kunt hem ook
+  één rij hoog maken.
+- Een lengte die je in de app typt, wordt meteen bewaard (ook zonder Start), dus de widget en de
+  tegel gebruiken hem ook.
+
+## 9 december 2026 (balk en knop naar keuze)
+
+Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of uit zet:
+
+- **Plek van de balk**: Boven, Onder of Bij knop (naast de zwevende knop, dichter bij je duim).
+- **Balk na een volumeknop**: Normaal, of een rechtopstaande balk aan de rechter- of linkerrand,
+  naast de knoppen, zoals die van Android zelf. **⋯** opent de hele balk.
+- **Trillen per stap**: Uit, Zacht (heel zacht tikje per 1%, Android 14+) of Normaal. Bij 0% en
+  100% voel je een duidelijker tik.
+- **Sluittijd van Android**: de balk blijft open zo lang als je bij Android hebt ingesteld onder
+  Toegankelijkheid > **Tijd om actie te ondernemen** (nooit korter dan 8 seconden).
+- **Grote knoppen**: − en + zijn 48 dp, en het lipje aan de rand is makkelijker te raken (het blijft
+  dun ogen). Het lipje botst niet meer met het Terug-gebaar.
+- **Lipje losmaken met lang indrukken**: handig als je met gebaren navigeert.
+- **Tik op het percentage om te dempen**; nog een tik zet het oude volume terug.
+- **Laten zien wat aanstaat**: één regel bovenaan, bijvoorbeeld "Zwevende knop · Dimmer 60% · Timer tot 23:45".
+- **Slaaptimer-tegel** in het snelmenu: start met je laatste lengte of stopt de timer. De app biedt
+  hem één keer aan als je de slaaptimer voor het eerst gebruikt (Android 13+).
+- **Slaaptimer-widget** voor je startscherm: tik **Start** en de slaaptimer loopt met de lengte
+  die je het laatst koos. Daarna zie je een aftelklok en hoe laat de media stopt, met **+5 min** en
+  **Stop**. Tik op de rest van de widget om de app te openen.
+- TalkBack: de zwevende knop heeft nu acties (Balk openen, Naar de rand, Verwijderen).
+- Versie en licenties staan in een eigen kaart **Over Volume100**.
 
 ## 8 december 2026, avond (nieuwe layout)
 
@@ -28,6 +66,10 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - Tik naast de balk en hij verdwijnt meteen; die tik opent niet de app eronder.
 - De zwevende knop blijft zichtbaar als de balk open is; tik erop om de balk te sluiten.
 - Screenshot met aan/uit + volume omlaag: de balk verschijnt pas daarna, dus niet meer op de foto.
+- Zwevende knop helemaal weg: sleep hem naar het ✕ onderaan het scherm. Weer aanzetten kan in de app.
+- De melding heeft geen knop "Schuif" meer (die werkte niet vanaf het vergrendelscherm).
+- Tik je op het lipje aan de rand, dan opent de balk en blijft het lipje aan de rand.
+- De balk verschijnt nooit op het vergrendelscherm, zodat hij ontgrendelen niet in de weg kan zitten.
 
 ## 8 december 2026 (testversie 5 en 6)
 
@@ -40,7 +82,8 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
 - **App-icoon opent een balk** met volume en dimmer boven elke app. Nog eens tikken (of ⚙) opent
   alle instellingen.
 - **Knop vasthouden**: met de echte volumeknoppen en met − / + gaat het volume door tot je loslaat.
-- Zwevende knop: paneel minder doorzichtig, het bolletje verdwijnt zolang het paneel open is.
+- Zwevende knop: paneel minder doorzichtig, het bolletje verdwijnt zolang het paneel open is
+  ('s avonds weer veranderd: het blijft nu zichtbaar).
 - Nieuwe testsleutel: wie een versie van vóór 9 december had, moet de app één keer verwijderen.
 
 ## Eerder op 8 december 2026

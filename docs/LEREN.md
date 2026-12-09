@@ -52,7 +52,7 @@ direct op een aangesloten telefoon zetten. Dat is niet nodig zolang GitHub voor 
                                     │
                                     ▼
                     GitHub Actions start vanzelf (± 3 min)
-                      1. rekenkern testen (10 tests)
+                      1. rekenkern testen (23 tests)
                       2. APK bouwen
                       3. controleren: geen internetrecht
                                     │
@@ -98,10 +98,10 @@ dB die is (`getStreamVolumeDb`). Dat meten we, in plaats van te gokken.
 | --- | --- |
 | [`core/.../PercentMapper.kt`](../core/src/main/kotlin/app/volume100/core/PercentMapper.kt) | De rekenkern: percentage → systeemstand + dB. Bovenstaande tabel komt hieruit |
 | [`core/.../VolumeCurve.kt`](../core/src/main/kotlin/app/volume100/core/VolumeCurve.kt) | Hoe hard elke systeemstand is |
-| [`core/src/test/...`](../core/src/test/kotlin/app/volume100/core/PercentMapperTest.kt) | De 10 tests (ook met de echte Motorola-meting), bijv. "elk percentage is harder dan het vorige" |
+| [`core/src/test/...`](../core/src/test/kotlin/app/volume100/core/) | De 23 tests van de rekenkern (ook met de echte Motorola-meting), bijv. "elk percentage is harder dan het vorige" |
 | [`app/.../audio/VolumeEngine.kt`](../app/src/main/java/app/volume100/audio/VolumeEngine.kt) | Zet stand en effect, en volgt de gewone knoppen |
 | [`app/.../audio/DynamicsProcessingEffect.kt`](../app/src/main/java/app/volume100/audio/DynamicsProcessingEffect.kt) | Het digitale volume-effect |
-| [`app/.../ui/MainActivity.kt`](../app/src/main/java/app/volume100/ui/MainActivity.kt) | Het scherm: schuif, knoppen, toestelcheck |
+| [`app/.../ui/MainActivity.kt`](../app/src/main/java/app/volume100/ui/MainActivity.kt) | Het instellingenscherm: volume, kaarten, toestelcheck (dimmer en slaaptimer in `DimmerCard.kt` en `SleepCard.kt`) |
 | [`app/src/main/AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) | Welke rechten de app vraagt (en dat INTERNET verboden is) |
 | [`NOTICE.md`](../NOTICE.md) | Wie we crediten en waarvoor |
 
@@ -119,8 +119,8 @@ Je verandert de tekst van een knop, direct in de browser, en kijkt hoe GitHub de
    **Commit changes**. Je hebt nu een commit gemaakt én gepusht.
 5. Ga naar [Actions](https://github.com/JoranTibor/volume100/actions). Je ziet je commit staan, met
    een geel bolletje (bezig). Klik erop en kijk mee hoe de stappen een voor een groen worden.
-6. Na het groene vinkje: download de APK zoals in de testhandleiding en installeer hem. De knop
-   heet nu anders.
+6. Na het groene vinkje: download de APK zoals in de testhandleiding (stap 1, via Actions) en
+   installeer hem. De knop heet nu anders (op een telefoon in het Nederlands).
 
 Gaat er iets mis, dan is dat niet erg: elke commit kan teruggedraaid worden. Vraag het gewoon in het
 project.
@@ -128,3 +128,13 @@ project.
 **Extra oefening:** maak in stap 3 per ongeluk een fout, bijvoorbeeld haal `</string>` weg. De build
 wordt dan rood. Klik op de rode stap en zoek de regel met `error`. Zo lees je een foutmelding.
 Herstel het daarna op dezelfde manier.
+
+## 6. Feedback en het dagrapport
+
+- **Issues** zijn de meldingen op GitHub (tabblad *Issues*). Testers kiezen via
+  [New issue](https://github.com/JoranTibor/volume100/issues/new/choose) een formulier: *Testverslag*,
+  *Fout melden* of *Idee of wens*. Elke nieuwe melding krijgt het label `nieuw` (= nog niet bekeken).
+  Let op: issues zijn openbaar.
+- **Dagrapport:** elke ochtend rond 09:00 krijg je in het Claude-project een kort rapport: wat er
+  veranderd is, nieuwe feedback en hoeveel keer elke testversie gedownload is. Dat rapport staat dus
+  niet op GitHub.

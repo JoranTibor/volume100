@@ -1,5 +1,7 @@
 # Privacy-bewaking
 
+*[English version](en/PRIVACY.md)*
+
 Volume100 belooft: geen internet, niets wegsturen, alleen eigen instellingen op de telefoon.
 Deze belofte wordt bij **elke build** automatisch gecontroleerd door GitHub (de CI). Als er
 iets bijkomt dat niet is afgesproken, wordt de build rood en komt er geen APK.
@@ -21,7 +23,7 @@ overleg met JT, en de reden staat erbij.
 ## Wat er op de telefoon bewaard wordt
 
 Alleen de instellingen van de app zelf (volume-%, aan/uit-schakelaars, plek van de zwevende knop,
-stapgrootte). Met de **Mixer per app** ook de pakketnaam (bijv. `com.spotify.music`) van elke app
+stapgrootte, dimmer- en timerinstellingen). Met de **Mixer per app** ook de pakketnaam (bijv. `com.spotify.music`) van elke app
 waarvan je de schuif verschuift, met die stand; schuif terug naar 100% en hij is weer weg. Welke apps
 er spelen leest de app uit de aanmelding die die apps zelf naar Android sturen; dat wordt niet bewaard.
 Per geluidsuitgang wordt het laatste percentage onthouden, met de naam die Android aan die uitgang

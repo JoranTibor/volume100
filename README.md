@@ -1,16 +1,19 @@
 # Volume100 (working name)
 
+*English · [Nederlands](docs/LEESMIJ.md)*
+
 Media volume from 0 to 100 % in 1 % steps on Android, fully on your phone: no internet
 permission, no accounts, no tracking. Made for people whose lowest volume is too loud, who want
 finer steps, or whose volume buttons are broken.
 
-**Status:** test versions available (not yet in the Play Store). Tested on a Motorola Edge 50
-Fusion with Android 16.
+**Status:** test versions available (not yet in the Play Store). Needs Android 9 or newer. Tested
+on a Motorola Edge 50 Fusion with Android 16.
 
 **Download the newest test version:**
 [Volume100-test.apk](https://github.com/JoranTibor/volume100/releases/latest/download/Volume100-test.apk)
 · [all versions](https://github.com/JoranTibor/volume100/releases)
-· [how to install and test (Dutch)](docs/TESTERS.md)
+· [how to install and test](docs/en/TESTERS.md)
+· [what's new](docs/en/CHANGELOG.md)
 
 ## Features
 
@@ -22,7 +25,7 @@ Fusion with Android 16.
 - Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
 - Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for
   all settings.
-- Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle.
+- Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle, or drag it onto the ✕ to close it.
 - Optional: the hardware volume buttons move the volume in 1, 2 or 5 % steps. Hold a button (or
   − / + on screen) and the volume keeps moving until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
@@ -30,6 +33,12 @@ Fusion with Android 16.
 - Each output (speaker, headphones, every Bluetooth device) remembers its own exact percentage;
   the volume card shows which output it is for.
 - Optional: ringer slider (ring/vibrate) and previous / play-pause / next on the slider bar.
+- Your choice: where the bar appears (top, bottom, by the button), upright at the edge after a
+  volume button, vibration per step (off, soft,
+  normal), close time from Android, large buttons, long press to free the handle, tap the
+  percentage to mute. Works with TalkBack.
+- Everything also works without the floating button: from the notification, the quick settings
+  tiles and the app icon.
 
 **Mixer per app** (optional)
 - A slider per app on top of the main volume, remembered per app. An app can only be made quieter,
@@ -45,11 +54,13 @@ Fusion with Android 16.
 **Sleep timer**
 - Stops music, podcasts and videos after a set time. The volume fades out in 1 % steps first,
   then playback pauses and the volume goes back to where it was.
-- Notification with +5 min, +15 min and Stop.
+- Notification with +5 min, +15 min and Stop, and its own quick settings tile.
+- Home-screen widget: shows the length before you start, − / + to change it, a countdown with the
+  end time while running, and Stop.
 
 **Privacy**
 - No internet permission, no accounts, no ads, no tracking. Settings stay on the phone and are not
-  backed up. CI checks every build for this ([details, Dutch](docs/PRIVACY.md)).
+  backed up. CI checks every build for this ([details](docs/en/PRIVACY.md)).
 - The optional accessibility service only reads the two volume buttons and draws the dimming
   layer; it cannot read the screen.
 
@@ -66,9 +77,11 @@ most 80 % opaque, so normal dimming stops there; advanced dimming is drawn by th
 service, which Android trusts. The schedule and timers need no alarm permission: the app's
 foreground service checks them while it runs.
 
-Details (Dutch): [design](docs/ONTWERP.md), [testing guide](docs/TESTTOESTEL.md),
-[guide for testers](docs/TESTERS.md), [learn how it works](docs/LEREN.md),
-[privacy](docs/PRIVACY.md), [Play Store plan](docs/PLAY-STORE.md), [what's new](docs/WIJZIGINGEN.md).
+More details: [design](docs/en/DESIGN.md), [guide for testers](docs/en/TESTERS.md),
+[privacy](docs/en/PRIVACY.md), [what's new](docs/en/CHANGELOG.md).
+Only in Dutch, for the maintainer: [test guide for the test phone](docs/TESTTOESTEL.md),
+[learning git and how the app works](docs/LEREN.md), [Play Store plan](docs/PLAY-STORE.md),
+[will it keep working on new Android versions](docs/ONDERZOEK-TOEKOMST.md).
 
 ## Build
 
