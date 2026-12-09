@@ -147,6 +147,14 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_BAR_POS, BAR_TOP) ?: BAR_TOP
         set(v) = sp.edit().putString(KEY_BAR_POS, v).apply()
 
+    /**
+     * After a hardware volume button: the normal bar (KEYBAR_NORMAL, default), or an upright bar at
+     * the right or left edge, next to the buttons, like Android's own volume popup.
+     */
+    var keyBarSide: String
+        get() = sp.getString(KEY_KEYBAR_SIDE, KEYBAR_NORMAL) ?: KEYBAR_NORMAL
+        set(v) = sp.edit().putString(KEY_KEYBAR_SIDE, v).apply()
+
     /** Tap the percentage on the bar to mute, tap again to go back. */
     var tapToMute: Boolean
         get() = sp.getBoolean(KEY_TAP_MUTE, true)
@@ -174,6 +182,9 @@ class Prefs(context: Context) {
         const val BAR_TOP = "top"
         const val BAR_BOTTOM = "bottom"
         const val BAR_NEAR_BUBBLE = "bubble"
+        const val KEYBAR_NORMAL = "normal"
+        const val KEYBAR_RIGHT = "right"
+        const val KEYBAR_LEFT = "left"
 
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -206,6 +217,7 @@ class Prefs(context: Context) {
         private const val KEY_UNDOCK_LONG = "undock_long_press"
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_BAR_POS = "bar_position"
+        private const val KEY_KEYBAR_SIDE = "key_bar_side"
         private const val KEY_TAP_MUTE = "tap_to_mute"
         private const val KEY_MUTED_FROM = "muted_from"
         private const val KEY_STATUS_LINE = "show_status_line"

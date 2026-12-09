@@ -31,6 +31,7 @@ fun BarOptionsCard(prefs: Prefs, onStatusLine: (Boolean) -> Unit) {
     var longPress by remember { mutableStateOf(prefs.undockLongPress) }
     var haptics by remember { mutableStateOf(prefs.haptics) }
     var position by remember { mutableStateOf(prefs.barPosition) }
+    var keyBar by remember { mutableStateOf(prefs.keyBarSide) }
     var mute by remember { mutableStateOf(prefs.tapToMute) }
     var statusLine by remember { mutableStateOf(prefs.showStatusLine) }
 
@@ -40,6 +41,13 @@ fun BarOptionsCard(prefs: Prefs, onStatusLine: (Boolean) -> Unit) {
             listOf(Prefs.BAR_TOP to R.string.bar_position_top, Prefs.BAR_BOTTOM to R.string.bar_position_bottom, Prefs.BAR_NEAR_BUBBLE to R.string.bar_position_bubble),
             position,
         ) { position = it; prefs.barPosition = it }
+        HorizontalDivider()
+        FieldLabel(stringResource(R.string.keybar_title))
+        Choices(
+            listOf(Prefs.KEYBAR_NORMAL to R.string.keybar_normal, Prefs.KEYBAR_RIGHT to R.string.keybar_right, Prefs.KEYBAR_LEFT to R.string.keybar_left),
+            keyBar,
+        ) { keyBar = it; prefs.keyBarSide = it }
+        HelpText(stringResource(R.string.keybar_help))
         HorizontalDivider()
         FieldLabel(stringResource(R.string.haptics_title))
         Choices(

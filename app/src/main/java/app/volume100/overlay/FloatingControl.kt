@@ -227,6 +227,61 @@ class FloatingControl(
         }
     }
 
+    // ---------- upright bar next to the volume buttons (option) ----------
+
+    // Like Android's own volume popup: [value] [+] [slider] [−] [⋯ full bar], at the right or left edge.
+    private val sideLabel = valueLabel().apply {
+        gravity = Gravity.CENTER
+        setPadding(0, 0, 0, dp(2))
+        layoutParams = LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT)
+        if (prefs.tapToMute) {
+            isClickable = true
+            setOnClickListener { toggleMute() }
+            contentDescription = context.getString(app.volume100.R.string.a11y_mute)
+        }
+    }
+    private val sideSlider = VerticalSlider(context, accent).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(SIDE_SLIDER_DP)).apply { setMargins(0, dp(4), 0, dp(4)) }
+        contentDescription = context.getString(app.volume100.R.string.a11y_volume)
+        onChange = { v -> engine.setPercent(v); StepHaptics.step(this, prefs, v) }
+        onTouchStart = { handler.removeCallbacks(hideRunnable) }
+        onTouchEnd = { scheduleHide() }
+        // Near the screen edge the Back gesture starts; keep the slider for ourselves (Android 10+).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+                v.systemGestureExclusionRects = listOf(android.graphics.Rect(0, 0, r - l, b - t))
+            }
+        }
+    }
+    private val sidePanel = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(4), dp(10), dp(4), dp(8))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(28).toFloat()
+            setColor(panelFill)
+            setStroke(dp(1), 0x26FFFFFF)
+        }
+    }
+    private val sideParams = overlayParams()
+    /** The bar that is on screen now: [panel] or [sidePanel]. */
+    private var shown: View = panel
+
+    init {
+        fun vertical(v: View) = v.apply {
+            (layoutParams as LinearLayout.LayoutParams).setMargins(dp(4), dp(3), dp(4), dp(3))
+        }
+        sidePanel.addView(sideLabel)
+        sidePanel.addView(vertical(repeatButton("+", +1)))
+        sidePanel.addView(sideSlider)
+        sidePanel.addView(vertical(repeatButton("−", -1)))
+        sidePanel.addView(
+            vertical(roundButton("⋯", 20f, context.getString(app.volume100.R.string.a11y_full_bar)).apply {
+                setOnClickListener { switchToFullBar() }
+            }),
+        )
+    }
+
     init {
         volumeRow.addView(repeatButton("−", -1))
         volumeRow.addView(seek)
@@ -292,7 +347,7 @@ class FloatingControl(
     fun remove() {
         handler.removeCallbacksAndMessages(null)
         if (bubbleAdded) runCatching { wm.removeView(bubble) }
-        if (panelAdded) runCatching { wm.removeView(panel) }
+        if (panelAdded) runCatching { wm.removeView(shown) }
         removeScrim()
         hideTrash()
         bubbleAdded = false
@@ -314,6 +369,8 @@ class FloatingControl(
         bubble.text = if (dockSide == 0) "$percent%" else ""
         label.text = if (muted) "🔇" else "$percent%"
         seek.progress = percent
+        sideLabel.text = label.text
+        sideSlider.value = percent
     }
 
     /** Tap on the percentage: mute; tap again: back to where it was (like Android's own panel). */
@@ -368,24 +425,58 @@ class FloatingControl(
         }
     }
 
-    fun showPanel() {
+    /**
+     * Opens the bar. [fromKeys]: opened by a hardware volume button; with that option on, the
+     * upright bar appears at the screen edge next to the buttons instead.
+     */
+    fun showPanel(fromKeys: Boolean = false) {
         // Never on the lock screen: the touch-catching layer would block the unlock swipe.
         if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
-            panelParams.width = panelWidth() // the screen may have turned since last time
-            placePanel()
-            // Always near the top, like Android's own volume popup, so it does not cover the bubble.
-            styleDimButton()
-            dimSeek.max = dimmer.maxDimPercent
-            dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
-            dimLabel.text = "${dimSeek.progress}%"
+            val side = fromKeys && prefs.keyBarSide != Prefs.KEYBAR_NORMAL
+            if (side) placeSidePanel() else prepareFullBar()
+            shown = if (side) sidePanel else panel
             // Scrim first, so the bar lies on top of it. The bubble stays visible; tapping it closes the bar.
             if (!scrimAdded) scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
-            panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
+            panelAdded = runCatching { wm.addView(shown, if (side) sideParams else panelParams) }.isSuccess
             panelVisible = panelAdded
             // Never leave the touch-catching layer behind without the bar on top of it.
             if (!panelAdded) { removeScrim(); return }
         }
+        scheduleHide()
+    }
+
+    private fun prepareFullBar() {
+        panelParams.width = panelWidth() // the screen may have turned since last time
+        placePanel()
+        styleDimButton()
+        dimSeek.max = dimmer.maxDimPercent
+        dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
+        dimLabel.text = "${dimSeek.progress}%"
+    }
+
+    /** Upright bar at the right or left edge: upper part of the screen in portrait, centred in landscape. */
+    private fun placeSidePanel() {
+        val dm = context.resources.displayMetrics
+        val landscape = dm.widthPixels > dm.heightPixels
+        (sideSlider.layoutParams as LinearLayout.LayoutParams).height =
+            minOf(dp(SIDE_SLIDER_DP), (dm.heightPixels * if (landscape) 0.3f else 0.25f).toInt())
+        val edge = if (prefs.keyBarSide == Prefs.KEYBAR_LEFT) Gravity.START else Gravity.END
+        sideParams.width = WindowManager.LayoutParams.WRAP_CONTENT
+        sideParams.gravity = edge or if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
+        sideParams.x = dp(12)
+        sideParams.y = if (landscape) 0 else (dm.heightPixels * 0.16f).toInt()
+    }
+
+    /** "⋯" on the upright bar: swap it for the full bar (dimmer, settings) without closing anything. */
+    private fun switchToFullBar() {
+        if (!panelAdded || shown === panel) return
+        runCatching { wm.removeView(sidePanel) }
+        prepareFullBar()
+        shown = panel
+        panelAdded = runCatching { wm.addView(panel, panelParams) }.isSuccess
+        panelVisible = panelAdded
+        if (!panelAdded) { hidePanel(); return }
         scheduleHide()
     }
 
@@ -401,7 +492,7 @@ class FloatingControl(
     }
 
     private fun hidePanel() {
-        if (panelAdded) runCatching { wm.removeView(panel) }
+        if (panelAdded) runCatching { wm.removeView(shown) }
         removeScrim()
         panelAdded = false
         panelVisible = false
@@ -673,5 +764,6 @@ class FloatingControl(
         private const val FIRST_REPEAT_MS = 400L
         private const val REPEAT_MS = 90L
         private const val LONG_PRESS_MS = 500L
+        private const val SIDE_SLIDER_DP = 200
     }
 }

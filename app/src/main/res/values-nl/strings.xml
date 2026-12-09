@@ -130,4 +130,10 @@
     <string name="sleep_status_off">Uit · %1$s min</string>
     <string name="sleep_widget_description">Start of stop de slaaptimer met één tik</string>
     <string name="sleep_widget_length">Stopt media na %1$d min</string>
+    <string name="a11y_full_bar">Hele balk tonen</string>
+    <string name="keybar_title">Balk na een volumeknop</string>
+    <string name="keybar_normal">Normaal</string>
+    <string name="keybar_right">Rechterrand</string>
+    <string name="keybar_left">Linkerrand</string>
+    <string name="keybar_help">Met Volumeknoppen aan: een rechtopstaande balk naast de knoppen, zoals die van Android. ⋯ opent de hele balk.</string>
 </resources>

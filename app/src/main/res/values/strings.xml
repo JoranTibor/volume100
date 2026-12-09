@@ -134,4 +134,10 @@
     <string name="sleep_status_off">Off · %1$s min</string>
     <string name="sleep_widget_description">Start or stop the sleep timer with one tap</string>
     <string name="sleep_widget_length">Stops media after %1$d min</string>
+    <string name="a11y_full_bar">Show the full bar</string>
+    <string name="keybar_title">Bar after a volume button</string>
+    <string name="keybar_normal">Normal</string>
+    <string name="keybar_right">Right edge</string>
+    <string name="keybar_left">Left edge</string>
+    <string name="keybar_help">With Volume buttons on: an upright bar next to the buttons, like Android\'s own. ⋯ opens the full bar.</string>
 </resources>

@@ -59,7 +59,7 @@ class VolumeKeyService : AccessibilityService() {
     }
 
     private val showPanel = Runnable {
-        if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_PANEL)
+        if (!(application as Volume100App).uiVisible) VolumeService.start(this, VolumeService.ACTION_SHOW_KEY_PANEL)
     }
 
     private fun stopHold() {
