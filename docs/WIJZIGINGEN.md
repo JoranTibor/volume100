@@ -14,6 +14,8 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
   of tellen 5 minuten op; **Stop** zet hem uit.
 - Nieuw ontwerp: standaard twee rijen (titel en status bovenaan, bediening eronder). Je kunt hem ook
   één rij hoog maken.
+- Een lengte die je in de app typt, wordt meteen bewaard (ook zonder Start), dus de widget en de
+  tegel gebruiken hem ook.
 
 ## 9 december 2026 (balk en knop naar keuze)
 

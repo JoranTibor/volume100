@@ -213,7 +213,11 @@ class MainActivity : ComponentActivity() {
                                 endsAt = sleepAt.value,
                                 minutes = sleepMinutes.value,
                                 fadeSeconds = sleepFade.value,
-                                onMinutes = { sleepMinutes.value = it },
+                                onMinutes = {
+                                    sleepMinutes.value = it
+                                    // Keep a typed length right away (the widget and tile use it too).
+                                    it.toIntOrNull()?.takeIf { m -> m > 0 }?.let { m -> prefs.sleepMinutes = m.coerceAtMost(24 * 60) }
+                                },
                                 onFade = { prefs.sleepFadeSeconds = it; sleepFade.value = it },
                                 onStart = {
                                     sleepMinutes.value.toIntOrNull()?.coerceIn(1, 24 * 60)?.let { sleepCommand(VolumeService.ACTION_SLEEP_START, it) }

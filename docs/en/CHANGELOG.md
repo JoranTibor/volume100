@@ -14,6 +14,8 @@ Dutch one. Keep both files in step.
   add 5; **Stop** turns it off.
 - New design: two rows by default (title and status on top, controls below). You can also make it
   one row high.
+- A length you type in the app is kept right away (also without Start), so the widget and the
+  tile use it too.
 
 ## 9 December 2026 (bar and button your way)
 
