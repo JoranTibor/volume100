@@ -128,4 +128,6 @@
     <string name="status_sleep">Timer tot %1$s</string>
     <string name="status_keys">Knoppen %1$d%%</string>
     <string name="sleep_status_off">Uit · %1$s min</string>
+    <string name="sleep_widget_description">Start of stop de slaaptimer met één tik</string>
+    <string name="sleep_widget_length">Stopt media na %1$d min</string>
 </resources>

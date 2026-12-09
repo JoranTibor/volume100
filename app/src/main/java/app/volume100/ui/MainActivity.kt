@@ -401,6 +401,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         (application as Volume100App).uiVisible = false
+        app.volume100.widget.SleepWidget.update(this) // timer length may have changed
         if (VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY) // bring the bubble back
         engine.removeListener(listener)
         dimmer.removeListener(dimListener)

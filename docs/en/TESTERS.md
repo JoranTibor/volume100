@@ -54,6 +54,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 10 | Card **Sleep timer**: music on, enter 1 minute (fade out: 30 s), **Start** | After half a minute it gets quieter, after 1 minute the music pauses. Press play: the volume is back to normal |
 | 11 | Card **Screen dimmer** > **Timer**: **Off after** 1 minute, **Start** (dimmer on) | After 1 minute the dimmer turns off by itself |
 | 12 | (Optional) **Advanced dimming** on, read the explanation, **Agree**, turn on "Volume100" under Accessibility | The status bar and notification shade get dark too; tapping still works |
+| 13 | Press and hold the home screen > **Widgets** > **Volume100** > **Sleep timer**, place it and tap **Start** | The widget counts down and shows "Media stops at …" with +5 min and Stop; **Stop** turns it off |
 | 14 | Card **Bar and floating button**: under **Where the bar appears** choose **Bottom**, then **By the button**, and tap the round button each time | The bar is at the bottom, then next to the round button |
 | 15 | Same card: set **Vibrate per step** to **Soft** and slide slowly | A very soft tick at every 1 %; a clearer tick at 0 % and 100 % |
 | 16 | Open the bar and tap the percentage, then tap it again | First 🔇 and silent, then the old volume back |

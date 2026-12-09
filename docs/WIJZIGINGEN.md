@@ -22,6 +22,9 @@ Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of ui
 - **Laten zien wat aanstaat**: één regel bovenaan, bijvoorbeeld "Zwevende knop · Dimmer 60% · Timer tot 23:45".
 - **Slaaptimer-tegel** in het snelmenu: start met je laatste lengte of stopt de timer. De app biedt
   hem één keer aan als je de slaaptimer voor het eerst gebruikt (Android 13+).
+- **Slaaptimer-widget** voor je startscherm: tik **Start** en de slaaptimer loopt met de lengte
+  die je het laatst koos. Daarna zie je een aftelklok en hoe laat de media stopt, met **+5 min** en
+  **Stop**. Tik op de rest van de widget om de app te openen.
 - TalkBack: de zwevende knop heeft nu acties (Balk openen, Naar de rand, Verwijderen).
 - Versie en licenties staan in een eigen kaart **Over Volume100**.
 

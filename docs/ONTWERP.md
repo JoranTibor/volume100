@@ -54,6 +54,7 @@ volume100/
     │   ├── VolumeTileService        snelmenu-tegel
     │   ├── SleepTileService         snelmenu-tegel slaaptimer (start met laatste lengte / stop)
     │   └── BootReceiver             start opnieuw na herstart of update
+    ├── widget/SleepWidget           slaaptimer-widget (start, aftellen via Chronometer, +5 min, stop); alleen bijgewerkt bij wijziging
     ├── overlay/FloatingControl      zwevende knop + balk (volume, dimmer, ⚙) boven andere apps
     ├── overlay/ScreenDimmer         dimlaag: gewone overlay (max 80%) of via toegankelijkheid (95%)
     ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen

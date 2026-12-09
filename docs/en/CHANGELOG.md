@@ -23,6 +23,9 @@ New card **Bar and floating button**. Everything is a setting you can turn on or
 - **Show what is on**: one line at the top, for example "Floating button · Dimmer 60 % · Timer until 23:45".
 - **Sleep-timer tile** in quick settings: starts with your last length or stops the timer. The app
   offers it once when you first use the sleep timer (Android 13+).
+- **Sleep-timer widget** for your home screen: tap **Start** and the sleep timer runs with the
+  length you chose last. Then it shows a countdown and when media stops, with **+5 min** and
+  **Stop**. Tap the rest of the widget to open the app.
 - TalkBack: the floating button now has actions (Open bar, To the edge, Remove).
 - Version and licences have their own card **About Volume100**.
 
