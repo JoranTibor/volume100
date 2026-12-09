@@ -719,11 +719,12 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
                     current.value()
                     app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
                     val repeat = scope.launch {
-                        kotlinx.coroutines.delay(400)
+                        kotlinx.coroutines.delay(app.volume100.core.HoldRepeat.FIRST_DELAY_MS)
+                        var count = 0
                         while (true) {
                             current.value()
                             app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
-                            kotlinx.coroutines.delay(90)
+                            kotlinx.coroutines.delay(app.volume100.core.HoldRepeat.delayMs(count++)) // faster the longer you hold
                         }
                     }
                     tryAwaitRelease()

@@ -15,6 +15,9 @@ Dutch one. Keep both files in step.
 - Explanation **Two apps at the same time**: why most apps pause when another starts, and what does work.
 - **Volume per device**: speaker, headphones and every Bluetooth device remember their own
   percentage. The top now shows which device the volume is for (e.g. "Media volume · JBL Flip 5").
+- **Speeds up while held**: hold a volume button (or − / + on screen) and the volume moves slowly
+  at first, then faster and faster. 0 to 100% now takes about 4.5 seconds instead of 9; a short
+  hold stays precise.
 - **Ringer and media buttons in the bar** (optional, card **Bar and floating button**): a ringer
   slider with a ring/vibrate button, and previous, play/pause and next.
 

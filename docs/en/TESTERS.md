@@ -63,6 +63,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 19 | Card **Mixer per app**: switch on **Mixer per app** (and **Run in the background**), start music in your music app | The app appears in the list with "Playing now"; its slider turns only that app down. Does it not appear? Report which app it is |
 | 20 | Set the volume to e.g. 12% on the speaker, connect headphones or a Bluetooth device, set 37% there, disconnect and reconnect | The top shows the device name; each device gets its own percentage back |
 | 21 | Card **Bar and floating button**: switch on **Ringer and media buttons in the bar** and open the bar | An extra row with 🔔 and a ringer slider, and ⏮ ⏯ ⏭ buttons that control your music |
+| 22 | Hold **+** in the app (or a volume button, with Volume buttons on) for 3 seconds, then **−** | The volume moves slowly at first, then faster and faster; a short press is still exactly 1 step |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.

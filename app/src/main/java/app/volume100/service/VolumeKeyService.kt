@@ -19,6 +19,7 @@ import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import app.volume100.Volume100App
+import app.volume100.core.HoldRepeat
 import app.volume100.settings.Prefs
 
 /**
@@ -48,13 +49,12 @@ class VolumeKeyService : AccessibilityService() {
         override fun run() {
             if (holdDelta == 0) return
             holdSteps++
-            val size = prefs.keyStep * if (holdSteps > 15) 2 else 1 // faster after a while
-            engine.step(holdDelta * size)
+            engine.step(holdDelta * prefs.keyStep)
             tick()
             val atEnd = engine.percent <= 0 || engine.percent >= 100
             // Safety net in case the release never arrives: stop at 0/100% or after 15 s.
             if (atEnd || SystemClock.uptimeMillis() - holdStartedAt > 15_000L) stopHold()
-            else handler.postDelayed(this, REPEAT_MS)
+            else handler.postDelayed(this, HoldRepeat.delayMs(holdSteps - 1)) // faster the longer you hold
         }
     }
 
@@ -118,7 +118,7 @@ class VolumeKeyService : AccessibilityService() {
                 holdDelta = delta
                 holdSteps = 0
                 holdStartedAt = SystemClock.uptimeMillis()
-                handler.postDelayed(holdRepeat, FIRST_REPEAT_MS)
+                handler.postDelayed(holdRepeat, HoldRepeat.FIRST_DELAY_MS)
             } // repeats (if a device sends them) are ignored: holdRepeat does the repeating
         }
         return true // consumed: the system volume popup does not appear
@@ -148,8 +148,6 @@ class VolumeKeyService : AccessibilityService() {
     override fun onInterrupt() = stopHold()
 
     private companion object {
-        const val FIRST_REPEAT_MS = 400L
         const val SHOW_PANEL_DELAY_MS = 350L
-        const val REPEAT_MS = 90L
     }
 }

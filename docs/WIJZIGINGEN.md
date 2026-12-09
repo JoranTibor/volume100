@@ -15,6 +15,9 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 - Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
 - **Volume per apparaat**: luidspreker, koptelefoon en elk Bluetooth-apparaat onthouden hun eigen
   percentage. Bovenaan staat nu voor welk apparaat het volume geldt (bijv. "Mediavolume · JBL Flip 5").
+- **Versnellen bij vasthouden**: houd je een volumeknop (of − / + op het scherm) vast, dan gaat het
+  volume eerst rustig en daarna steeds sneller. Van 0 naar 100% duurt nu ongeveer 4,5 seconde in
+  plaats van 9; kort vasthouden blijft precies.
 - **Beltoon en mediaknoppen in de balk** (optioneel, kaart **Balk en zwevende knop**): een schuif
   voor de beltoon met een knop bellen/trillen, en vorige, afspelen/pauze en volgende.
 

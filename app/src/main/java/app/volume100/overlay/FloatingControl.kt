@@ -28,6 +28,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import app.volume100.Volume100App
 import app.volume100.audio.VolumeEngine
+import app.volume100.core.HoldRepeat
 import app.volume100.service.VolumeService
 import app.volume100.settings.Prefs
 import app.volume100.settings.StepHaptics
@@ -820,10 +821,11 @@ class FloatingControl(
     /** A round button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
     private fun repeatButton(text: String, delta: Int): TextView = roundButton(text, 24f, if (delta < 0) "−1%" else "+1%").apply {
         val repeat = object : Runnable {
+            var count = 0
             override fun run() {
                 engine.step(delta)
                 StepHaptics.step(this@apply, prefs, engine.percent)
-                handler.postDelayed(this, REPEAT_MS)
+                handler.postDelayed(this, HoldRepeat.delayMs(count++)) // faster the longer you hold
             }
         }
         setOnTouchListener { v, e ->
@@ -832,7 +834,8 @@ class FloatingControl(
                     handler.removeCallbacks(hideRunnable)
                     engine.step(delta)
                     StepHaptics.step(v, prefs, engine.percent)
-                    handler.postDelayed(repeat, FIRST_REPEAT_MS)
+                    repeat.count = 0
+                    handler.postDelayed(repeat, HoldRepeat.FIRST_DELAY_MS)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(repeat)
@@ -850,8 +853,6 @@ class FloatingControl(
 
         /** Long enough to read and set both sliders; any touch on the bar restarts it. */
         private const val HIDE_AFTER_MS = 8_000L
-        private const val FIRST_REPEAT_MS = 400L
-        private const val REPEAT_MS = 90L
         private const val LONG_PRESS_MS = 500L
         private const val SIDE_SLIDER_DP = 200
     }
