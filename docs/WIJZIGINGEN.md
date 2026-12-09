@@ -10,6 +10,8 @@ De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op
   zachter, nooit harder, en houdt zijn stand de volgende keer.
 - Werkt voor apps die hun geluid bij Android aanmelden (de meeste muziekspelers; YouTube niet).
 - Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
+- **Volume per apparaat**: luidspreker, koptelefoon en elk Bluetooth-apparaat onthouden hun eigen
+  percentage. Bovenaan staat nu voor welk apparaat het volume geldt (bijv. "Mediavolume · JBL Flip 5").
 
 ## 8 december 2026, avond (nieuwe layout)
 

@@ -19,16 +19,22 @@ class DeviceCurveReader(private val audioManager: AudioManager) {
         val fromDevice: Boolean,
         val deviceType: Int,
         val rawDb: List<Float>,
-    )
+        /** Product name Android gives the output ("JBL Flip 5"), empty for the built-in speaker. */
+        val deviceName: String = "",
+    ) {
+        /** Key under which the fine volume of this output is remembered: type + name. */
+        val deviceKey: String get() = "$deviceType:$deviceName"
+    }
 
     fun read(stream: Int = AudioManager.STREAM_MUSIC): Result {
         val max = audioManager.getStreamMaxVolume(stream)
-        val deviceType = currentOutputType()
+        // The built-in speaker's product name is the phone model; no need to show or store it.
+        val (deviceType, deviceName) = currentOutput()
         val raw = (0..max).map { i ->
             runCatching { audioManager.getStreamVolumeDb(stream, i, deviceType) }.getOrDefault(Float.NaN)
         }
         val fromDevice = VolumeCurve.fromAbsoluteDb(raw)
-        return Result(fromDevice ?: VolumeCurve.synthetic(max), fromDevice != null, deviceType, raw)
+        return Result(fromDevice ?: VolumeCurve.synthetic(max), fromDevice != null, deviceType, raw, deviceName)
     }
 
     companion object {
@@ -44,11 +50,22 @@ class DeviceCurveReader(private val audioManager: AudioManager) {
         } + " ($type)"
     }
 
-    private fun currentOutputType(): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
-            audioManager.getAudioDevicesForAttributes(attrs).firstOrNull()?.let { return it.type }
-        }
-        return AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+    /**
+     * Type and product name of the output media plays on now. Before Android 13 we cannot ask, so we
+     * assume the speaker.
+     */
+    private fun currentOutput(): Pair<Int, String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return AudioDeviceInfo.TYPE_BUILTIN_SPEAKER to ""
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+        val target = audioManager.getAudioDevicesForAttributes(attrs).firstOrNull()
+            ?: return AudioDeviceInfo.TYPE_BUILTIN_SPEAKER to ""
+        if (target.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return target.type to ""
+        // getAudioDevicesForAttributes gives no product name; find the same output in the device list.
+        // Bluetooth addresses can be anonymised differently in both lists; then take the same type.
+        val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val name = (outputs.firstOrNull { it.type == target.type && it.address == target.address }
+            ?: outputs.firstOrNull { it.type == target.type })
+            ?.productName?.toString()?.trim()?.take(40).orEmpty()
+        return target.type to name
     }
 }

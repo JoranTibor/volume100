@@ -129,6 +129,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "schedule=${Prefs(context).dimScheduleOn}:${Prefs(context).dimScheduleStart}-${Prefs(context).dimScheduleEnd} " +
                 "timerAt=${Prefs(context).dimTimerAt} timerOn=${Prefs(context).dimTimerTurnsOn} " +
                 "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds} " +
+                "output=${s.curve.deviceKey} saved=${Prefs(context).devicePercent(s.curve.deviceKey)} " +
                 "mixer=${s.mixerOn} apps=${s.activeApps.joinToString(",") { "$it:${Prefs(context).appLevel(it)}" }}",
         )
     }

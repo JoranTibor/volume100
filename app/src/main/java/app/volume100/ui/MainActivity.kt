@@ -494,7 +494,8 @@ private fun VolumeScreen(
             ),
         ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleSmall)
+                // Which output this volume belongs to: each one remembers its own percentage.
+                Text(stringResource(R.string.media_volume) + " · " + outputLabel(s.curve), style = MaterialTheme.typography.titleSmall)
                 Text("${s.percent}%", fontSize = 72.sp, style = MaterialTheme.typography.displayLarge)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StepButton("−", "−1%") { onStep(-1) }
@@ -556,6 +557,22 @@ private fun VolumeScreen(
             HelpText("Volume100 ${app.volume100.BuildConfigInfo.versionName(androidx.compose.ui.platform.LocalContext.current)}")
         }
     }
+}
+
+/** "JBL Flip 5" when Android names the output, otherwise its kind ("Headphones"). */
+@Composable
+private fun outputLabel(c: DeviceCurveReader.Result): String {
+    if (c.deviceName.isNotEmpty()) return c.deviceName
+    return stringResource(
+        when (c.deviceType) {
+            android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> R.string.output_speaker
+            android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> R.string.output_headphones
+            android.media.AudioDeviceInfo.TYPE_USB_HEADSET, android.media.AudioDeviceInfo.TYPE_USB_DEVICE -> R.string.output_usb
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLE_HEADSET,
+            android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER -> R.string.output_bluetooth
+            else -> R.string.output_other
+        },
+    )
 }
 
 /** "Motorola motorola edge 50 fusion" -> "motorola edge 50 fusion": no doubled brand name. */

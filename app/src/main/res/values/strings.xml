@@ -107,4 +107,9 @@
     <string name="mixer_help">Only apps that announce their sound to Android appear here (most music players do; YouTube and some streaming apps do not). An app keeps its level the next time it plays. Slide back to the right end to forget it. Volume100 stores the app name with its level on this phone only.</string>
     <string name="together_title">Two apps at the same time</string>
     <string name="together_help">Android can play several apps at once, but most music and video apps pause by themselves when another app starts playing. Volume100 cannot change that. Some players have their own setting to keep playing alongside other apps. Samsung phones have "MultiSound" in the SoundAssistant app.</string>
+    <string name="output_speaker">Speaker</string>
+    <string name="output_headphones">Headphones</string>
+    <string name="output_usb">USB-C audio</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_other">Other output</string>
 </resources>

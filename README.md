@@ -27,6 +27,8 @@ Fusion with Android 16.
   − / + on screen) and the volume keeps moving until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
+- Each output (speaker, headphones, every Bluetooth device) remembers its own exact percentage;
+  the volume card shows which output it is for.
 
 **Mixer per app** (optional)
 - A slider per app on top of the main volume, remembered per app. An app can only be made quieter,

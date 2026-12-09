@@ -140,6 +140,21 @@ class Prefs(context: Context) {
     fun mixerApps(): Set<String> =
         sp.all.keys.filter { it.startsWith(KEY_APP_LEVEL) }.map { it.removePrefix(KEY_APP_LEVEL) }.toSet()
 
+    /**
+     * Fine volume remembered per output ("8:JBL Flip 5" = Bluetooth speaker), as on Windows Phone 8.1.
+     * -1 = not known yet. Stored on this phone only.
+     */
+    fun devicePercent(deviceKey: String): Int = sp.getInt(KEY_DEVICE_PERCENT + deviceKey, -1)
+
+    fun setDevicePercent(deviceKey: String, percent: Int) {
+        val all = sp.all.keys.filter { it.startsWith(KEY_DEVICE_PERCENT) }
+        sp.edit().apply {
+            // Keep the list short: forget all others once there are too many (rarely happens).
+            if (all.size >= MAX_DEVICES && (KEY_DEVICE_PERCENT + deviceKey) !in all) all.forEach { remove(it) }
+            putInt(KEY_DEVICE_PERCENT + deviceKey, percent)
+        }.apply()
+    }
+
     companion object {
         const val MODE_GLOBAL = "global"
         const val MODE_PER_APP = "per_app"
@@ -169,5 +184,7 @@ class Prefs(context: Context) {
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
         private const val KEY_MIXER = "mixer_on"
         private const val KEY_APP_LEVEL = "app_level_"
+        private const val KEY_DEVICE_PERCENT = "device_percent_"
+        private const val MAX_DEVICES = 20
     }
 }

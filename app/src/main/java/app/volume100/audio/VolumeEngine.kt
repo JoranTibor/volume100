@@ -88,13 +88,20 @@ class VolumeEngine(context: Context) {
     }
 
     /**
-     * Re-reads the curve for the current output. Keeps the chosen percentage when it still belongs
-     * to the current hardware step; otherwise follows whatever the system volume is now.
+     * Re-reads the curve for the current output. Android remembers the hardware step per output
+     * itself; we remember the exact percentage per output (headphones, each Bluetooth device). That
+     * percentage comes back only when it still belongs to the step Android chose, so switching
+     * output is never louder than Android would make it. Otherwise follows the system volume.
      */
     fun recheckDevice() {
         curve = curveReader.read(stream)
         mapper = PercentMapper(curve.curve)
         val index = audioManager.getStreamVolume(stream)
+        val saved = prefs.devicePercent(curve.deviceKey)
+        if (saved > 0 && saved != percent && mapper.map(saved).systemIndex == index) {
+            percent = saved
+            prefs.lastPercent = saved
+        }
         if (percent > 0 && mapper.map(percent).systemIndex == index) {
             lastIndexWeSet = index
             applyGain(mapper.map(percent).gainDb)
@@ -224,6 +231,7 @@ class VolumeEngine(context: Context) {
         }
         percent = target.percent
         prefs.lastPercent = percent
+        prefs.setDevicePercent(curve.deviceKey, percent)
         notifyListeners()
     }
 
@@ -282,6 +290,7 @@ class VolumeEngine(context: Context) {
         applyGain(mapper.map(p).gainDb)
         percent = p
         prefs.lastPercent = p
+        prefs.setDevicePercent(curve.deviceKey, p)
         notifyListeners()
     }
 
