@@ -31,6 +31,10 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
   op het scherm) vast en het volume blijft bewegen tot je loslaat.
 - Melding met −1% / +1%, een snelmenu-tegel, blijft werken na herstarten.
 - "Per app"-modus als reserve voor toekomstige Android-versies.
+- Zelf te kiezen: plek van de balk (boven, onder, bij de knop), trillen per stap (uit, zacht,
+  normaal), sluittijd volgens Android, grote knoppen, lipje losmaken met lang indrukken, tik op het
+  percentage om te dempen. Werkt met TalkBack.
+- Alles werkt ook zonder zwevende knop: via de melding, de snelmenu-tegels en het app-icoon.
 
 **Schermdimmer**
 - Donkerder dan de laagste helderheid, in elke app, met optioneel warm filter (minder blauw licht)
@@ -42,7 +46,7 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
 **Slaaptimer**
 - Stopt muziek, podcasts en video's na een ingestelde tijd. Eerst wordt het volume in stappen van 1%
   zachter, dan pauzeert het afspelen en gaat het volume terug naar waar het was.
-- Melding met +5 min, +15 min en Stop.
+- Melding met +5 min, +15 min en Stop, en een eigen snelmenu-tegel.
 
 **Privacy**
 - Geen internettoegang, geen accounts, geen reclame, geen tracking. Instellingen blijven op de

@@ -52,13 +52,16 @@ volume100/
     │   ├── SleepTimer               sleep timer: fade out, pause key, volume back; own notification
     │   ├── VolumeKeyService         accessibility service: volume buttons + advanced dimming
     │   ├── VolumeTileService        quick settings tile
+    │   ├── SleepTileService         sleep-timer tile (start with last length / stop)
     │   └── BootReceiver             restarts after a reboot or update
     ├── overlay/FloatingControl      floating button + bar (volume, dimmer, ⚙) over other apps
     ├── overlay/ScreenDimmer         dimming layer: normal overlay (max 80 %) or via accessibility (95 %)
     ├── settings/Prefs               the only stored data: the app's own settings
+    ├── settings/StepHaptics         vibration per 1 % step (off / soft / normal)
     ├── ui/QuickLaunchActivity       app icon: shows the bar, a 2nd tap opens the settings
     ├── ui/MainActivity              settings: volume card, controls, buttons, device check
     ├── ui/DimmerCard, SleepCard     cards for the screen dimmer and the sleep timer
+    ├── ui/BarOptionsCard            settings for the bar and the floating button
     ├── ui/Style                     the phone's colours (Material You) and foldable cards
     └── ui/SupportCard               Ko-fi card (github version only; empty in the play version)
 ```
@@ -101,6 +104,28 @@ Measured on the Motorola Edge 50 Fusion (15 steps, just over 58 dB range, each 1
 - **Control over the effect.** Android gives an effect to the newest owner with the highest
   priority. If another app (for example Dolby/Moto Audio or an equalizer) takes it over, the app
   shows a warning.
+
+### Controls: platform rules (research 8 Dec 2026)
+
+Each point is a setting in the card **Bar and floating button**; the default is in brackets.
+
+- **Close time** (on): the bar follows `AccessibilityManager.getRecommendedTimeoutMillis`, so
+  Android's "Time to take action" setting, with 8 s as the minimum.
+- **Touch sizes** (on): − and + are 48 dp (Android minimum). The handle is 48 dp wide to touch but
+  draws only 14 dp; `systemGestureExclusionRects` stops the Back gesture from taking it over.
+  Option: free the handle only with a long press.
+- **Vibration** (soft): `SEGMENT_FREQUENT_TICK` on Android 14+ (meant by Google for "individual
+  percentages"), else `CLOCK_TICK`; `CONFIRM` at 0 % and 100 %.
+- **Position** (top): top, bottom (96 dp above the bottom edge, clear of the home swipe) or next to
+  the bubble. A vertical bar next to the volume buttons (like Android 16) is a later step.
+- **Mute**: tap the percentage, like the speaker icon in Android 15/16.
+- **Tiles**: at most two (Volume and Sleep timer), as Google advises; the sleep-timer tile is only
+  offered once someone uses the sleep timer (`requestAddTileService`, once).
+- **TalkBack**: the bubble has accessibility actions, because dragging must never be the only way.
+- **Without a floating window**: banks and Android settings hide floating windows, and Android Go
+  does not allow them. So everything also works from the notification, tiles, widget and app icon.
+- **No Live Update**: the notification does not ask to be promoted to a "Live Update"; Google does
+  not allow that for quick access to app features.
 
 ### Privacy
 

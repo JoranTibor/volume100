@@ -6,6 +6,25 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 9 december 2026 (balk en knop naar keuze)
+
+Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of uit zet:
+
+- **Plek van de balk**: Boven, Onder of Bij de knop (naast de zwevende knop, dichter bij je duim).
+- **Trillen per stap**: Uit, Zacht (heel zacht tikje per 1%, Android 14+) of Normaal. Bij 0% en
+  100% voel je een duidelijker tik.
+- **Sluittijd van Android**: de balk blijft open zo lang als je bij Android hebt ingesteld onder
+  Toegankelijkheid > **Tijd om actie te ondernemen** (nooit korter dan 8 seconden).
+- **Grote knoppen**: − en + zijn 48 dp, en het lipje aan de rand is makkelijker te raken (het blijft
+  dun ogen). Het lipje botst niet meer met het Terug-gebaar.
+- **Lipje losmaken met lang indrukken**: handig als je met gebaren navigeert.
+- **Tik op het percentage om te dempen**; nog een tik zet het oude volume terug.
+- **Laten zien wat aanstaat**: één regel bovenaan, bijvoorbeeld "Zwevende knop · Dimmer 60% · Timer tot 23:45".
+- **Slaaptimer-tegel** in het snelmenu: start met je laatste lengte of stopt de timer. De app biedt
+  hem één keer aan als je de slaaptimer voor het eerst gebruikt (Android 13+).
+- TalkBack: de zwevende knop heeft nu acties (Balk openen, Naar de rand, Verwijderen).
+- Versie en licenties staan in een eigen kaart **Over Volume100**.
+
 ## 8 december 2026, avond (nieuwe layout)
 
 - **Nieuw uiterlijk**: de app gebruikt de kleuren van je telefoon (Android 12+). Bovenaan een
