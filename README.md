@@ -52,7 +52,7 @@ on a Motorola Edge 50 Fusion with Android 16.
 
 **Privacy**
 - No internet permission, no accounts, no ads, no tracking. Settings stay on the phone and are not
-  backed up. CI checks every build for this ([details](docs/en/PRIVACY.md)).
+  backed up. CI checks every build for this ([details](docs/en/PRIVACY.md), [privacy policy](docs/en/PRIVACY-POLICY.md)).
 - The optional accessibility service only reads the two volume buttons and draws the dimming
   layer; it cannot read the screen.
 
@@ -104,4 +104,4 @@ Full list in [NOTICE.md](NOTICE.md).
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE).
+GPL version 3: our own code is GPL-3.0-or-later; three files adapted from granular-volume are GPL-3.0-only (see [NOTICE.md](NOTICE.md)). Full text: [LICENSE](LICENSE).

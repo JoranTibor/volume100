@@ -12,8 +12,8 @@ link, original file). Keep the original copyright and license notices.
 
 | Source | Author | License | What we use | Where |
 | --- | --- | --- | --- | --- |
-| [32steps](https://github.com/nulldio/32steps) | nulldio ("32steps") | MIT | Overlay window setup (application overlay, not focusable, SeekBar with haptic ticks, auto-hide); quick settings tile structure; Equalizer fallback (same level on every band, clamped); engine structure with system index + effect gain; ContentObserver on `Settings.System` to follow outside volume changes; maximum effect priority; synthetic `20·log10(i/max)` curve; idea of "hardware step at or above + negative gain" | `app/.../audio/EqualizerEffect.kt`, `app/.../audio/VolumeEngine.kt`, `app/.../overlay/FloatingControl.kt`, `app/.../service/VolumeTileService.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
-| [granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) | Rzuss (Granular Volume) | GPL-3.0 | Effect strategy interface with control tracking; DynamicsProcessing as a pure gain block on the global session; reading the real curve with `AudioManager.getStreamVolumeDb`; quiet zone below the lowest hardware step; safety rule that the digital gain never exceeds one hardware gap (and stopping never makes it louder); foreground service of type specialUse; boot/update receiver that only restarts when the user had it on and never crashes on a refused start | `app/.../audio/AttenuationEffect.kt`, `app/.../audio/DynamicsProcessingEffect.kt`, `app/.../audio/DeviceCurveReader.kt`, `app/.../service/VolumeService.kt`, `app/.../service/BootReceiver.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
+| [32steps](https://github.com/nulldio/32steps) | nulldio ("32steps") | MIT | Overlay window setup (application overlay, not focusable, SeekBar with haptic ticks, auto-hide); quick settings tile structure; Equalizer fallback (same level on every band, clamped); engine structure with system index + effect gain; ContentObserver on `Settings.System` to follow outside volume changes; maximum effect priority; synthetic `20·log10(i/max)` curve; idea of "hardware step at or above + negative gain" | `app/.../audio/EqualizerEffect.kt`, `app/.../audio/VolumeEngine.kt`, `app/.../audio/DynamicsProcessingEffect.kt`, `app/.../overlay/FloatingControl.kt`, `app/.../service/VolumeKeyService.kt`, `app/.../service/VolumeService.kt`, `app/.../service/VolumeTileService.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
+| [granular-volume / Quiet Dial](https://github.com/Rzuss/granular-volume) | Rzuss (Granular Volume) | GPL-3.0 (version 3 only) | Effect strategy interface with control tracking; DynamicsProcessing as a pure gain block on the global session; reading the real curve with `AudioManager.getStreamVolumeDb`; quiet zone below the lowest hardware step; safety rule that the digital gain never exceeds one hardware gap (and stopping never makes it louder); foreground service of type specialUse; boot/update receiver that only restarts when the user had it on and never crashes on a refused start | `app/.../audio/AttenuationEffect.kt`, `app/.../audio/DynamicsProcessingEffect.kt`, `app/.../audio/DeviceCurveReader.kt`, `app/.../service/VolumeService.kt`, `app/.../service/BootReceiver.kt`, `core/.../VolumeCurve.kt`, `core/.../PercentMapper.kt` |
 | [VolumeLockr](https://github.com/xunnv/VolumeLockr) | xunnv | GPL-3.0 | Idea: start the engine about 60 s after boot because the audio system is still starting | `app/.../service/VolumeService.kt` |
 | [DhwaniControl](https://f-droid.org/packages/io.github.rajnishkmehta.dhwanicontrol/) | rajnishkmehta | Apache-2.0 | Idea: quick settings tile and floating button for broken buttons (edge swipe still planned) | `app/.../service/VolumeTileService.kt`, `app/.../overlay/FloatingControl.kt` |
 | [Red Moon](https://github.com/LibreShift/red-moon) | LibreShift contributors (based on Shades, MIT) | GPL-3.0-or-later | Idea: dim below the lowest brightness with a see-through overlay, with an optional warm (red) filter. No code copied | `core/.../DimFilter.kt`, `app/.../overlay/ScreenDimmer.kt` |
@@ -21,19 +21,31 @@ link, original file). Keep the original copyright and license notices.
 | [SleepTimer](https://github.com/SimonMarquis/SleepTimer) | Simon Marquis | Apache-2.0 | Approach of the sleep timer: lower the media volume step by step, send a "pause" media key, put the volume back; extend/cancel from the notification; a quick settings tile for the timer. No code copied | `core/.../SleepFade.kt`, `app/.../service/SleepTimer.kt`, `app/.../service/SleepTileService.kt` |
 | [Sleep Timer](https://github.com/Xitee1/sleep-timer) | Xitee | GPL-3.0-or-later | Idea: adjustable fade-out length, showing the exact end time, a widget that starts the timer with one tap, and a tile that starts with the last length used. No code copied | `app/.../service/SleepTimer.kt`, `app/.../widget/SleepWidget.kt`, `app/.../service/SleepTileService.kt` |
 
-Both granular-volume and this project are GPL-3.0, so its code may be reused here. 32steps is MIT,
-which is compatible with the GPL; its license text is kept in `LICENSES/MIT-32steps.txt` as the MIT
-license requires.
+Both granular-volume and this project are GPL version 3, so its code may be reused here.
+granular-volume says "GPL v3.0" without "or any later version", so the three files that adapt its
+code (`AttenuationEffect.kt`, `DynamicsProcessingEffect.kt`, `BootReceiver.kt`) are marked
+`GPL-3.0-only`. The rest of our own code stays `GPL-3.0-or-later`. In practice the app as a whole
+is distributed under GPL version 3. Files that only take an idea (not code) keep
+`GPL-3.0-or-later`, because ideas are not covered by copyright.
+
+32steps is MIT, which is compatible with the GPL; its license text is kept in
+`LICENSES/MIT-32steps.txt` as the MIT license requires. The other sources whose ideas we credit
+(VolumeLockr, DhwaniControl, Red Moon, MidnightBeam, SleepTimer, Sleep Timer) are credited as a
+courtesy: no code was copied from them.
 
 The screen dimmer and sleep timer are our own design. Features were compared with dimmer and sleep-timer apps in the Play Store,
 but no name, text, artwork or code from closed-source apps is used.
 
-granular-volume asks that modified versions use their own name and icon. This app therefore does
-not use the names "Quiet Dial" or "Granular Volume" or their artwork.
+This app uses its own name and icon, not the names "Quiet Dial", "Granular Volume" or "32steps" or
+their artwork, so nobody mistakes it for those apps. The same goes for the dimmer and sleep-timer
+apps we compared with.
 
 ## Libraries
 
-AndroidX and Jetpack Compose (Apache-2.0), Kotlin standard library (Apache-2.0).
+AndroidX and Jetpack Compose (Apache-2.0), Kotlin standard library and kotlinx (Apache-2.0),
+JSpecify annotations (Apache-2.0), Guava `listenablefuture` (Apache-2.0). CI only allows libraries
+from these publishers (`.github/privacy/allowed-dependency-groups.txt`). All are compatible with the
+GPL version 3.
 Before the first release, an in-app "Open-source licenses" screen will list these and the
 sources above.
 

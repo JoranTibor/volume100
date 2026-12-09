@@ -53,7 +53,7 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
 **Privacy**
 - Geen internettoegang, geen accounts, geen reclame, geen tracking. Instellingen blijven op de
   telefoon en gaan niet mee in een back-up. De CI controleert dat bij elke build
-  ([details](PRIVACY.md)).
+  ([details](PRIVACY.md), [privacybeleid](PRIVACYBELEID.md)).
 - De optionele toegankelijkheidsdienst leest alleen de twee volumeknoppen en tekent de dimlaag; hij
   kan je scherm niet lezen.
 
@@ -105,4 +105,4 @@ Volledige lijst in [NOTICE.md](../NOTICE.md).
 
 ## Licentie
 
-GPL-3.0-or-later, zie [LICENSE](../LICENSE).
+GPL versie 3: onze eigen code is GPL-3.0-or-later; drie bestanden die code van granular-volume overnemen zijn GPL-3.0-only (zie [NOTICE.md](../NOTICE.md)). Volledige tekst: [LICENSE](../LICENSE).

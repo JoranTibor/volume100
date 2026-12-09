@@ -127,6 +127,7 @@
     <string name="overlay_low_ram">This phone does not allow floating windows (Android Go). Use the notification, the tiles or the volume buttons instead.</string>
     <string name="about_title">About Volume100</string>
     <string name="about_licences">Licences and makers</string>
+    <string name="about_legal">© 2026 JoranTibor and contributors. Free software under the GNU General Public License version 3: you may use, share and change it. It comes WITHOUT ANY WARRANTY. Source code, the full licence and everyone whose work we build on: see \"Licences and makers\".</string>
     <string name="status_bubble">Floating button</string>
     <string name="status_dimmer">Dimmer %1$d%%</string>
     <string name="status_sleep">Timer until %1$s</string>

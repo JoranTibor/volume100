@@ -6,6 +6,13 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 9 December 2026 (legal check)
+
+- **About Volume100** now shows the licence notice: who makes the app, that it is free to share
+  under the GPL version 3, and that there is no warranty.
+- New: a [privacy policy](PRIVACY-POLICY.md) (also [in Dutch](../PRIVACYBELEID.md)), needed for the Play Store.
+- Credits completed in NOTICE.md. Nothing changed in how the app works.
+
 ## 9 December 2026 (bar and button your way)
 
 New card **Bar and floating button**. Everything is a setting you can turn on or off:
