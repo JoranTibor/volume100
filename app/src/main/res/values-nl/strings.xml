@@ -142,4 +142,5 @@
     <string name="sleep_widget_longer">Langer (5 minuten meer)</string>
     <string name="sleep_widget_less_time">5 minuten eerder stoppen</string>
     <string name="sleep_widget_more_time">5 minuten later stoppen</string>
+    <string name="sleep_widget_stops_at">Stopt om %1$s</string>
 </resources>

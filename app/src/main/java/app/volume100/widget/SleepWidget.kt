@@ -17,7 +17,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.SizeF
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import app.volume100.R
@@ -82,11 +81,9 @@ class SleepWidget : AppWidgetProvider() {
             val time = if (running) android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at)) else ""
 
             if (large) {
-                v.setTextViewTextSize(R.id.widget_value, TypedValue.COMPLEX_UNIT_SP, 32f)
-                v.setTextViewTextSize(R.id.widget_countdown, TypedValue.COMPLEX_UNIT_SP, 32f)
                 v.setTextViewText(
                     R.id.widget_state,
-                    if (running) context.getString(R.string.sleep_notification_text, time) else context.getString(R.string.sleep_widget_off),
+                    if (running) context.getString(R.string.sleep_widget_stops_at, time) else context.getString(R.string.sleep_widget_off),
                 )
             }
 

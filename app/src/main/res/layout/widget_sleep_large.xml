@@ -62,6 +62,6 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <include layout="@layout/widget_sleep_controls" />
+        <include layout="@layout/widget_sleep_controls_large" />
     </LinearLayout>
 </LinearLayout>
