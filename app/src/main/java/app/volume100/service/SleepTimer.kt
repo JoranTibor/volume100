@@ -74,7 +74,9 @@ class SleepTimer(
     fun extend(minutes: Int) {
         if (prefs.sleepAt <= 0L) return
         restoreIfFading()
-        prefs.sleepAt = maxOf(prefs.sleepAt, System.currentTimeMillis()) + minutes * 60_000L
+        val now = System.currentTimeMillis()
+        // − on the widget may shorten it, but always leave at least one minute.
+        prefs.sleepAt = (maxOf(prefs.sleepAt, now) + minutes * 60_000L).coerceAtLeast(now + 60_000L)
         reschedule()
     }
 

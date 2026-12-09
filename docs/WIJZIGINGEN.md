@@ -6,6 +6,17 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 9 december 2026, middag (slaaptimer-widget vernieuwd)
+
+- De **slaaptimer-widget** toont nu vóór het starten hoe lang de timer loopt ("30 min"). Met **−** en
+  **+** kies je de lengte in stappen van 5 minuten; daarna **Start**.
+- Loopt de timer, dan zie je een grote aftelklok met de eindtijd. **−** en **+** halen er 5 minuten af
+  of tellen 5 minuten op; **Stop** zet hem uit.
+- Nieuw ontwerp: standaard twee rijen (titel en status bovenaan, bediening eronder). Je kunt hem ook
+  één rij hoog maken.
+- Een lengte die je in de app typt, wordt meteen bewaard (ook zonder Start), dus de widget en de
+  tegel gebruiken hem ook.
+
 ## 9 december 2026 (balk en knop naar keuze)
 
 Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of uit zet:

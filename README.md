@@ -48,7 +48,8 @@ on a Motorola Edge 50 Fusion with Android 16.
 - Stops music, podcasts and videos after a set time. The volume fades out in 1 % steps first,
   then playback pauses and the volume goes back to where it was.
 - Notification with +5 min, +15 min and Stop, and its own quick settings tile.
-- Home-screen widget: start with one tap; shows a countdown, the end time, +5 min and Stop.
+- Home-screen widget: shows the length before you start, − / + to change it, a countdown with the
+  end time while running, and Stop.
 
 **Privacy**
 - No internet permission, no accounts, no ads, no tracking. Settings stay on the phone and are not

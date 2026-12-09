@@ -6,6 +6,17 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 9 December 2026, afternoon (sleep-timer widget renewed)
+
+- The **sleep-timer widget** now shows how long the timer will run before you start it ("30 min").
+  Use **−** and **+** to choose the length in 5-minute steps, then **Start**.
+- While it runs you see a large countdown with the end time. **−** and **+** take 5 minutes off or
+  add 5; **Stop** turns it off.
+- New design: two rows by default (title and status on top, controls below). You can also make it
+  one row high.
+- A length you type in the app is kept right away (also without Start), so the widget and the
+  tile use it too.
+
 ## 9 December 2026 (bar and button your way)
 
 New card **Bar and floating button**. Everything is a setting you can turn on or off:
