@@ -9,7 +9,7 @@ Dutch one. Keep both files in step.
 ## 8 December 2026, late (sleep-timer widget)
 
 - **Sleep-timer widget** for your home screen: tap **Start** and the sleep timer runs with the
-  length you chose last. Then it shows when media stops, with **+5 min** and **Stop**. Tap the
+  length you chose last. Then it shows a countdown and when media stops, with **+5 min** and **Stop**. Tap the
   rest of the widget to open the app.
 
 ## 8 December 2026, evening (new layout)

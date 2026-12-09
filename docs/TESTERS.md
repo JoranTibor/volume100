@@ -50,7 +50,7 @@ De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 | 10 | Kaart **Slaaptimer**: muziek aan, vul 1 minuut in (uitfaden: 30 s), **Start** | Na een halve minuut wordt het zachter, na 1 minuut pauzeert de muziek. Druk op play: het volume is weer normaal |
 | 11 | Kaart **Schermdimmer** > **Timer**: **Uit na** 1 minuut, **Start** (dimmer aan) | Na 1 minuut gaat de dimmer vanzelf uit |
 | 12 | (Optioneel) **Geavanceerd dimmen** aan, lees de uitleg, **Akkoord**, zet "Volume100" aan bij Toegankelijkheid | Ook de statusbalk en het meldingenmenu worden donker; tikken blijft werken |
-| 13 | Houd het startscherm ingedrukt > **Widgets** > **Volume100** > **Slaaptimer**, zet hem neer en tik **Start** | De widget toont "Media stopt om …" met +5 min en Stop; **Stop** zet hem terug |
+| 13 | Houd het startscherm ingedrukt > **Widgets** > **Volume100** > **Slaaptimer**, zet hem neer en tik **Start** | De widget telt af en toont "Media stopt om …" met +5 min en Stop; **Stop** zet hem terug |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

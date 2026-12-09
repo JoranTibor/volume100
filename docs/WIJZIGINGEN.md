@@ -9,7 +9,7 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 ## 8 december 2026, laat (slaaptimer-widget)
 
 - **Slaaptimer-widget** voor je startscherm: tik **Start** en de slaaptimer loopt met de lengte
-  die je het laatst koos. Daarna zie je hoe laat de media stopt, met **+5 min** en **Stop**.
+  die je het laatst koos. Daarna zie je een aftelklok en hoe laat de media stopt, met **+5 min** en **Stop**.
   Tik op de rest van de widget om de app te openen.
 
 ## 8 december 2026, avond (nieuwe layout)
