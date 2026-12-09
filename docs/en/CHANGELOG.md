@@ -18,6 +18,8 @@ Dutch one. Keep both files in step.
 - **Speeds up while held**: hold a volume button (or − / + on screen) and the volume moves slowly
   at first, then faster and faster. 0 to 100% now takes about 4.5 seconds instead of 9; a short
   hold stays precise.
+- **App icon**: with the bar open, tapping the Volume100 icon again now opens the app itself.
+  Before, that tap only closed the bar. Tapping anywhere else next to the bar closes it as before.
 - **Ringer and media buttons in the bar** (optional, card **Bar and floating button**): a ringer
   slider with a ring/vibrate button, and previous, play/pause and next.
 

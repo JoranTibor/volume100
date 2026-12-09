@@ -214,9 +214,28 @@ class FloatingControl(
     )
     private val scrim = View(context).apply {
         setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) { closePanel(); removeScrim() } // never stays behind
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                // A second tap on the Volume100 app icon (the bar was opened from it) opens the full
+                // app, as the icon promises; anywhere else the tap only closes the bar.
+                val onIcon = iconBounds?.let { r ->
+                    android.graphics.Rect(r).apply { inset(-dp(8), -dp(8)) }.contains(e.rawX.toInt(), e.rawY.toInt())
+                } == true
+                closePanel()
+                removeScrim() // never stays behind
+                if (onIcon) openApp()
+            }
             true // swallow the whole tap
         }
+    }
+
+    /** Screen position of the app icon the bar was opened from (from the launcher), or null. */
+    private var iconBounds: android.graphics.Rect? = null
+
+    private fun openApp() {
+        context.startActivity(
+            android.content.Intent(context, app.volume100.ui.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
     private var scrimAdded = false
     private val hideRunnable = Runnable { hidePanel() }
@@ -518,7 +537,8 @@ class FloatingControl(
      * Opens the bar. [fromKeys]: opened by a hardware volume button; with that option on, the
      * upright bar appears at the screen edge next to the buttons instead.
      */
-    fun showPanel(fromKeys: Boolean = false) {
+    fun showPanel(fromKeys: Boolean = false, fromIcon: android.graphics.Rect? = null) {
+        iconBounds = fromIcon
         // Never on the lock screen: the touch-catching layer would block the unlock swipe.
         if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
