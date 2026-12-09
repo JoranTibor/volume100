@@ -34,6 +34,8 @@ data class EngineState(
     val mixerOn: Boolean = false,
     /** Package names of apps that announced an open audio session right now (oldest first). */
     val activeApps: List<String> = emptyList(),
+    /** Extra quiet range for the current output, dB (0, 12 or 24). */
+    val quietExtraDb: Int = 0,
 )
 
 /**
@@ -62,7 +64,7 @@ class VolumeEngine(context: Context) {
     /** Gain of the main volume right now (the part below the hardware step). */
     private var mainDb = 0f
     private var curve = curveReader.read(stream)
-    private var mapper = PercentMapper(curve.curve)
+    private var mapper = mapperFor(curve)
     private var lastIndexWeSet = -1
     private var started = false
 
@@ -95,7 +97,7 @@ class VolumeEngine(context: Context) {
      */
     fun recheckDevice() {
         curve = curveReader.read(stream)
-        mapper = PercentMapper(curve.curve)
+        mapper = mapperFor(curve)
         val index = audioManager.getStreamVolume(stream)
         val saved = prefs.devicePercent(curve.deviceKey)
         if (saved > 0 && saved != percent && mapper.map(saved).systemIndex == index) {
@@ -115,6 +117,20 @@ class VolumeEngine(context: Context) {
     }
 
     fun step(delta: Int) = setPercent(percent + delta)
+
+    /**
+     * The quiet zone below the lowest hardware step: one hardware gap by default, plus the extra
+     * range the user chose for this output ("Lowest volume": Normal / Quieter / Quietest).
+     */
+    private fun mapperFor(c: DeviceCurveReader.Result) =
+        PercentMapper(c.curve, c.curve.gapBelow(2) + prefs.quietExtraDb(c.deviceKey))
+
+    /** Make the bottom of the scale quieter for the current output. Same percentage, re-applied. */
+    fun setQuietExtra(db: Int) {
+        prefs.setQuietExtraDb(curve.deviceKey, db)
+        mapper = mapperFor(curve)
+        if (started) setPercent(percent) else notifyListeners()
+    }
 
     /** Switch between "global" and "per app". Restarts the effects; the volume stays the same. */
     fun setMode(newMode: String) {
@@ -273,6 +289,7 @@ class VolumeEngine(context: Context) {
         mode = mode,
         mixerOn = mixerOn,
         activeApps = sessions.values.map { it.packageName }.distinct(),
+        quietExtraDb = prefs.quietExtraDb(curve.deviceKey),
         curve = curve,
         running = started,
     )

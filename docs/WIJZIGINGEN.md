@@ -23,6 +23,9 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
   eerst.
 - **Scherm aan houden** is nu een losse instelling in de kaart **Bediening op het scherm**: het scherm gaat niet vanzelf
   uit, ook zonder dimmer. Handig bij het testen of als je iets wilt blijven zien.
+- **Laagste volume** per apparaat: Normaal, Zachter of Zachtst. Daarmee kan 1% nog zachter, vooral
+  handig bij een Bluetooth-box die op de laagste stap nog hard klinkt. Boven de laagste stap van de
+  telefoon verandert er niets.
 - **Beltoon en mediaknoppen in de balk** (optioneel, kaart **Balk en zwevende knop**): een schuif
   voor de beltoon met een knop bellen/trillen, en vorige, afspelen/pauze en volgende.
 

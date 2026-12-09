@@ -22,6 +22,9 @@ Dutch one. Keep both files in step.
   Before, that tap only closed the bar. Tapping anywhere else next to the bar closes it as before.
 - **Keep the screen on** is now its own setting in the card **Controls on screen**: the screen does not switch off
   by itself, also without the dimmer.
+- **Lowest volume** per device: Normal, Quieter or Quietest. 1% can then go even quieter, handy
+  for a Bluetooth speaker that is still loud at its lowest step. Above the phone's lowest step
+  nothing changes.
 - **Ringer and media buttons in the bar** (optional, card **Bar and floating button**): a ringer
   slider with a ring/vibrate button, and previous, play/pause and next.
 

@@ -149,6 +149,16 @@ class Prefs(context: Context) {
         sp.all.keys.filter { it.startsWith(KEY_APP_LEVEL) }.map { it.removePrefix(KEY_APP_LEVEL) }.toSet()
 
     /**
+     * Extra quiet range below the phone's lowest step, per output (0, 12 or 24 dB). Bluetooth
+     * speakers are often still loud at their lowest step (JT, 9 Dec 2026).
+     */
+    fun quietExtraDb(deviceKey: String): Int = sp.getInt(KEY_QUIET_EXTRA + deviceKey, 0)
+
+    fun setQuietExtraDb(deviceKey: String, db: Int) {
+        sp.edit().apply { if (db == 0) remove(KEY_QUIET_EXTRA + deviceKey) else putInt(KEY_QUIET_EXTRA + deviceKey, db) }.apply()
+    }
+
+    /**
      * Fine volume remembered per output ("8:JBL Flip 5" = Bluetooth speaker), as on Windows Phone 8.1.
      * -1 = not known yet. Stored on this phone only.
      */
@@ -258,6 +268,7 @@ class Prefs(context: Context) {
         private const val KEY_BAR_EXTRAS = "bar_extras"
         private const val KEY_APP_LEVEL = "app_level_"
         private const val KEY_DEVICE_PERCENT = "device_percent_"
+        private const val KEY_QUIET_EXTRA = "quiet_extra_db_"
         private const val MAX_DEVICES = 20
         private const val KEY_BAR_TIMEOUT = "bar_system_timeout"
         private const val KEY_LARGE = "large_targets"

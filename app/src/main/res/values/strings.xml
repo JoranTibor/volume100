@@ -166,4 +166,8 @@
     <string name="sleep_widget_less_time">Stop 5 minutes earlier</string>
     <string name="sleep_widget_more_time">Stop 5 minutes later</string>
     <string name="sleep_widget_stops_at">Stops at %1$s</string>
+    <string name="quiet_title">Lowest volume on %1$s</string>
+    <string name="quiet_normal">Normal</string>
+    <string name="quiet_quieter">Quieter</string>
+    <string name="quiet_quietest">Quietest</string>
 </resources>

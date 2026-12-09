@@ -22,7 +22,8 @@ on a Motorola Edge 50 Fusion with Android 16.
   in the header; the slider bar matches the app.
 
 **Volume**
-- Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
+- Media volume 0-100 % in 1 % steps, also below the phone's lowest step; per device you can make
+  the bottom of the scale quieter still (Normal / Quieter / Quietest), e.g. for a Bluetooth speaker.
 - Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for
   all settings.
 - Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle, or drag it onto the ✕ to close it.

@@ -80,7 +80,7 @@ fun BarOptionsCard(prefs: Prefs, onStatusLine: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun Choices(options: List<Pair<String, Int>>, selected: String, onPick: (String) -> Unit) {
+internal fun Choices(options: List<Pair<String, Int>>, selected: String, onPick: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         options.forEach { (value, label) ->
             FilterChip(

@@ -175,6 +175,7 @@ class MainActivity : ComponentActivity() {
                             s,
                             onPercent = engine::setPercent,
                             onStep = engine::step,
+                            onQuietExtra = engine::setQuietExtra,
                             onCopy = { copyDiagnostics(s) },
                             tonePlaying = tonePlaying.value,
                             onToggleTone = ::toggleTone,
@@ -501,6 +502,7 @@ private fun VolumeScreen(
     s: EngineState,
     onPercent: (Int) -> Unit,
     onStep: (Int) -> Unit,
+    onQuietExtra: (Int) -> Unit,
     onCopy: () -> Unit,
     tonePlaying: Boolean,
     onToggleTone: () -> Unit,
@@ -554,6 +556,16 @@ private fun VolumeScreen(
                     )
                     StepButton("+", "+1%") { onStep(+1) }
                 }
+                // How quiet 1% is on this output (Bluetooth speakers are often loud at their lowest step).
+                Text(
+                    stringResource(R.string.quiet_title, outputLabel(s.curve)),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Choices(
+                    listOf("0" to R.string.quiet_normal, "12" to R.string.quiet_quieter, "24" to R.string.quiet_quietest),
+                    s.quietExtraDb.toString(),
+                ) { onQuietExtra(it.toInt()) }
                 if (statusLineOn) StatusLine(overlayOn, dim, sleep, keys)
                 androidx.compose.material3.FilledTonalButton(
                     onClick = onToggleTone,

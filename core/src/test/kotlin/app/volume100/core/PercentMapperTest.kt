@@ -109,6 +109,20 @@ class PercentMapperTest {
     }
 
     @Test
+    fun quieterLowestVolumeOnlyChangesTheQuietZone() {
+        // "Lowest volume: Quieter / Quietest" adds 12 or 24 dB below the lowest step; from the
+        // lowest hardware step upwards nothing changes, and 1% only gets quieter, never louder.
+        val curve = VolumeCurve.synthetic(15)
+        val normal = PercentMapper(curve)
+        for (extra in listOf(12f, 24f)) {
+            val quiet = PercentMapper(curve, curve.gapBelow(2) + extra)
+            assertTrue(quiet.map(1).targetDb <= normal.map(1).targetDb - 0.8f * extra)
+            for (p in 7..100) assertEquals(normal.map(p), quiet.map(p), "p=$p extra=$extra")
+            for (p in 1..6) assertTrue(quiet.map(p).targetDb <= normal.map(p).targetDb)
+        }
+    }
+
+    @Test
     fun percentForIndexRoundTrips() {
         val m = PercentMapper(VolumeCurve.synthetic(15))
         for (i in 0..15) {

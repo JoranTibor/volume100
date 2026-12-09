@@ -22,7 +22,8 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
   in de kop; de schuifbalk past bij de app.
 
 **Volume**
-- Mediavolume 0-100% in stappen van 1%, ook onder de zachtste stand van de telefoon.
+- Mediavolume 0-100% in stappen van 1%, ook onder de zachtste stand van de telefoon; per apparaat
+  kan de onderkant nog zachter (Normaal / Zachter / Zachtst), bijvoorbeeld voor een Bluetooth-box.
 - Tik op het app-icoon: er verschijnt een schuifbalk boven elke app. Tik nog eens op het icoon (of op
   ⚙ in de balk) voor alle instellingen.
 - Zwevende knop boven andere apps; veeg hem naar de schermrand om hem weg te stoppen als dun lipje,

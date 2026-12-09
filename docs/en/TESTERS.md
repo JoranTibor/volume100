@@ -66,6 +66,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 22 | Hold **+** in the app (or a volume button, with Volume buttons on) for 3 seconds, then **−** | The volume moves slowly at first, then faster and faster; a short press is still exactly 1 step |
 | 23 | Tap the **Volume100** icon (the bar appears) and tap the same icon again right away | The app opens with all settings. Tapping anywhere else next to the bar only closes the bar |
 | 24 | Card **Controls on screen**: switch on **Keep the screen on** (dimmer off) and leave the phone longer than your screen timeout | The screen stays on. Switch it off again: the screen times out as usual |
+| 25 | Connect your Bluetooth speaker, set the volume to 1% and pick **Quietest** under the slider | 1% gets clearly quieter; from the phone's lowest step up everything sounds as before |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.
