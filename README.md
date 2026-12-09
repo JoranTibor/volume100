@@ -22,14 +22,18 @@ on a Motorola Edge 50 Fusion with Android 16.
   in the header; the slider bar matches the app.
 
 **Volume**
-- Media volume 0-100 % in 1 % steps, also below the phone's lowest step.
+- Media volume 0-100 % in 1 % steps, also below the phone's lowest step; per device you can make
+  the bottom of the scale quieter still (Normal / Quieter / Quietest), e.g. for a Bluetooth speaker.
 - Tap the app icon: a slider bar appears over any app. Tap the icon again (or ⚙ on the bar) for
   all settings.
 - Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle, or drag it onto the ✕ to close it.
 - Optional: the hardware volume buttons move the volume in 1, 2 or 5 % steps. Hold a button (or
-  − / + on screen) and the volume keeps moving until you let go.
+  − / + on screen) and the volume keeps moving, faster and faster, until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
+- Each output (speaker, headphones, every Bluetooth device) remembers its own exact percentage;
+  the volume card shows which output it is for.
+- Optional: ringer slider (ring/vibrate) and previous / play-pause / next on the slider bar.
 - Your choice: where the bar appears (top, bottom, by the button), upright at the edge after a
   volume button, vibration per step (off, soft,
   normal), close time from Android, large buttons, long press to free the handle, tap the
@@ -37,9 +41,14 @@ on a Motorola Edge 50 Fusion with Android 16.
 - Everything also works without the floating button: from the notification, the quick settings
   tiles and the app icon.
 
+**Mixer per app** (optional)
+- A slider per app on top of the main volume, remembered per app. An app can only be made quieter,
+  never louder. Works for apps that announce their audio to Android (most music players; not YouTube).
+
 **Screen dimmer**
-- Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter
-  and "keep the screen on". Taps keep working.
+- Darker than the lowest brightness, in every app, with an optional warm (less blue light) filter.
+  Taps keep working.
+- "Keep the screen on" as its own setting, with or without the dimmer.
 - Advanced dimming (optional): also dims the status bar and notifications, up to 95 % darker.
 - Schedule (for example 23:00-05:00) and a timer ("off after 78 minutes" or "on in 10 minutes").
 - Moon button and dimmer slider on the slider bar.

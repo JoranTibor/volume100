@@ -52,7 +52,7 @@
     <string name="dim_level">Darker · %1$d%%</string>
     <string name="warm_level">Warm filter (less blue light) · %1$d%%</string>
     <string name="dim_keep_on">Keep the screen on</string>
-    <string name="dim_keep_on_help">The screen does not switch off by itself while dimming is on.</string>
+    <string name="dim_keep_on_help">The screen does not switch off by itself, with or without the dimmer. Uses more battery; switch it off when you are done.</string>
     <string name="dim_limit_help" formatted="false">Android allows at most about 80% darker, otherwise taps would no longer reach the app below. The status bar and pull-down menu are not dimmed. Even darker: use Android\'s own "Extra dim" together with this.</string>
     <string name="dim_open_extra_dim">Open "Extra dim"</string>
     <string name="dim_needs_overlay">Allow "Display over other apps" for Volume100 and come back.</string>
@@ -95,6 +95,25 @@
     <string name="sleep_fade_minutes">%1$d min</string>
     <string name="more_info">More info</string>
     <string name="less_info">Less info</string>
+    <string name="mixer_title">Mixer per app</string>
+    <string name="mixer_status_on">On · %1$d playing</string>
+    <string name="mixer_switch">Mixer per app</string>
+    <string name="mixer_switch_help">A slider per app, on top of the main volume. An app can only be made quieter, never louder.</string>
+    <string name="mixer_needs_service">Switch on "Run in the background" above. Without it Volume100 cannot see other apps.</string>
+    <string name="mixer_empty">No apps yet. Start music in a player; it appears here when it announces its sound.</string>
+    <string name="mixer_app_playing">Playing now</string>
+    <string name="mixer_app_silent">Not playing · level remembered</string>
+    <string name="mixer_mute">Muted</string>
+    <string name="mixer_help">Only apps that announce their sound to Android appear here (most music players do; YouTube and some streaming apps do not). An app keeps its level the next time it plays. Slide back to the right end to forget it. Volume100 stores the app name with its level on this phone only.</string>
+    <string name="together_title">Two apps at the same time</string>
+    <string name="together_help">Android can play several apps at once, but most music and video apps pause by themselves when another app starts playing. Volume100 cannot change that. Some players have their own setting to keep playing alongside other apps. Samsung phones have "MultiSound" in the SoundAssistant app.</string>
+    <string name="output_speaker">Speaker</string>
+    <string name="output_headphones">Headphones</string>
+    <string name="output_usb">USB-C audio</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_other">Other output</string>
+    <string name="bar_extras_switch">Ringer and media buttons in the bar</string>
+    <string name="bar_extras_help">Adds a ringer slider with ring/vibrate and previous, play/pause, next to the slider bar.</string>
     <string name="bubble_removed">Floating button off. Switch it on again in the app.</string>
     <string name="a11y_volume">Volume</string>
     <string name="a11y_settings">Settings</string>
@@ -147,4 +166,8 @@
     <string name="sleep_widget_less_time">Stop 5 minutes earlier</string>
     <string name="sleep_widget_more_time">Stop 5 minutes later</string>
     <string name="sleep_widget_stops_at">Stops at %1$s</string>
+    <string name="quiet_title">Lowest volume on %1$s</string>
+    <string name="quiet_normal">Normal</string>
+    <string name="quiet_quieter">Quieter</string>
+    <string name="quiet_quietest">Quietest</string>
 </resources>

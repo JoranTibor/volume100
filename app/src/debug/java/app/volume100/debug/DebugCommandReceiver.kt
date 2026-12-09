@@ -23,6 +23,9 @@ import app.volume100.settings.Prefs
  *   ... --es cmd schedule --es value on|off --ei start 1380 --ei end 300   (minutes after midnight)
  *   ... --es cmd timer --ei minutes 2 --es value off|on|cancel   (dimmer off/on after N minutes)
  *   ... --es cmd sleep --ei seconds 90 --ei fade 30   (sleep timer; --es value cancel to stop)
+ *   ... --es cmd keepon --es value on|off      (keep the screen on, with or without the dimmer)
+ *   ... --es cmd mixer --es value on|off      ... --es cmd applevel --es pkg com.example.player --ei value 40
+ *   ... --es cmd session --ei id 1234 --es pkg com.example.player --es value open|close   (fake announcement)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -63,7 +66,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
             "dim" -> {
                 if (intent.hasExtra("level")) prefs.dimLevel = intent.getIntExtra("level", prefs.dimLevel)
                 if (intent.hasExtra("warm")) prefs.warmLevel = intent.getIntExtra("warm", prefs.warmLevel)
-                intent.getStringExtra("keepOn")?.let { prefs.dimKeepScreenOn = it == "true" }
+                intent.getStringExtra("keepOn")?.let { prefs.keepScreenOn = it == "true" }
                 when (value) {
                     "on" -> VolumeService.start(context, VolumeService.ACTION_DIM_ON)
                     "off" -> VolumeService.start(context, VolumeService.ACTION_DIM_OFF)
@@ -97,6 +100,16 @@ class DebugCommandReceiver : BroadcastReceiver() {
                         .putExtra(VolumeService.EXTRA_MINUTES, 0),
                 )
             }
+            "keepon" -> {
+                prefs.keepScreenOn = value == "on"
+                VolumeService.start(context, VolumeService.ACTION_KEEP_AWAKE)
+            }
+            "mixer" -> engine.setMixer(value == "on")
+            "applevel" -> intent.getStringExtra("pkg")?.let { engine.setAppLevel(it, intent.getIntExtra("value", 100)) }
+            "session" -> {
+                val id = intent.getIntExtra("id", -1)
+                if (value == "close") engine.detachSession(id) else engine.attachSession(id, intent.getStringExtra("pkg"))
+            }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")
         }
@@ -125,7 +138,9 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "advanced=${Prefs(context).dimAdvanced}/${(context.applicationContext as Volume100App).dimmer.advancedActive} " +
                 "schedule=${Prefs(context).dimScheduleOn}:${Prefs(context).dimScheduleStart}-${Prefs(context).dimScheduleEnd} " +
                 "timerAt=${Prefs(context).dimTimerAt} timerOn=${Prefs(context).dimTimerTurnsOn} " +
-                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds}",
+                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds} " +
+                "output=${s.curve.deviceKey} saved=${Prefs(context).devicePercent(s.curve.deviceKey)} " +
+                "mixer=${s.mixerOn} apps=${s.activeApps.joinToString(",") { "$it:${Prefs(context).appLevel(it)}" }}",
         )
     }
 

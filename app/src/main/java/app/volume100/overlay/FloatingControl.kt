@@ -10,6 +10,7 @@ package app.volume100.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.media.AudioManager
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -17,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -26,6 +28,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import app.volume100.Volume100App
 import app.volume100.audio.VolumeEngine
+import app.volume100.core.HoldRepeat
 import app.volume100.service.VolumeService
 import app.volume100.settings.Prefs
 import app.volume100.settings.StepHaptics
@@ -211,9 +214,28 @@ class FloatingControl(
     )
     private val scrim = View(context).apply {
         setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) { closePanel(); removeScrim() } // never stays behind
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                // A second tap on the Volume100 app icon (the bar was opened from it) opens the full
+                // app, as the icon promises; anywhere else the tap only closes the bar.
+                val onIcon = iconBounds?.let { r ->
+                    android.graphics.Rect(r).apply { inset(-dp(8), -dp(8)) }.contains(e.rawX.toInt(), e.rawY.toInt())
+                } == true
+                closePanel()
+                removeScrim() // never stays behind
+                if (onIcon) openApp()
+            }
             true // swallow the whole tap
         }
+    }
+
+    /** Screen position of the app icon the bar was opened from (from the launcher), or null. */
+    private var iconBounds: android.graphics.Rect? = null
+
+    private fun openApp() {
+        context.startActivity(
+            android.content.Intent(context, app.volume100.ui.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
     private var scrimAdded = false
     private val hideRunnable = Runnable { hidePanel() }
@@ -280,6 +302,92 @@ class FloatingControl(
                 setOnClickListener { switchToFullBar() }
             }),
         )
+    }
+
+    // ---------- optional extras (idea from the Windows Phone 8.1 volume panel; our own design) ----------
+    // Ringer: system steps only (Android plays the ringtone itself, our fine-step effect cannot reach
+    // it). Never down to 0: that would switch to silent, which needs "Do not disturb" access.
+    // Media buttons: plain media key events, like the sleep timer; no extra permission.
+
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val ringRow = row().apply { setPadding(0, dp(4), 0, 0) }
+    private val mediaRow = row().apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }
+    private val ringSeek = slider()
+    private val ringLabel = valueLabel()
+    private val extrasDivider = View(context).apply {
+        setBackgroundColor(0x1FFFFFFF)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+            setMargins(dp(8), dp(6), dp(8), dp(2))
+        }
+    }
+
+    /** 🔔 = ring, 📳 = vibrate. Tapping switches between the two (silent is left to Android). */
+    private val ringerButton = roundButton("🔔", 18f, "Ringer").apply {
+        setOnClickListener {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val next = if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) AudioManager.RINGER_MODE_VIBRATE
+                else AudioManager.RINGER_MODE_NORMAL
+            runCatching { audio.ringerMode = next } // SecurityException when "Do not disturb" is in the way
+            handler.postDelayed({ refreshRinger() }, 150)
+            scheduleHide()
+        }
+    }
+
+    private fun mediaButton(symbol: String, keyCode: Int, description: String) = roundButton(symbol, 18f, description).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(btn + 8), dp(btn)).apply { setMargins(dp(10), 0, dp(10), 0) }
+        setOnClickListener {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val t = android.os.SystemClock.uptimeMillis()
+            audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, keyCode, 0))
+            audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, keyCode, 0))
+            scheduleHide()
+        }
+    }
+
+    private fun refreshRinger() {
+        val mode = audio.ringerMode
+        ringerButton.text = if (mode == AudioManager.RINGER_MODE_NORMAL) "🔔" else "📳"
+        ringSeek.max = audio.getStreamMaxVolume(AudioManager.STREAM_RING)
+        ringSeek.progress = audio.getStreamVolume(AudioManager.STREAM_RING)
+        ringSeek.isEnabled = mode == AudioManager.RINGER_MODE_NORMAL
+        ringLabel.text = if (mode == AudioManager.RINGER_MODE_NORMAL) "${ringSeek.progress}/${ringSeek.max}" else "—"
+    }
+
+    /** Adds or removes the extra rows to match the setting; called each time the full bar opens. */
+    private fun applyExtras() {
+        val want = prefs.barExtras
+        val present = ringRow.parent != null
+        if (want && !present) {
+            panel.addView(extrasDivider)
+            panel.addView(ringRow)
+            panel.addView(mediaRow)
+        } else if (!want && present) {
+            panel.removeView(extrasDivider)
+            panel.removeView(ringRow)
+            panel.removeView(mediaRow)
+        }
+        if (want) refreshRinger()
+    }
+
+    init {
+        ringRow.addView(ringerButton)
+        ringRow.addView(ringSeek)
+        ringRow.addView(spacer(btn))
+        ringRow.addView(ringLabel)
+        ringRow.addView(spacer(btn))
+        mediaRow.addView(mediaButton("⏮", KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Previous"))
+        mediaRow.addView(mediaButton("⏯", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "Play or pause"))
+        mediaRow.addView(mediaButton("⏭", KeyEvent.KEYCODE_MEDIA_NEXT, "Next"))
+        ringSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                s?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                runCatching { audio.setStreamVolume(AudioManager.STREAM_RING, progress.coerceAtLeast(1), 0) }
+                refreshRinger()
+            }
+            override fun onStartTrackingTouch(s: SeekBar?) = handler.removeCallbacks(hideRunnable)
+            override fun onStopTrackingTouch(s: SeekBar?) = scheduleHide()
+        })
     }
 
     init {
@@ -429,7 +537,8 @@ class FloatingControl(
      * Opens the bar. [fromKeys]: opened by a hardware volume button; with that option on, the
      * upright bar appears at the screen edge next to the buttons instead.
      */
-    fun showPanel(fromKeys: Boolean = false) {
+    fun showPanel(fromKeys: Boolean = false, fromIcon: android.graphics.Rect? = null) {
+        iconBounds = fromIcon
         // Never on the lock screen: the touch-catching layer would block the unlock swipe.
         if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
@@ -450,6 +559,7 @@ class FloatingControl(
         panelParams.width = panelWidth() // the screen may have turned since last time
         placePanel()
         styleDimButton()
+        applyExtras()
         dimSeek.max = dimmer.maxDimPercent
         dimSeek.progress = prefs.dimLevel.coerceAtMost(dimSeek.max)
         dimLabel.text = "${dimSeek.progress}%"
@@ -731,10 +841,11 @@ class FloatingControl(
     /** A round button that steps once on tap and keeps stepping while held (for broken hardware buttons). */
     private fun repeatButton(text: String, delta: Int): TextView = roundButton(text, 24f, if (delta < 0) "−1%" else "+1%").apply {
         val repeat = object : Runnable {
+            var count = 0
             override fun run() {
                 engine.step(delta)
                 StepHaptics.step(this@apply, prefs, engine.percent)
-                handler.postDelayed(this, REPEAT_MS)
+                handler.postDelayed(this, HoldRepeat.delayMs(count++)) // faster the longer you hold
             }
         }
         setOnTouchListener { v, e ->
@@ -743,7 +854,8 @@ class FloatingControl(
                     handler.removeCallbacks(hideRunnable)
                     engine.step(delta)
                     StepHaptics.step(v, prefs, engine.percent)
-                    handler.postDelayed(repeat, FIRST_REPEAT_MS)
+                    repeat.count = 0
+                    handler.postDelayed(repeat, HoldRepeat.FIRST_DELAY_MS)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(repeat)
@@ -761,8 +873,6 @@ class FloatingControl(
 
         /** Long enough to read and set both sliders; any touch on the bar restarts it. */
         private const val HIDE_AFTER_MS = 8_000L
-        private const val FIRST_REPEAT_MS = 400L
-        private const val REPEAT_MS = 90L
         private const val LONG_PRESS_MS = 500L
         private const val SIDE_SLIDER_DP = 200
     }

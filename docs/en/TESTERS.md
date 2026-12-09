@@ -60,6 +60,13 @@ The app is made of cards that you fold open and closed with one tap.
 | 16 | Open the bar and tap the percentage, then tap it again | First 🔇 and silent, then the old volume back |
 | 17 | Pull down quick settings, tap the pencil and drag **Sleep timer** in. Tap it | The sleep timer starts with your last length and the tile shows the end time; another tap stops it |
 | 18 | (With Volume buttons on) Card **Bar and floating button** > **Bar after a volume button**: **Right edge**. Press a volume button | An upright bar next to the buttons; sliding works, **⋯** shows the full bar |
+| 19 | Card **Mixer per app**: switch on **Mixer per app** (and **Run in the background**), start music in your music app | The app appears in the list with "Playing now"; its slider turns only that app down. Does it not appear? Report which app it is |
+| 20 | Set the volume to e.g. 12% on the speaker, connect headphones or a Bluetooth device, set 37% there, disconnect and reconnect | The top shows the device name; each device gets its own percentage back |
+| 21 | Card **Bar and floating button**: switch on **Ringer and media buttons in the bar** and open the bar | An extra row with 🔔 and a ringer slider, and ⏮ ⏯ ⏭ buttons that control your music |
+| 22 | Hold **+** in the app (or a volume button, with Volume buttons on) for 3 seconds, then **−** | The volume moves slowly at first, then faster and faster; a short press is still exactly 1 step |
+| 23 | Tap the **Volume100** icon (the bar appears) and tap the same icon again right away | The app opens with all settings. Tapping anywhere else next to the bar only closes the bar |
+| 24 | Card **Controls on screen**: switch on **Keep the screen on** (dimmer off) and leave the phone longer than your screen timeout | The screen stays on. Switch it off again: the screen times out as usual |
+| 25 | Connect your Bluetooth speaker, set the volume to 1% and pick **Quietest** under the slider | 1% gets clearly quieter; from the phone's lowest step up everything sounds as before |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.

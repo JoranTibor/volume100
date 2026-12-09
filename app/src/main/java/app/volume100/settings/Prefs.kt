@@ -68,8 +68,11 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_WARM, 0)
         set(v) = sp.edit().putInt(KEY_WARM, v).apply()
 
-    /** Keep the screen on while dimming is on. */
-    var dimKeepScreenOn: Boolean
+    /**
+     * Keep the screen on (it does not switch off by itself), with or without the dimmer. Same stored
+     * key as the old dimmer-only option, so a choice made there carries over.
+     */
+    var keepScreenOn: Boolean
         get() = sp.getBoolean(KEY_KEEP_ON, false)
         set(v) = sp.edit().putBoolean(KEY_KEEP_ON, v).apply()
 
@@ -120,6 +123,55 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SLEEP_FADE, 30)
         set(v) = sp.edit().putInt(KEY_SLEEP_FADE, v).apply()
 
+    /** Slider bar also shows the ringer (slider + ring/vibrate) and media buttons. Off by default. */
+    var barExtras: Boolean
+        get() = sp.getBoolean(KEY_BAR_EXTRAS, false)
+        set(v) = sp.edit().putBoolean(KEY_BAR_EXTRAS, v).apply()
+
+    /** Mixer per app: an extra slider per app that announced its audio (optional, off by default). */
+    var mixerOn: Boolean
+        get() = sp.getBoolean(KEY_MIXER, false)
+        set(v) = sp.edit().putBoolean(KEY_MIXER, v).apply()
+
+    /**
+     * Mixer level of one app, 0..100 (100 = as loud as the main volume). Only apps whose slider the
+     * user moved are stored (by package name, on the phone only); 100 removes the entry again.
+     */
+    fun appLevel(packageName: String): Int = sp.getInt(KEY_APP_LEVEL + packageName, 100)
+
+    fun setAppLevel(packageName: String, level: Int) {
+        val l = level.coerceIn(0, 100)
+        sp.edit().apply { if (l == 100) remove(KEY_APP_LEVEL + packageName) else putInt(KEY_APP_LEVEL + packageName, l) }.apply()
+    }
+
+    /** Package names with a stored mixer level (so the list can show them while they are silent). */
+    fun mixerApps(): Set<String> =
+        sp.all.keys.filter { it.startsWith(KEY_APP_LEVEL) }.map { it.removePrefix(KEY_APP_LEVEL) }.toSet()
+
+    /**
+     * Extra quiet range below the phone's lowest step, per output (0, 12 or 24 dB). Bluetooth
+     * speakers are often still loud at their lowest step (JT, 9 Dec 2026).
+     */
+    fun quietExtraDb(deviceKey: String): Int = sp.getInt(KEY_QUIET_EXTRA + deviceKey, 0)
+
+    fun setQuietExtraDb(deviceKey: String, db: Int) {
+        sp.edit().apply { if (db == 0) remove(KEY_QUIET_EXTRA + deviceKey) else putInt(KEY_QUIET_EXTRA + deviceKey, db) }.apply()
+    }
+
+    /**
+     * Fine volume remembered per output ("8:JBL Flip 5" = Bluetooth speaker), as on Windows Phone 8.1.
+     * -1 = not known yet. Stored on this phone only.
+     */
+    fun devicePercent(deviceKey: String): Int = sp.getInt(KEY_DEVICE_PERCENT + deviceKey, -1)
+
+    fun setDevicePercent(deviceKey: String, percent: Int) {
+        val all = sp.all.keys.filter { it.startsWith(KEY_DEVICE_PERCENT) }
+        sp.edit().apply {
+            // Keep the list short: forget all others once there are too many (rarely happens).
+            if (all.size >= MAX_DEVICES && (KEY_DEVICE_PERCENT + deviceKey) !in all) all.forEach { remove(it) }
+            putInt(KEY_DEVICE_PERCENT + deviceKey, percent)
+        }.apply()
+    }
     // ---------- bar and bubble options (all changeable in the app; see "Bar and floating button") ----------
 
     /** Bar closes after Android's "Time to take action" setting instead of a fixed 8 s. */
@@ -212,6 +264,12 @@ class Prefs(context: Context) {
         private const val KEY_SLEEP_AT = "sleep_at"
         private const val KEY_SLEEP_MIN = "sleep_minutes"
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
+        private const val KEY_MIXER = "mixer_on"
+        private const val KEY_BAR_EXTRAS = "bar_extras"
+        private const val KEY_APP_LEVEL = "app_level_"
+        private const val KEY_DEVICE_PERCENT = "device_percent_"
+        private const val KEY_QUIET_EXTRA = "quiet_extra_db_"
+        private const val MAX_DEVICES = 20
         private const val KEY_BAR_TIMEOUT = "bar_system_timeout"
         private const val KEY_LARGE = "large_targets"
         private const val KEY_UNDOCK_LONG = "undock_long_press"

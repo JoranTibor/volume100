@@ -34,6 +34,7 @@ fun BarOptionsCard(prefs: Prefs, onStatusLine: (Boolean) -> Unit) {
     var keyBar by remember { mutableStateOf(prefs.keyBarSide) }
     var mute by remember { mutableStateOf(prefs.tapToMute) }
     var statusLine by remember { mutableStateOf(prefs.showStatusLine) }
+    var extras by remember { mutableStateOf(prefs.barExtras) }
 
     SectionCard(symbol = "▭", title = stringResource(R.string.bar_options_title), startExpanded = false) {
         FieldLabel(stringResource(R.string.bar_position))
@@ -70,13 +71,16 @@ fun BarOptionsCard(prefs: Prefs, onStatusLine: (Boolean) -> Unit) {
         SettingSwitch(stringResource(R.string.status_line), stringResource(R.string.status_line_help), statusLine) {
             statusLine = it; prefs.showStatusLine = it; onStatusLine(it)
         }
+        SettingSwitch(stringResource(R.string.bar_extras_switch), stringResource(R.string.bar_extras_help), extras) {
+            extras = it; prefs.barExtras = it
+        }
         HorizontalDivider()
         HelpText(stringResource(R.string.no_overlay_help))
     }
 }
 
 @Composable
-private fun Choices(options: List<Pair<String, Int>>, selected: String, onPick: (String) -> Unit) {
+internal fun Choices(options: List<Pair<String, Int>>, selected: String, onPick: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         options.forEach { (value, label) ->
             FilterChip(

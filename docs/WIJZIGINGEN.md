@@ -6,6 +6,29 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 9 december 2026, avond (mixer per app en ideeën uit Windows Phone)
+
+- **Mixer per app** (optioneel, staat uit): een schuif per app, bovenop het hoofdvolume. Zo zet je
+  bijvoorbeeld een spelletje zachter terwijl je muziek op hetzelfde volume blijft. Een app kan alleen
+  zachter, nooit harder, en houdt zijn stand de volgende keer.
+- Werkt voor apps die hun geluid bij Android aanmelden (de meeste muziekspelers; YouTube niet).
+- Uitleg **Twee apps tegelijk**: waarom de meeste apps pauzeren als een andere begint, en wat wel kan.
+- **Volume per apparaat**: luidspreker, koptelefoon en elk Bluetooth-apparaat onthouden hun eigen
+  percentage. Bovenaan staat nu voor welk apparaat het volume geldt (bijv. "Mediavolume · JBL Flip 5").
+- **Versnellen bij vasthouden**: houd je een volumeknop (of − / + op het scherm) vast, dan gaat het
+  volume eerst rustig en daarna steeds sneller. Van 0 naar 100% duurt nu ongeveer 4,5 seconde in
+  plaats van 9; kort vasthouden blijft precies.
+- **App-icoon**: staat de balk open en tik je nog eens op het Volume100-icoon, dan opent nu de app
+  zelf. Voorheen sloot die tik alleen de balk. Tikken ergens anders naast de balk sluit hem zoals
+  eerst.
+- **Scherm aan houden** is nu een losse instelling in de kaart **Bediening op het scherm**: het scherm gaat niet vanzelf
+  uit, ook zonder dimmer. Handig bij het testen of als je iets wilt blijven zien.
+- **Laagste volume** per apparaat: Normaal, Zachter of Zachtst. Daarmee kan 1% nog zachter, vooral
+  handig bij een Bluetooth-box die op de laagste stap nog hard klinkt. Boven de laagste stap van de
+  telefoon verandert er niets.
+- **Beltoon en mediaknoppen in de balk** (optioneel, kaart **Balk en zwevende knop**): een schuif
+  voor de beltoon met een knop bellen/trillen, en vorige, afspelen/pauze en volgende.
+
 ## 9 december 2026, middag (slaaptimer-widget vernieuwd)
 
 - De **slaaptimer-widget** toont nu vóór het starten hoe lang de timer loopt ("30 min"). Met **−** en

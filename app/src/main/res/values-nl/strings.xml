@@ -48,7 +48,7 @@
     <string name="dim_level">Donkerder · %1$d%%</string>
     <string name="warm_level">Warm filter (minder blauw licht) · %1$d%%</string>
     <string name="dim_keep_on">Scherm aan houden</string>
-    <string name="dim_keep_on_help">Het scherm gaat niet vanzelf uit zolang het dimmen aan staat.</string>
+    <string name="dim_keep_on_help">Het scherm gaat niet vanzelf uit, met of zonder dimmer. Kost meer batterij; zet het uit als je klaar bent.</string>
     <string name="dim_limit_help" formatted="false">Android staat maximaal ongeveer 80% donkerder toe, anders komen tikken niet meer bij de app eronder. De statusbalk en het uitklapmenu worden niet gedimd. Nog donkerder: gebruik daarnaast Android\'s eigen "Extra dimmen".</string>
     <string name="dim_open_extra_dim">"Extra dimmen" openen</string>
     <string name="dim_needs_overlay">Sta "Weergeven boven andere apps" toe voor Volume100 en kom dan terug.</string>
@@ -91,6 +91,25 @@
     <string name="sleep_fade_minutes">%1$d min</string>
     <string name="more_info">Meer uitleg</string>
     <string name="less_info">Minder uitleg</string>
+    <string name="mixer_title">Mixer per app</string>
+    <string name="mixer_status_on">Aan · %1$d speelt</string>
+    <string name="mixer_switch">Mixer per app</string>
+    <string name="mixer_switch_help">Een schuif per app, bovenop het hoofdvolume. Een app kan alleen zachter, nooit harder.</string>
+    <string name="mixer_needs_service">Zet hierboven "Actief op de achtergrond" aan. Zonder dat ziet Volume100 geen andere apps.</string>
+    <string name="mixer_empty">Nog geen apps. Start muziek in een speler; die verschijnt hier zodra hij zijn geluid aanmeldt.</string>
+    <string name="mixer_app_playing">Speelt nu</string>
+    <string name="mixer_app_silent">Speelt niet · stand onthouden</string>
+    <string name="mixer_mute">Stil</string>
+    <string name="mixer_help">Alleen apps die hun geluid bij Android aanmelden verschijnen hier (de meeste muziekspelers wel; YouTube en sommige streaming-apps niet). Een app houdt zijn stand de volgende keer dat hij speelt. Schuif helemaal naar rechts om hem te vergeten. Volume100 bewaart de appnaam met de stand alleen op deze telefoon.</string>
+    <string name="together_title">Twee apps tegelijk</string>
+    <string name="together_help">Android kan meerdere apps tegelijk laten spelen, maar de meeste muziek- en video-apps pauzeren zelf zodra een andere app begint. Dat kan Volume100 niet veranderen. Sommige spelers hebben zelf een instelling om door te spelen naast andere apps. Samsung-telefoons hebben "MultiSound" in de app SoundAssistant.</string>
+    <string name="output_speaker">Luidspreker</string>
+    <string name="output_headphones">Koptelefoon</string>
+    <string name="output_usb">USB-C-audio</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_other">Andere uitgang</string>
+    <string name="bar_extras_switch">Beltoon en mediaknoppen in de balk</string>
+    <string name="bar_extras_help">Voegt aan de balk een schuif voor de beltoon met bellen/trillen toe, en vorige, afspelen/pauze en volgende.</string>
     <string name="bubble_removed">Zwevende knop uit. Zet hem weer aan in de app.</string>
     <string name="a11y_volume">Volume</string>
     <string name="a11y_settings">Instellingen</string>
@@ -143,4 +162,8 @@
     <string name="sleep_widget_less_time">5 minuten eerder stoppen</string>
     <string name="sleep_widget_more_time">5 minuten later stoppen</string>
     <string name="sleep_widget_stops_at">Stopt om %1$s</string>
+    <string name="quiet_title">Laagste volume op %1$s</string>
+    <string name="quiet_normal">Normaal</string>
+    <string name="quiet_quieter">Zachter</string>
+    <string name="quiet_quietest">Zachtst</string>
 </resources>

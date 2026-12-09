@@ -23,7 +23,11 @@ with the maintainer (JT), and the reason is written next to it.
 ## What is stored on the phone
 
 Only the app's own settings (volume %, on/off switches, position of the floating button, step
-size, dimmer and timer settings). Not in a cloud backup and not copied to a new phone
+size, dimmer and timer settings). With the **Mixer per app** also the package name (e.g.
+`com.spotify.music`) of each app whose slider you move, with its level; slide back to 100% and it is
+gone. Which apps are playing comes from the announcement those apps send to Android themselves; that
+is not stored. Per audio output the last percentage is remembered, with the name Android gives that
+output (e.g. "JBL Flip 5"); at most 20 devices. Not in a cloud backup and not copied to a new phone
 ([`data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml)).
 
 ## Keys (signing)

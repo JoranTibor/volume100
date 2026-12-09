@@ -56,6 +56,13 @@ De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 | 16 | Open de balk en tik op het percentage, daarna nog eens | Eerst 🔇 en stil, daarna het oude volume terug |
 | 17 | Veeg het snelmenu open, tik op het potlood en sleep **Slaaptimer** erbij. Tik erop | De slaaptimer start met je laatste lengte en de tegel toont de eindtijd; nog een tik stopt hem |
 | 18 | (Met Volumeknoppen aan) Kaart **Balk en zwevende knop** > **Balk na een volumeknop**: **Rechterrand**. Druk op een volumeknop | Een rechtopstaande balk naast de knoppen; schuiven werkt, **⋯** toont de hele balk |
+| 19 | Kaart **Mixer per app**: zet **Mixer per app** aan (en **Actief op de achtergrond**), start muziek in je muziekapp | De app verschijnt in de lijst met "Speelt nu"; met zijn schuif wordt alleen die app zachter. Verschijnt hij niet? Meld welke app het is |
+| 20 | Zet het volume op bijv. 12% via de luidspreker, sluit een koptelefoon of Bluetooth-apparaat aan, zet daar 37%, koppel los en weer aan | Bovenaan staat de naam van het apparaat; elk apparaat krijgt zijn eigen percentage terug |
+| 21 | Kaart **Balk en zwevende knop**: zet **Beltoon en mediaknoppen in de balk** aan en open de balk | Extra regel met 🔔 en een schuif voor de beltoon, en knoppen ⏮ ⏯ ⏭ die je muziek bedienen |
+| 22 | Houd **+** in de app (of een volumeknop, met Volumeknoppen aan) 3 seconden vast, daarna **−** | Het volume gaat eerst langzaam en daarna steeds sneller; een korte druk blijft precies 1 stap |
+| 23 | Tik op het **Volume100**-icoon (de balk verschijnt) en tik meteen nog eens op hetzelfde icoon | De app opent met alle instellingen. Tik je naast de balk ergens anders, dan sluit alleen de balk |
+| 24 | Kaart **Bediening op het scherm**: zet **Scherm aan houden** aan (dimmer uit) en leg de telefoon langer weg dan je schermtime-out | Het scherm blijft aan. Zet het weer uit: het scherm gaat weer vanzelf uit |
+| 25 | Verbind je Bluetooth-box, zet het volume op 1% en kies onder de schuif **Zachtst** | 1% wordt duidelijk zachter; vanaf de laagste stap van de telefoon klinkt alles hetzelfde als eerst |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

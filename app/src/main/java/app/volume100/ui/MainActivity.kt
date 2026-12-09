@@ -97,6 +97,9 @@ class MainActivity : ComponentActivity() {
     private val sleepAt = mutableStateOf(0L)
     private val sleepMinutes = mutableStateOf("30")
     private val sleepFade = mutableStateOf(30)
+    /** Mixer levels shown in the list (stored ones, plus any moved during this visit). */
+    private val appLevels = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+    private val appLabels = HashMap<String, String>()
     private val uiTick = object : Runnable {
         override fun run() {
             sleepAt.value = prefs.sleepAt
@@ -132,6 +135,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The app's name as shown on the phone ("Spotify"), or its package name when Android does not let
+     * us see the app. Visibility comes from the <queries> entry for launcher apps in the manifest.
+     */
+    private fun appLabel(packageName: String): String = appLabels.getOrPut(packageName) {
+        try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+        } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+            packageName
+        }
+    }
+
     private fun refreshDimState() {
         dimOn.value = dimmer.isShowing
         dimAdvanced.value = prefs.dimAdvanced
@@ -160,6 +175,7 @@ class MainActivity : ComponentActivity() {
                             s,
                             onPercent = engine::setPercent,
                             onStep = engine::step,
+                            onQuietExtra = engine::setQuietExtra,
                             onCopy = { copyDiagnostics(s) },
                             tonePlaying = tonePlaying.value,
                             onToggleTone = ::toggleTone,
@@ -167,6 +183,8 @@ class MainActivity : ComponentActivity() {
                             onService = ::setService,
                             overlayOn = overlayOn.value,
                             onOverlay = ::setOverlay,
+                            keepOn = dimKeepOn.value,
+                            onKeepOn = ::setKeepOn,
                             keys = KeysUi(
                                 wanted = keysWanted.value,
                                 serviceEnabled = keysEnabled.value,
@@ -176,16 +194,23 @@ class MainActivity : ComponentActivity() {
                                 openSettings = ::openAccessibilitySettings,
                             ),
                             onMode = engine::setMode,
+                            mixer = MixerUi(
+                                on = s.mixerOn,
+                                serviceOn = serviceOn.value,
+                                apps = (s.activeApps + appLevels.keys).distinct().map { pkg ->
+                                    MixerApp(pkg, appLabel(pkg), appLevels[pkg] ?: prefs.appLevel(pkg), playing = pkg in s.activeApps)
+                                },
+                                onSwitch = engine::setMixer,
+                                onLevel = { pkg, level -> appLevels[pkg] = level; engine.setAppLevel(pkg, level) },
+                            ),
                             dim = DimmerUi(
                                 on = dimOn.value,
                                 level = dimLevel.value,
                                 maxLevel = dimMax.value,
                                 warm = warmLevel.value,
-                                keepOn = dimKeepOn.value,
                                 onSwitch = ::setDim,
                                 onLevel = { prefs.dimLevel = it; dimLevel.value = it; dimmer.refresh() },
                                 onWarm = { prefs.warmLevel = it; warmLevel.value = it; dimmer.refresh() },
-                                onKeepOn = { prefs.dimKeepScreenOn = it; dimKeepOn.value = it; dimmer.refresh() },
                                 openExtraDim = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                     { openExtraDim() }
                                 } else null,
@@ -254,11 +279,17 @@ class MainActivity : ComponentActivity() {
         timerMinutes.value = prefs.dimTimerMinutes.toString()
         sleepMinutes.value = prefs.sleepMinutes.toString()
         sleepFade.value = prefs.sleepFadeSeconds
+        appLevels.clear()
+        prefs.mixerApps().forEach { appLevels[it] = prefs.appLevel(it) }
         window.decorView.removeCallbacks(uiTick)
         uiTick.run()
         dimLevel.value = prefs.dimLevel
         warmLevel.value = prefs.warmLevel
-        dimKeepOn.value = prefs.dimKeepScreenOn
+        dimKeepOn.value = prefs.keepScreenOn
+        // Keep the screen on lives in the service; start it if it is not running (e.g. after a reboot).
+        if (prefs.keepScreenOn && !VolumeService.isRunning && Settings.canDrawOverlays(this)) {
+            VolumeService.start(this, VolumeService.ACTION_KEEP_AWAKE)
+        }
         // Came back from "Display over other apps" after switching the dimmer on.
         if (pendingDim && Settings.canDrawOverlays(this)) { pendingDim = false; setDim(true) }
         if (serviceOn.value) VolumeService.start(this, VolumeService.ACTION_REFRESH_OVERLAY)
@@ -389,6 +420,18 @@ class MainActivity : ComponentActivity() {
             .onFailure { openAccessibilitySettings() }
     }
 
+    /** Screen stays on while this is on, with or without the dimmer (JT's request, 9 Dec 2026). */
+    private fun setKeepOn(on: Boolean) {
+        prefs.keepScreenOn = on
+        dimKeepOn.value = on
+        if (on && !Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, R.string.overlay_permission_needed, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return // refreshControls() starts it when we come back
+        }
+        if (on || VolumeService.isRunning) VolumeService.start(this, VolumeService.ACTION_KEEP_AWAKE)
+    }
+
     private fun setOverlay(on: Boolean) {
         prefs.overlayWanted = on
         if (on && !Settings.canDrawOverlays(this)) {
@@ -459,6 +502,7 @@ private fun VolumeScreen(
     s: EngineState,
     onPercent: (Int) -> Unit,
     onStep: (Int) -> Unit,
+    onQuietExtra: (Int) -> Unit,
     onCopy: () -> Unit,
     tonePlaying: Boolean,
     onToggleTone: () -> Unit,
@@ -466,8 +510,11 @@ private fun VolumeScreen(
     onService: (Boolean) -> Unit,
     overlayOn: Boolean,
     onOverlay: (Boolean) -> Unit,
+    keepOn: Boolean,
+    onKeepOn: (Boolean) -> Unit,
     keys: KeysUi,
     onMode: (String) -> Unit,
+    mixer: MixerUi,
     dim: DimmerUi,
     sleep: SleepUi,
     prefs: Prefs,
@@ -495,7 +542,8 @@ private fun VolumeScreen(
             ),
         ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleSmall)
+                // Which output this volume belongs to: each one remembers its own percentage.
+                Text(stringResource(R.string.media_volume) + " · " + outputLabel(s.curve), style = MaterialTheme.typography.titleSmall)
                 Text("${s.percent}%", fontSize = 72.sp, style = MaterialTheme.typography.displayLarge)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StepButton("−", "−1%") { onStep(-1) }
@@ -508,6 +556,16 @@ private fun VolumeScreen(
                     )
                     StepButton("+", "+1%") { onStep(+1) }
                 }
+                // How quiet 1% is on this output (Bluetooth speakers are often loud at their lowest step).
+                Text(
+                    stringResource(R.string.quiet_title, outputLabel(s.curve)),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Choices(
+                    listOf("0" to R.string.quiet_normal, "12" to R.string.quiet_quieter, "24" to R.string.quiet_quietest),
+                    s.quietExtraDb.toString(),
+                ) { onQuietExtra(it.toInt()) }
                 if (statusLineOn) StatusLine(overlayOn, dim, sleep, keys)
                 androidx.compose.material3.FilledTonalButton(
                     onClick = onToggleTone,
@@ -534,9 +592,12 @@ private fun VolumeScreen(
                 .getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
             if (lowRam) Text(stringResource(R.string.overlay_low_ram), color = MaterialTheme.colorScheme.error)
             HorizontalDivider()
+            SettingSwitch(stringResource(R.string.dim_keep_on), stringResource(R.string.dim_keep_on_help), keepOn, onKeepOn)
+            HorizontalDivider()
             HelpText(stringResource(R.string.tile_help))
         }
         BarOptionsCard(prefs) { statusLineOn = it }
+        MixerCard(mixer)
         SleepCard(sleep)
         DimmerCard(dim)
         KeysCard(keys)
@@ -571,6 +632,22 @@ private fun VolumeScreen(
             }) { Text(stringResource(R.string.about_licences)) }
         }
     }
+}
+
+/** "JBL Flip 5" when Android names the output, otherwise its kind ("Headphones"). */
+@Composable
+private fun outputLabel(c: DeviceCurveReader.Result): String {
+    if (c.deviceName.isNotEmpty()) return c.deviceName
+    return stringResource(
+        when (c.deviceType) {
+            android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> R.string.output_speaker
+            android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> R.string.output_headphones
+            android.media.AudioDeviceInfo.TYPE_USB_HEADSET, android.media.AudioDeviceInfo.TYPE_USB_DEVICE -> R.string.output_usb
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLE_HEADSET,
+            android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER -> R.string.output_bluetooth
+            else -> R.string.output_other
+        },
+    )
 }
 
 /** "Motorola motorola edge 50 fusion" -> "motorola edge 50 fusion": no doubled brand name. */
@@ -674,11 +751,12 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
                     current.value()
                     app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
                     val repeat = scope.launch {
-                        kotlinx.coroutines.delay(400)
+                        kotlinx.coroutines.delay(app.volume100.core.HoldRepeat.FIRST_DELAY_MS)
+                        var count = 0
                         while (true) {
                             current.value()
                             app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
-                            kotlinx.coroutines.delay(90)
+                            kotlinx.coroutines.delay(app.volume100.core.HoldRepeat.delayMs(count++)) // faster the longer you hold
                         }
                     }
                     tryAwaitRelease()

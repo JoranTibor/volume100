@@ -22,24 +22,33 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
   in de kop; de schuifbalk past bij de app.
 
 **Volume**
-- Mediavolume 0-100% in stappen van 1%, ook onder de zachtste stand van de telefoon.
+- Mediavolume 0-100% in stappen van 1%, ook onder de zachtste stand van de telefoon; per apparaat
+  kan de onderkant nog zachter (Normaal / Zachter / Zachtst), bijvoorbeeld voor een Bluetooth-box.
 - Tik op het app-icoon: er verschijnt een schuifbalk boven elke app. Tik nog eens op het icoon (of op
   ⚙ in de balk) voor alle instellingen.
 - Zwevende knop boven andere apps; veeg hem naar de schermrand om hem weg te stoppen als dun lipje,
   of sleep hem naar het ✕ om hem te sluiten.
 - Optioneel: de echte volumeknoppen veranderen het volume per 1, 2 of 5%. Houd een knop (of − / +
-  op het scherm) vast en het volume blijft bewegen tot je loslaat.
+  op het scherm) vast en het volume blijft bewegen, steeds sneller, tot je loslaat.
 - Melding met −1% / +1%, een snelmenu-tegel, blijft werken na herstarten.
 - "Per app"-modus als reserve voor toekomstige Android-versies.
+- Elke uitgang (luidspreker, koptelefoon, elk Bluetooth-apparaat) onthoudt zijn eigen percentage;
+  de volumekaart toont voor welke uitgang het geldt.
+- Optioneel: beltoon-schuif (bellen/trillen) en vorige / afspelen-pauze / volgende in de balk.
 - Zelf te kiezen: plek van de balk (boven, onder, bij de knop), na een volumeknop rechtop aan de
   rand, trillen per stap (uit, zacht,
   normaal), sluittijd volgens Android, grote knoppen, lipje losmaken met lang indrukken, tik op het
   percentage om te dempen. Werkt met TalkBack.
 - Alles werkt ook zonder zwevende knop: via de melding, de snelmenu-tegels en het app-icoon.
 
+**Mixer per app** (optioneel)
+- Een schuif per app bovenop het hoofdvolume, onthouden per app. Een app kan alleen zachter, nooit
+  harder. Werkt voor apps die hun geluid bij Android aanmelden (de meeste muziekspelers; YouTube niet).
+
 **Schermdimmer**
-- Donkerder dan de laagste helderheid, in elke app, met optioneel warm filter (minder blauw licht)
-  en "scherm aan houden". Tikken blijft werken.
+- Donkerder dan de laagste helderheid, in elke app, met optioneel warm filter (minder blauw licht).
+  Tikken blijft werken.
+- "Scherm aan houden" als losse instelling, met of zonder dimmer.
 - Geavanceerd dimmen (optioneel): dimt ook de statusbalk en meldingen, tot 95% donkerder.
 - Schema (bijvoorbeeld 23:00-05:00) en een timer ("uit na 78 minuten" of "aan over 10 minuten").
 - Maanknop en dimmerschuif in de schuifbalk.
