@@ -10,7 +10,7 @@ Dutch one. Keep both files in step.
 
 New card **Bar and floating button**. Everything is a setting you can turn on or off:
 
-- **Where the bar appears**: Top, Bottom or By the button (next to the floating button, closer to
+- **Where the bar appears**: Top, Bottom or At button (next to the floating button, closer to
   your thumb).
 - **Bar after a volume button**: Normal, or an upright bar at the right or left edge, next to
   the buttons, like Android's own. **⋯** opens the full bar.

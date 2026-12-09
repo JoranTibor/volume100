@@ -108,7 +108,7 @@
     <string name="bar_position">Where the bar appears</string>
     <string name="bar_position_top">Top</string>
     <string name="bar_position_bottom">Bottom</string>
-    <string name="bar_position_bubble">By the button</string>
+    <string name="bar_position_bubble">At button</string>
     <string name="haptics_title">Vibrate per step</string>
     <string name="haptics_off">Off</string>
     <string name="haptics_soft">Soft</string>
