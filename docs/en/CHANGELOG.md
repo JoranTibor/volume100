@@ -12,6 +12,8 @@ New card **Bar and floating button**. Everything is a setting you can turn on or
 
 - **Where the bar appears**: Top, Bottom or By the button (next to the floating button, closer to
   your thumb).
+- **Bar after a volume button**: Normal, or an upright bar at the right or left edge, next to
+  the buttons, like Android's own. **⋯** opens the full bar.
 - **Vibrate per step**: Off, Soft (a very soft tick per 1 %, Android 14+) or Normal. At 0 % and
   100 % you feel a clearer tick.
 - **Close time from Android**: the bar stays open as long as you set in Android under

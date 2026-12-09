@@ -31,7 +31,8 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
   op het scherm) vast en het volume blijft bewegen tot je loslaat.
 - Melding met −1% / +1%, een snelmenu-tegel, blijft werken na herstarten.
 - "Per app"-modus als reserve voor toekomstige Android-versies.
-- Zelf te kiezen: plek van de balk (boven, onder, bij de knop), trillen per stap (uit, zacht,
+- Zelf te kiezen: plek van de balk (boven, onder, bij de knop), na een volumeknop rechtop aan de
+  rand, trillen per stap (uit, zacht,
   normaal), sluittijd volgens Android, grote knoppen, lipje losmaken met lang indrukken, tik op het
   percentage om te dempen. Werkt met TalkBack.
 - Alles werkt ook zonder zwevende knop: via de melding, de snelmenu-tegels en het app-icoon.

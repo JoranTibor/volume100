@@ -59,6 +59,7 @@ The app is made of cards that you fold open and closed with one tap.
 | 15 | Same card: set **Vibrate per step** to **Soft** and slide slowly | A very soft tick at every 1 %; a clearer tick at 0 % and 100 % |
 | 16 | Open the bar and tap the percentage, then tap it again | First 🔇 and silent, then the old volume back |
 | 17 | Pull down quick settings, tap the pencil and drag **Sleep timer** in. Tap it | The sleep timer starts with your last length and the tile shows the end time; another tap stops it |
+| 18 | (With Volume buttons on) Card **Bar and floating button** > **Bar after a volume button**: **Right edge**. Press a volume button | An upright bar next to the buttons; sliding works, **⋯** shows the full bar |
 
 Greyed out or "restricted setting" at step 7 or 12? Go to **Settings > Apps > Volume100**, tap **⋮**
 at the top right and choose **Allow restricted settings**. Then it works.

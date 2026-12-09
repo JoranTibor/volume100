@@ -56,6 +56,7 @@ volume100/
     │   └── BootReceiver             start opnieuw na herstart of update
     ├── widget/SleepWidget           slaaptimer-widget (start, aftellen via Chronometer, +5 min, stop); alleen bijgewerkt bij wijziging
     ├── overlay/FloatingControl      zwevende knop + balk (volume, dimmer, ⚙) boven andere apps
+    ├── overlay/VerticalSlider       rechtopstaande schuif voor de balk naast de volumeknoppen
     ├── overlay/ScreenDimmer         dimlaag: gewone overlay (max 80%) of via toegankelijkheid (95%)
     ├── settings/Prefs               de enige opgeslagen gegevens: eigen instellingen
     ├── settings/StepHaptics         trillen per 1%-stap (uit / zacht / normaal)
@@ -116,7 +117,8 @@ Elk punt is een instelling in de kaart **Balk en zwevende knop**; de standaard s
 - **Trillen** (zacht): `SEGMENT_FREQUENT_TICK` op Android 14+ (door Google bedoeld voor "individuele
   percentages"), anders `CLOCK_TICK`; `CONFIRM` bij 0% en 100%.
 - **Plek** (boven): boven, onder (96 dp boven de onderrand, buiten de home-veeg) of naast de bubbel.
-  Een verticale balk naast de volumeknoppen (zoals Android 16) is een latere stap.
+  Na een volumeknop kan het ook een rechtopstaande balk aan de rechter- of linkerrand zijn (zoals
+  Android 16), met een eigen `VerticalSlider` en een Terug-gebaar-uitzondering op de schuif.
 - **Dempen**: tik op het percentage, zoals het luidsprekericoon in Android 15/16.
 - **Tegels**: maximaal twee (Volume en Slaaptimer), zoals Google aanraadt; de slaaptimer-tegel
   wordt pas aangeboden als iemand de slaaptimer gebruikt (`requestAddTileService`, één keer).

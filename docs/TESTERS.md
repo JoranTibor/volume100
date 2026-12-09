@@ -55,6 +55,7 @@ De app bestaat uit kaarten die je met één tik open- en dichtklapt.
 | 15 | Zelfde kaart: zet **Trillen per stap** op **Zacht** en schuif langzaam | Bij elke 1% een heel zacht tikje; bij 0% en 100% een duidelijkere tik |
 | 16 | Open de balk en tik op het percentage, daarna nog eens | Eerst 🔇 en stil, daarna het oude volume terug |
 | 17 | Veeg het snelmenu open, tik op het potlood en sleep **Slaaptimer** erbij. Tik erop | De slaaptimer start met je laatste lengte en de tegel toont de eindtijd; nog een tik stopt hem |
+| 18 | (Met Volumeknoppen aan) Kaart **Balk en zwevende knop** > **Balk na een volumeknop**: **Rechterrand**. Druk op een volumeknop | Een rechtopstaande balk naast de knoppen; schuiven werkt, **⋯** toont de hele balk |
 
 Bij stap 7 of 12 grijs of "beperkte instelling"? Ga naar **Instellingen > Apps > Volume100**, tik op **⋮**
 rechtsboven en kies **Beperkte instellingen toestaan**. Daarna lukt het wel.

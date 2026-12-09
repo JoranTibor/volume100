@@ -56,6 +56,7 @@ volume100/
     │   └── BootReceiver             restarts after a reboot or update
     ├── widget/SleepWidget           sleep-timer widget (start, Chronometer countdown, +5 min, stop); only redrawn on a change
     ├── overlay/FloatingControl      floating button + bar (volume, dimmer, ⚙) over other apps
+    ├── overlay/VerticalSlider       upright slider for the bar next to the volume buttons
     ├── overlay/ScreenDimmer         dimming layer: normal overlay (max 80 %) or via accessibility (95 %)
     ├── settings/Prefs               the only stored data: the app's own settings
     ├── settings/StepHaptics         vibration per 1 % step (off / soft / normal)
@@ -118,7 +119,8 @@ Each point is a setting in the card **Bar and floating button**; the default is 
 - **Vibration** (soft): `SEGMENT_FREQUENT_TICK` on Android 14+ (meant by Google for "individual
   percentages"), else `CLOCK_TICK`; `CONFIRM` at 0 % and 100 %.
 - **Position** (top): top, bottom (96 dp above the bottom edge, clear of the home swipe) or next to
-  the bubble. A vertical bar next to the volume buttons (like Android 16) is a later step.
+  the bubble. After a volume button it can also be an upright bar at the right or left edge (like
+  Android 16), with its own `VerticalSlider` and a Back-gesture exclusion on the slider.
 - **Mute**: tap the percentage, like the speaker icon in Android 15/16.
 - **Tiles**: at most two (Volume and Sleep timer), as Google advises; the sleep-timer tile is only
   offered once someone uses the sleep timer (`requestAddTileService`, once).

@@ -11,6 +11,8 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 Nieuwe kaart **Balk en zwevende knop**. Alles is een instelling die je aan of uit zet:
 
 - **Plek van de balk**: Boven, Onder of Bij de knop (naast de zwevende knop, dichter bij je duim).
+- **Balk na een volumeknop**: Normaal, of een rechtopstaande balk aan de rechter- of linkerrand,
+  naast de knoppen, zoals die van Android zelf. **⋯** opent de hele balk.
 - **Trillen per stap**: Uit, Zacht (heel zacht tikje per 1%, Android 14+) of Normaal. Bij 0% en
   100% voel je een duidelijker tik.
 - **Sluittijd van Android**: de balk blijft open zo lang als je bij Android hebt ingesteld onder

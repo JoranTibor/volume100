@@ -30,7 +30,8 @@ on a Motorola Edge 50 Fusion with Android 16.
   − / + on screen) and the volume keeps moving until you let go.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
-- Your choice: where the bar appears (top, bottom, by the button), vibration per step (off, soft,
+- Your choice: where the bar appears (top, bottom, by the button), upright at the edge after a
+  volume button, vibration per step (off, soft,
   normal), close time from Android, large buttons, long press to free the handle, tap the
   percentage to mute. Works with TalkBack.
 - Everything also works without the floating button: from the notification, the quick settings
