@@ -25,10 +25,10 @@ import app.volume100.settings.Prefs
 import app.volume100.ui.MainActivity
 
 /**
- * Sleep-timer widget. Always shows the length before you start it:
- *   off:     [−]  30 min  [+]  [Start]      (− / + change the length in 5-minute steps)
- *   running: [−]  29:59   [+]  [Stop]       (− / + take 5 minutes off or add 5; end time below)
- * One row on a 4x1 widget, with a header ("Sleep timer · Off") from two rows up (Android 12+).
+ * Sleep-timer widget in five shapes that follow its size (Android 12+): a 1x1 circle, one-row bars
+ * (narrow, normal, wide) and a 2x2 circle with a ring that empties as time passes.
+ * It always shows the length before you start (78 min); − / + change it in 5-minute steps, and
+ * while running they take 5 minutes off or add 5. The circles start / stop with a tap on the face.
  * Buttons go straight to [VolumeService] or to the app-only [SleepWidgetActions]; nothing outside
  * the app can talk to them. No periodic updates: the countdown is an Android Chronometer, and the
  * widget is redrawn only when the timer or its length changes.
@@ -65,68 +65,108 @@ class SleepWidget : AppWidgetProvider() {
             return snapped.coerceIn(MIN_MINUTES, MAX_MINUTES)
         }
 
-        private fun views(context: Context): RemoteViews {
-            val small = fill(context, RemoteViews(context.packageName, R.layout.widget_sleep), large = false)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return small
-            val large = fill(context, RemoteViews(context.packageName, R.layout.widget_sleep_large), large = true)
-            // Width x height in dp from which each layout is used.
-            return RemoteViews(mapOf(SizeF(180f, 40f) to small, SizeF(180f, 110f) to large))
+        /** The shapes, from small to big; Android 12+ picks the biggest one that fits. */
+        private enum class Shape(val layout: Int, val minW: Float, val minH: Float) {
+            MINI(R.layout.widget_sleep_mini, 40f, 40f),        // 1x1 circle
+            PILL_SMALL(R.layout.widget_sleep_pill_small, 110f, 40f), // value + start
+            PILL(R.layout.widget_sleep, 190f, 40f),            // − value + start
+            PILL_WIDE(R.layout.widget_sleep_pill_wide, 260f, 40f), // + icon and title
+            RING(R.layout.widget_sleep_ring, 110f, 110f),      // 2x2 circle with ring
         }
 
-        private fun fill(context: Context, v: RemoteViews, large: Boolean): RemoteViews {
-            val prefs = Prefs(context)
-            val at = prefs.sleepAt
-            val running = at > System.currentTimeMillis()
-            val minutes = prefs.sleepMinutes
-            val time = if (running) android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at)) else ""
+        private fun views(context: Context): RemoteViews {
+            // Android 9-11 cannot switch by size: the one-row bar fits every size from 3x1.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fill(context, Shape.PILL)
+            return RemoteViews(Shape.entries.associate { SizeF(it.minW, it.minH) to fill(context, it) })
+        }
 
-            if (large) {
-                v.setTextViewText(
-                    R.id.widget_state,
-                    if (running) context.getString(R.string.sleep_widget_stops_at, time) else context.getString(R.string.sleep_widget_off),
-                )
+        private fun fill(context: Context, shape: Shape): RemoteViews {
+            val v = RemoteViews(context.packageName, shape.layout)
+            val prefs = Prefs(context)
+            val now = System.currentTimeMillis()
+            val at = prefs.sleepAt
+            val running = at > now
+            val minutes = prefs.sleepMinutes
+            val round = shape == Shape.MINI || shape == Shape.RING
+            val time = if (running) android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at)) else ""
+            val left = at - now
+            val minutesLeft = ((left + 59_999L) / 60_000L).toInt()
+
+            // Ring: share of the time that is left; only the faint track while the timer is off.
+            if (round) {
+                val total = maxOf(prefs.sleepTotalMs, left, 1L)
+                v.setProgressBar(R.id.widget_ring, 1000, if (running) (left * 1000 / total).toInt().coerceIn(0, 1000) else 0, false)
             }
 
-            if (running) {
+            // The number in the middle.
+            val countdown = running && shape != Shape.MINI
+            if (countdown) {
                 // Live countdown: Android's Chronometer ticks by itself, so no extra wake-ups.
-                val base = SystemClock.elapsedRealtime() + (at - System.currentTimeMillis())
-                v.setChronometer(R.id.widget_countdown, base, null, true)
+                v.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + left, null, true)
                 v.setChronometerCountDown(R.id.widget_countdown, true)
-                v.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                v.setViewVisibility(R.id.widget_value, View.GONE)
-                v.setTextViewText(R.id.widget_status, context.getString(R.string.sleep_widget_until, time))
-                v.setViewVisibility(R.id.widget_status, if (large) View.GONE else View.VISIBLE)
+            } else {
+                v.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime(), null, false)
+            }
+            v.setViewVisibility(R.id.widget_countdown, if (countdown) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.widget_value, if (countdown) View.GONE else View.VISIBLE)
+            v.setTextViewText(
+                R.id.widget_value,
+                when {
+                    shape == Shape.MINI -> (if (running) minutesLeft else minutes).toString()
+                    round -> minutes.toString()
+                    else -> context.getString(R.string.sleep_widget_minutes, minutes)
+                },
+            )
+            v.setTextViewText(
+                R.id.widget_status,
+                when {
+                    running && shape != Shape.MINI -> context.getString(R.string.sleep_widget_until, time)
+                    round -> "min"
+                    else -> context.getString(R.string.sleep_title)
+                },
+            )
+
+            // − / + : the length while off, 5 minutes off / on while running.
+            if (running) {
                 v.setContentDescription(R.id.widget_minus, context.getString(R.string.sleep_widget_less_time))
                 v.setContentDescription(R.id.widget_plus, context.getString(R.string.sleep_widget_more_time))
                 v.setOnClickPendingIntent(R.id.widget_minus, service(context, VolumeService.ACTION_SLEEP_EXTEND, -STEP_MINUTES, 25))
                 v.setOnClickPendingIntent(R.id.widget_plus, service(context, VolumeService.ACTION_SLEEP_EXTEND, STEP_MINUTES, 21))
-                v.setTextViewText(R.id.widget_main, context.getString(R.string.sleep_stop))
-                v.setOnClickPendingIntent(R.id.widget_main, service(context, VolumeService.ACTION_SLEEP_CANCEL, 0, 22))
             } else {
-                v.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime(), null, false)
-                v.setViewVisibility(R.id.widget_countdown, View.GONE)
-                v.setViewVisibility(R.id.widget_value, View.VISIBLE)
-                v.setTextViewText(R.id.widget_value, context.getString(R.string.sleep_widget_minutes, minutes))
-                v.setTextViewText(R.id.widget_status, context.getString(R.string.sleep_title))
-                v.setViewVisibility(R.id.widget_status, if (large) View.GONE else View.VISIBLE)
                 v.setContentDescription(R.id.widget_minus, context.getString(R.string.sleep_widget_shorter))
                 v.setContentDescription(R.id.widget_plus, context.getString(R.string.sleep_widget_longer))
                 v.setOnClickPendingIntent(R.id.widget_minus, length(context, -1, 26))
                 v.setOnClickPendingIntent(R.id.widget_plus, length(context, +1, 27))
-                v.setTextViewText(R.id.widget_main, context.getString(R.string.dim_timer_start))
-                v.setOnClickPendingIntent(R.id.widget_main, service(context, VolumeService.ACTION_SLEEP_START, minutes, 23))
             }
-            // Tapping the rest of the widget opens the app (to change the fade-out and more).
-            v.setOnClickPendingIntent(
-                R.id.widget_root,
-                PendingIntent.getActivity(
-                    context, 24,
-                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
+
+            // Start / stop: the round button on the bars, the whole face on the circles.
+            val main = if (running) service(context, VolumeService.ACTION_SLEEP_CANCEL, 0, 22)
+            else service(context, VolumeService.ACTION_SLEEP_START, minutes, 23)
+            val mainLabel = context.getString(if (running) R.string.sleep_stop else R.string.dim_timer_start)
+            if (round) {
+                v.setOnClickPendingIntent(R.id.widget_face, main)
+                v.setContentDescription(
+                    R.id.widget_face,
+                    "$mainLabel · " + if (running) context.getString(R.string.sleep_widget_until, time)
+                    else context.getString(R.string.sleep_widget_minutes, minutes),
+                )
+                // Tap next to the circle (2x2 corners) opens the app.
+                v.setOnClickPendingIntent(R.id.widget_root, openApp(context))
+            } else {
+                v.setTextViewText(R.id.widget_main, if (running) "■" else "▶")
+                v.setContentDescription(R.id.widget_main, mainLabel)
+                v.setOnClickPendingIntent(R.id.widget_main, main)
+                // Tapping the rest of the bar opens the app (to change the fade-out and more).
+                v.setOnClickPendingIntent(R.id.widget_root, openApp(context))
+            }
             return v
         }
+
+        private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+            context, 24,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
         // A tap on a widget may start a foreground service (Android allows this for widget taps).
         private fun service(context: Context, action: String, minutes: Int, requestCode: Int): PendingIntent =

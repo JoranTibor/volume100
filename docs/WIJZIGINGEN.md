@@ -6,6 +6,15 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 10 december 2026 (ronde en compacte widget)
+
+- De slaaptimer-widget past zich aan zijn formaat aan en lijnt altijd netjes uit (Android 12+):
+  - **2x2: rond**, met een ring die leegloopt terwijl de tijd verstrijkt. Tik in het midden om te
+    starten of te stoppen; − en + staan onderaan.
+  - **1x1: kleine cirkel** met de minuten. Eén tik start of stopt.
+  - **Eén rij hoog: balk** in drie breedtes. Smal: "78 min ▶"; normaal: − 78 min + ▶; breed met titel.
+- Start en Stop zijn nu ronde knoppen (▶ / ■), dus er wordt niets meer afgesneden.
+
 ## 9 december 2026, middag (slaaptimer-widget vernieuwd)
 
 - De **slaaptimer-widget** toont nu vóór het starten hoe lang de timer loopt ("30 min"). Met **−** en
