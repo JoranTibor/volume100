@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<resources>
-    <!-- Sleep-timer widget: the length / countdown shrinks to fit ("1:09:59" must never be cut off). -->
-    <dimen name="widget_value_max">22sp</dimen>
-    <dimen name="widget_value_height">28dp</dimen>
-    <dimen name="widget_value_max_large">34sp</dimen>
-    <dimen name="widget_value_height_large">42dp</dimen>
-</resources>

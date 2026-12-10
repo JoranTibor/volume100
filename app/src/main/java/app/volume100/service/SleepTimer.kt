@@ -45,6 +45,7 @@ class SleepTimer(
     private val tick = object : Runnable {
         override fun run() {
             updateNotification()
+            SleepWidget.update(context) // ring and minutes left on the widget
             if (prefs.sleepAt > 0L) handler.postDelayed(this, 30_000L)
         }
     }
@@ -68,6 +69,7 @@ class SleepTimer(
     fun start(minutes: Int) {
         prefs.sleepMinutes = minutes
         prefs.sleepAt = System.currentTimeMillis() + minutes * 60_000L
+        prefs.sleepTotalMs = minutes * 60_000L
         reschedule()
     }
 
@@ -77,6 +79,7 @@ class SleepTimer(
         val now = System.currentTimeMillis()
         // − on the widget may shorten it, but always leave at least one minute.
         prefs.sleepAt = (maxOf(prefs.sleepAt, now) + minutes * 60_000L).coerceAtLeast(now + 60_000L)
+        prefs.sleepTotalMs = maxOf(prefs.sleepTotalMs, prefs.sleepAt - now)
         reschedule()
     }
 

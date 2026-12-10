@@ -115,6 +115,11 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SLEEP_MIN, 30)
         set(v) = sp.edit().putInt(KEY_SLEEP_MIN, v).apply()
 
+    /** Full length of the running sleep timer in ms (for the ring on the widget). */
+    var sleepTotalMs: Long
+        get() = sp.getLong(KEY_SLEEP_TOTAL, 0L)
+        set(v) = sp.edit().putLong(KEY_SLEEP_TOTAL, v).apply()
+
     /** How long the volume fades out before the media is paused (seconds). */
     var sleepFadeSeconds: Int
         get() = sp.getInt(KEY_SLEEP_FADE, 30)
@@ -211,6 +216,7 @@ class Prefs(context: Context) {
         private const val KEY_TIMER_MIN = "dim_timer_minutes"
         private const val KEY_SLEEP_AT = "sleep_at"
         private const val KEY_SLEEP_MIN = "sleep_minutes"
+        private const val KEY_SLEEP_TOTAL = "sleep_total_ms"
         private const val KEY_SLEEP_FADE = "sleep_fade_seconds"
         private const val KEY_BAR_TIMEOUT = "bar_system_timeout"
         private const val KEY_LARGE = "large_targets"

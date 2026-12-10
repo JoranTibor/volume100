@@ -6,6 +6,15 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 10 December 2026 (round and compact widget)
+
+- The sleep-timer widget adapts to its size and always lines up neatly (Android 12+):
+  - **2x2: round**, with a ring that empties as time passes. Tap the centre to start or stop;
+    − and + are at the bottom.
+  - **1x1: small circle** with the minutes. One tap starts or stops.
+  - **One row high: bar** in three widths. Narrow: "78 min ▶"; normal: − 78 min + ▶; wide with title.
+- Start and Stop are round buttons now (▶ / ■), so nothing gets cut off any more.
+
 ## 9 December 2026, afternoon (sleep-timer widget renewed)
 
 - The **sleep-timer widget** now shows how long the timer will run before you start it ("30 min").
