@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <color name="widget_bg">#F21C1B1F</color>
+    <color name="widget_button">#FF52443A</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_dim">#B3FFFFFF</color>
+    <color name="widget_accent">#FFFFB870</color>
+    <color name="widget_on_accent">#FF4A2800</color>
+    <color name="widget_track">#33FFFFFF</color>
+</resources>

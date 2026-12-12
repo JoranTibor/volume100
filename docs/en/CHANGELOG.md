@@ -6,6 +6,15 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 12 December 2026 (widget as a tile)
+
+- The 2x2 sleep-timer widget is now a **tile** like the other widgets on your home screen: it fills
+  its whole cell, with your phone's corner radius. At the top it says **Sleep timer** (or the end
+  time), in the middle the length or the countdown, at the bottom **−**, **▶ / ■** and **+**.
+- On the round 2x2 widget − and + stuck out of the edge and were cut off. Not any more: all buttons
+  sit inside the widget and are 48 dp, Android's minimum size.
+- The widget now follows your phone's light or dark theme.
+
 ## 10 December 2026 (round and compact widget)
 
 - The sleep-timer widget adapts to its size and always lines up neatly (Android 12+):

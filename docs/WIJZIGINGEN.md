@@ -6,6 +6,15 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 12 december 2026 (widget als tegel)
+
+- De slaaptimer-widget van 2x2 is nu een **tegel** zoals de andere widgets op je startscherm: hij vult
+  zijn hele vak, met de hoekradius van je telefoon. Bovenin staat **Slaaptimer** (of de eindtijd),
+  in het midden de lengte of de aftelklok, onderaan **−**, **▶ / ■** en **+**.
+- Bij de ronde 2x2-widget vielen − en + half buiten de rand en werden ze afgesneden. Dat kan niet
+  meer: alle knoppen zitten binnen de widget en zijn 48 dp, de minimummaat van Android.
+- De widget volgt nu het lichte of donkere thema van je telefoon.
+
 ## 10 december 2026 (ronde en compacte widget)
 
 - De slaaptimer-widget past zich aan zijn formaat aan en lijnt altijd netjes uit (Android 12+):
