@@ -27,7 +27,7 @@ on a Motorola Edge 50 Fusion with Android 16.
   all settings.
 - Floating button over other apps; swipe it to the screen edge to tuck it away into a thin handle, or drag it onto the ✕ to close it.
 - Optional: the hardware volume buttons move the volume in 1, 2 or 5 % steps. Hold a button (or
-  − / + on screen) and the volume keeps moving until you let go.
+  − / + on screen) and the volume keeps moving until you let go, faster the longer you hold.
 - Notification with −1 % / +1 %, a quick settings tile, keeps working after a restart.
 - "Per app" mode as a fallback for future Android versions.
 - Your choice: where the bar appears (top, bottom, by the button), upright at the edge after a

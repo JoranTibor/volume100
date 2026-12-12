@@ -18,6 +18,13 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
   onzichtbare laag onder de balk die tweede tik op. Opent het app-icoon de balk, dan sluit een tik
   ernaast de balk en gaat die tik gewoon door naar het startscherm.
 
+## 10 december 2026, avond (sneller bij vasthouden)
+
+- **Knop vasthouden gaat sneller**: hoe langer je een volumeknop vasthoudt, hoe sneller het volume
+  verandert. De eerste stappen blijven rustig, zodat je nog precies kunt bijstellen. Met stap 2% ga
+  je nu in ongeveer 2 seconden van 0 naar 100% (was ruim 3 s); met − / + op het scherm in bijna
+  3 seconden (was ruim 9 s). Geldt voor de echte volumeknoppen, de zwevende balk en de app zelf.
+
 ## 10 december 2026 (ronde en compacte widget)
 
 - De slaaptimer-widget past zich aan zijn formaat aan en lijnt altijd netjes uit (Android 12+):

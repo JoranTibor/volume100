@@ -154,7 +154,7 @@ Elk punt is een instelling in de kaart **Balk en zwevende knop**; de standaard s
 | 0. Basis | Projectskelet, licentie, credits, CI met privacycontroles | Klaar; GitHub Actions bouwt en controleert elke push |
 | 1. Volumemotor | Rekenkern + DynamicsProcessing + toestelcheck | Werkt op de Motorola (8 dec), afgestemd op de gemeten curve |
 | 2. Schermbediening | Foreground service, zwevende knop met schuif, snelmenu-tegel, meldingsknoppen, herstart na reboot (60 s, VolumeLockr) en na update, automatisch volgen van koptelefoon/Bluetooth | Gebouwd 8 dec, getest op de Motorola |
-| 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5%, vasthouden = doorgaan | Gebouwd 8 dec |
+| 3. Knoppen overnemen | AccessibilityService (32steps), stapgrootte 1/2/5%, vasthouden = doorgaan, steeds sneller (HoldRepeat) | Gebouwd 8 dec |
 | 3b. Dimmer | Schermdimmer, warm filter, geavanceerd dimmen, schema, timer | Gebouwd en getest 8 dec |
 | 3c. Slaaptimer | Uitfaden, pauzeren, volume terug, +5/+15/Stop | Gebouwd 8 dec |
 | 4. Onboarding en privacy | Uitleg per permissie, "beperkte instellingen" op Android 13+ | Gepland |

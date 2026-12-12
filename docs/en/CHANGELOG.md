@@ -18,6 +18,13 @@ Dutch one. Keep both files in step.
   under the bar caught that second tap. When the app icon opens the bar, a tap next to it closes the
   bar and still reaches the home screen.
 
+## 10 December 2026, evening (faster when held)
+
+- **Holding a button is faster**: the longer you hold a volume button, the faster the volume
+  changes. The first steps stay calm, so you can still make small corrections. With 2 % steps you
+  now go from 0 to 100 % in about 2 seconds (was over 3 s); with − / + on screen in under
+  3 seconds (was over 9 s). This works for the real volume buttons, the floating bar and the app.
+
 ## 10 December 2026 (round and compact widget)
 
 - The sleep-timer widget adapts to its size and always lines up neatly (Android 12+):

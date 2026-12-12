@@ -156,7 +156,7 @@ Each point is a setting in the card **Bar and floating button**; the default is 
 | 0. Base | Project skeleton, license, credits, CI with privacy checks | Done; GitHub Actions builds and checks every push |
 | 1. Volume engine | Calculation core + DynamicsProcessing + device check | Works on the Motorola (8 Dec), tuned to the measured curve |
 | 2. On-screen control | Foreground service, floating button with slider, quick settings tile, notification buttons, restart after reboot (60 s, VolumeLockr) and after update, automatically following headphones/Bluetooth | Built 8 Dec, tested on the Motorola |
-| 3. Button takeover | AccessibilityService (32steps), step size 1/2/5 %, hold = keep going | Built 8 Dec |
+| 3. Button takeover | AccessibilityService (32steps), step size 1/2/5 %, hold = keep going, faster and faster (HoldRepeat) | Built 8 Dec |
 | 3b. Dimmer | Screen dimmer, warm filter, advanced dimming, schedule, timer | Built and tested 8 Dec |
 | 3c. Sleep timer | Fade out, pause, volume back, +5/+15/Stop | Built 8 Dec |
 | 4. Onboarding and privacy | Explanation per permission, "restricted settings" on Android 13+ | Planned |

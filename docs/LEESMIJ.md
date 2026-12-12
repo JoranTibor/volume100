@@ -28,7 +28,7 @@ Getest op een Motorola Edge 50 Fusion met Android 16.
 - Zwevende knop boven andere apps; veeg hem naar de schermrand om hem weg te stoppen als dun lipje,
   of sleep hem naar het ✕ om hem te sluiten.
 - Optioneel: de echte volumeknoppen veranderen het volume per 1, 2 of 5%. Houd een knop (of − / +
-  op het scherm) vast en het volume blijft bewegen tot je loslaat.
+  op het scherm) vast en het volume blijft bewegen tot je loslaat, steeds sneller.
 - Melding met −1% / +1%, een snelmenu-tegel, blijft werken na herstarten.
 - "Per app"-modus als reserve voor toekomstige Android-versies.
 - Zelf te kiezen: plek van de balk (boven, onder, bij de knop), na een volumeknop rechtop aan de
