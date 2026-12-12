@@ -6,13 +6,16 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
-## 12 December 2026 (widget as a tile)
+## 12 December 2026 (widget round or as a tile)
 
-- The 2x2 sleep-timer widget is now a **tile** like the other widgets on your home screen: it fills
+- There are now **two sleep-timer widgets** in the widget list: **Sleep timer · round** and **Sleep
+  timer · tile**. Pick the one you like.
+- The **round** widget adapts to its cell (small, medium, large), so − and + are never cut off
+  again. − and + are bigger to tap than they look.
+- The **tile** looks like the other widgets on your home screen: it fills
   its whole cell, with your phone's corner radius. At the top it says **Sleep timer** (or the end
   time), in the middle the length or the countdown, at the bottom **−**, **▶ / ■** and **+**.
-- On the round 2x2 widget − and + stuck out of the edge and were cut off. Not any more: all buttons
-  sit inside the widget and are 44 to 48 dp.
+- All buttons sit inside the widget and are 44 to 48 dp.
 - If your launcher gives a narrow 2x2 cell (like Microsoft Launcher, about 105 dp), you get a narrow
   tile: the middle is one big button ("75 min · ▶ Start"), with − and + below it.
 - The widget now follows your phone's light or dark theme.
