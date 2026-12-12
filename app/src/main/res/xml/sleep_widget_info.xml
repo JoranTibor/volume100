@@ -2,15 +2,15 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- No periodic updates (updatePeriodMillis 0): the countdown is an Android Chronometer; the ring
      and the rest are redrawn by the app while the timer runs, and when it or its length changes.
-     Starts as a 2x2 circle; make it 1x1 for a small circle or 1 row high for a bar (Android 12+). -->
+     Starts as a 2x2 tile; make it 1x1 for a small circle or 1 row high for a bar (Android 12+). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/sleep_widget_description"
     android:initialLayout="@layout/widget_sleep"
-    android:minWidth="110dp"
+    android:minWidth="100dp"
     android:minHeight="110dp"
     android:minResizeWidth="40dp"
     android:minResizeHeight="40dp"
-    android:previewLayout="@layout/widget_sleep_ring"
+    android:previewLayout="@layout/widget_sleep_tile_narrow"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"

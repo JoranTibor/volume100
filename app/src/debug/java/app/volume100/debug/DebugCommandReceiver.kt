@@ -50,6 +50,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 VolumeService.start(context, VolumeService.ACTION_REFRESH_OVERLAY)
             }
             "panel" -> VolumeService.start(context, VolumeService.ACTION_SHOW_PANEL)
+            "launcherpanel" -> VolumeService.start(context, VolumeService.ACTION_SHOW_LAUNCHER_PANEL)
             // Opens the bar as if a volume button was pressed; value = normal/right/left sets the option first.
             "keypanel" -> {
                 value?.let { prefs.keyBarSide = it }

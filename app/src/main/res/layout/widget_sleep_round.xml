@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Round sleep-timer widget (2x2): ring that empties as time passes; centre "78 min" or a countdown;
-     tap the centre to start / stop; − / + at the bottom corners (5 minutes). -->
+<!-- Round sleep-timer widget (2x2): ring that empties as time passes; centre "75 min" or a countdown;
+     tap the centre to start / stop; − / + at the bottom corners (5 minutes).
+     The app sets the sizes of frame, face and buttons to fit the cell (small / medium / large), so
+     nothing is ever cut off. The values below are the small size (also the widget-picker preview and Android 9-11). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <FrameLayout
-        android:layout_width="138dp"
-        android:layout_height="138dp"
+        android:id="@+id/widget_frame"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
         android:layout_gravity="center">
 
         <!-- The round face: tap = start / stop. -->
         <FrameLayout
             android:id="@+id/widget_face"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:layout_gravity="center"
             android:background="@drawable/widget_circle"
             android:padding="3dp">
@@ -35,37 +38,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="14dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/widget_value"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:autoSizeMaxTextSize="34sp"
+                    android:layout_height="36dp"
+                    android:autoSizeMaxTextSize="32sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeTextType="uniform"
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="30"
                     android:textColor="@color/widget_text"
-                    android:textSize="34sp"
+                    android:textSize="30sp"
                     android:textStyle="bold" />
 
                 <!-- While running: counts down by itself (Android ticks it). -->
                 <Chronometer
                     android:id="@+id/widget_countdown"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:autoSizeMaxTextSize="28sp"
+                    android:layout_height="30dp"
+                    android:autoSizeMaxTextSize="26sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeTextType="uniform"
                     android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/widget_text"
-                    android:textSize="28sp"
+                    android:textSize="24sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
@@ -78,16 +81,16 @@
                     android:maxLines="1"
                     android:text="min"
                     android:textColor="@color/widget_text_dim"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </FrameLayout>
 
         <TextView
             android:id="@+id/widget_minus"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="bottom|start"
-            android:background="@drawable/widget_round"
+            android:background="@drawable/widget_round_inset"
             android:gravity="center"
             android:text="−"
             android:textColor="@color/widget_text"
@@ -95,10 +98,10 @@
 
         <TextView
             android:id="@+id/widget_plus"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="bottom|end"
-            android:background="@drawable/widget_round"
+            android:background="@drawable/widget_round_inset"
             android:gravity="center"
             android:text="+"
             android:textColor="@color/widget_text"

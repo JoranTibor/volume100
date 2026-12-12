@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Background of the sleep-timer tile and bars: the phone's own widget corner radius (Android 12+),
+     as Google's widget quality rules ask for rectangular widgets. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_bg" />
+    <corners android:radius="@dimen/widget_radius" />
+</shape>

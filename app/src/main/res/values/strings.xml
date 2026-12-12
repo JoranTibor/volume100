@@ -132,7 +132,10 @@
     <string name="status_sleep">Timer until %1$s</string>
     <string name="status_keys">Buttons %1$d%%</string>
     <string name="sleep_status_off">Off · %1$s min</string>
-    <string name="sleep_widget_description">Round or as a bar: choose the length, start with one tap, see the time left</string>
+    <string name="sleep_widget_description">Tile or bar: choose the length, start with one tap, see the time left</string>
+    <string name="sleep_widget_round_description">Round with a ring that empties: choose the length, tap the centre to start or stop</string>
+    <string name="sleep_widget_tile_label">Sleep timer · tile</string>
+    <string name="sleep_widget_round_label">Sleep timer · round</string>
     <string name="a11y_full_bar">Show the full bar</string>
     <string name="keybar_title">Bar after a volume button</string>
     <string name="keybar_normal">Normal</string>

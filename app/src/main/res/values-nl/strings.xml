@@ -128,7 +128,10 @@
     <string name="status_sleep">Timer tot %1$s</string>
     <string name="status_keys">Knoppen %1$d%%</string>
     <string name="sleep_status_off">Uit · %1$s min</string>
-    <string name="sleep_widget_description">Rond of als balk: kies de lengte, start met één tik, zie de resterende tijd</string>
+    <string name="sleep_widget_description">Tegel of balk: kies de lengte, start met één tik, zie de resterende tijd</string>
+    <string name="sleep_widget_round_description">Rond met een ring die leegloopt: kies de lengte, tik in het midden om te starten of te stoppen</string>
+    <string name="sleep_widget_tile_label">Slaaptimer · tegel</string>
+    <string name="sleep_widget_round_label">Slaaptimer · rond</string>
     <string name="a11y_full_bar">Hele balk tonen</string>
     <string name="keybar_title">Balk na een volumeknop</string>
     <string name="keybar_normal">Normaal</string>

@@ -6,6 +6,23 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 12 december 2026 (widget rond of als tegel)
+
+- Er zijn nu **twee slaaptimer-widgets** in de widgetlijst: **Slaaptimer · rond** en **Slaaptimer ·
+  tegel**. Kies zelf welke je mooier vindt.
+- De **ronde** widget past zich aan het vak aan (klein, middel, groot), zodat − en + nooit meer
+  afgesneden worden. − en + zijn groter om op te tikken dan ze eruitzien.
+- De **tegel** lijkt op de andere widgets op je startscherm: hij vult
+  zijn hele vak, met de hoekradius van je telefoon. Bovenin staat **Slaaptimer** (of de eindtijd),
+  in het midden de lengte of de aftelklok, onderaan **−**, **▶ / ■** en **+**.
+- Alle knoppen zitten binnen de widget en zijn 44 tot 48 dp groot.
+- Geeft je launcher een smal 2x2-vak (zoals Microsoft Launcher, ongeveer 105 dp), dan krijg je een
+  smalle tegel: het midden is één grote knop ("75 min · ▶ Start"), met − en + eronder.
+- De widget volgt nu het lichte of donkere thema van je telefoon.
+- Hersteld: twee keer op het app-icoon tikken opent weer de instellingen. Sinds 8 december ving een
+  onzichtbare laag onder de balk die tweede tik op. Opent het app-icoon de balk, dan sluit een tik
+  ernaast de balk en gaat die tik gewoon door naar het startscherm.
+
 ## 10 december 2026, avond (sneller bij vasthouden)
 
 - **Knop vasthouden gaat sneller**: hoe langer je een volumeknop vasthoudt, hoe sneller het volume
