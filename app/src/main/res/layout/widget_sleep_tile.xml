@@ -112,7 +112,7 @@
             android:textColor="@color/widget_text"
             android:textSize="22sp" />
 
-        <Space
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
@@ -128,7 +128,7 @@
             android:textColor="@color/widget_on_accent"
             android:textSize="18sp" />
 
-        <Space
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
