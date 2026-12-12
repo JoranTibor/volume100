@@ -14,6 +14,9 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 - Bij de ronde 2x2-widget vielen − en + half buiten de rand en werden ze afgesneden. Dat kan niet
   meer: alle knoppen zitten binnen de widget en zijn 48 dp, de minimummaat van Android.
 - De widget volgt nu het lichte of donkere thema van je telefoon.
+- Hersteld: twee keer op het app-icoon tikken opent weer de instellingen. Sinds 8 december ving een
+  onzichtbare laag onder de balk die tweede tik op. Opent het app-icoon de balk, dan sluit een tik
+  ernaast de balk en gaat die tik gewoon door naar het startscherm.
 
 ## 10 december 2026 (ronde en compacte widget)
 

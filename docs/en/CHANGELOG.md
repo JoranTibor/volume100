@@ -14,6 +14,9 @@ Dutch one. Keep both files in step.
 - On the round 2x2 widget − and + stuck out of the edge and were cut off. Not any more: all buttons
   sit inside the widget and are 48 dp, Android's minimum size.
 - The widget now follows your phone's light or dark theme.
+- Fixed: tapping the app icon twice opens the settings again. Since 8 December an invisible layer
+  under the bar caught that second tap. When the app icon opens the bar, a tap next to it closes the
+  bar and still reaches the home screen.
 
 ## 10 December 2026 (round and compact widget)
 
