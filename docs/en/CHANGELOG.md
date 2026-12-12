@@ -12,7 +12,9 @@ Dutch one. Keep both files in step.
   its whole cell, with your phone's corner radius. At the top it says **Sleep timer** (or the end
   time), in the middle the length or the countdown, at the bottom **−**, **▶ / ■** and **+**.
 - On the round 2x2 widget − and + stuck out of the edge and were cut off. Not any more: all buttons
-  sit inside the widget and are 48 dp, Android's minimum size.
+  sit inside the widget and are 44 to 48 dp.
+- If your launcher gives a narrow 2x2 cell (like Microsoft Launcher, about 105 dp), you get a narrow
+  tile: the middle is one big button ("75 min · ▶ Start"), with − and + below it.
 - The widget now follows your phone's light or dark theme.
 - Fixed: tapping the app icon twice opens the settings again. Since 8 December an invisible layer
   under the bar caught that second tap. When the app icon opens the bar, a tap next to it closes the

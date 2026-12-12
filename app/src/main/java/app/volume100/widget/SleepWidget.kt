@@ -25,12 +25,12 @@ import app.volume100.settings.Prefs
 import app.volume100.ui.MainActivity
 
 /**
- * Sleep-timer widget in five shapes that follow its size (Android 12+): a 1x1 circle, one-row bars
- * (narrow, normal, wide) and a 2x2 tile with a bar that empties as time passes. The bars and the
- * tile fill their cell and use the phone's own corner radius; every button is 48 dp.
+ * Sleep-timer widget in six shapes that follow its size (Android 12+): a 1x1 circle, one-row bars
+ * (narrow, normal, wide) and a 2x2 tile (narrow or wide) with a bar that empties as time passes.
+ * Bars and tiles fill their cell and use the phone's own corner radius; buttons are 44-48 dp.
  * It always shows the length before you start (78 min); − / + change it in 5-minute steps, and
- * while running they take 5 minutes off or add 5. The circle starts / stops with a tap on the face,
- * the other shapes have a ▶ / ■ button.
+ * while running they take 5 minutes off or add 5. The circle and the narrow tile start / stop with a
+ * tap on their face, the other shapes have a ▶ / ■ button.
  * Buttons go straight to [VolumeService] or to the app-only [SleepWidgetActions]; nothing outside
  * the app can talk to them. No periodic updates: the countdown is an Android Chronometer, and the
  * widget is redrawn only when the timer or its length changes.
@@ -71,9 +71,10 @@ class SleepWidget : AppWidgetProvider() {
         private enum class Shape(val layout: Int, val minW: Float, val minH: Float) {
             MINI(R.layout.widget_sleep_mini, 40f, 40f),        // 1x1 circle
             PILL_SMALL(R.layout.widget_sleep_pill_small, 110f, 40f), // value + start
-            PILL(R.layout.widget_sleep, 190f, 40f),            // − value + start
-            PILL_WIDE(R.layout.widget_sleep_pill_wide, 260f, 40f), // + icon and title
-            TILE(R.layout.widget_sleep_tile, 110f, 110f),      // 2x2 tile: title, length, − ▶ +
+            PILL(R.layout.widget_sleep, 210f, 40f),            // − value + start
+            PILL_WIDE(R.layout.widget_sleep_pill_wide, 280f, 40f), // + icon and title
+            TILE_NARROW(R.layout.widget_sleep_tile_narrow, 100f, 110f), // narrow 2x2: big start button, − +
+            TILE(R.layout.widget_sleep_tile, 165f, 110f),      // wide 2x2: title, length, − ▶ +
         }
 
         private fun views(context: Context): RemoteViews {
@@ -90,17 +91,20 @@ class SleepWidget : AppWidgetProvider() {
             val running = at > now
             val minutes = prefs.sleepMinutes
             val round = shape == Shape.MINI
+            val tile = shape == Shape.TILE || shape == Shape.TILE_NARROW
+            // The circle and the narrow tile start / stop with their face; the rest has a ▶ / ■ button.
+            val faceButton = round || shape == Shape.TILE_NARROW
             val time = if (running) android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at)) else ""
             val left = at - now
             val minutesLeft = ((left + 59_999L) / 60_000L).toInt()
 
             // Ring (circle) or thin bar (tile): share of the time that is left. The circle keeps its
             // faint track while the timer is off; the tile hides its bar then.
-            if (round || shape == Shape.TILE) {
+            if (round || tile) {
                 val total = maxOf(prefs.sleepTotalMs, left, 1L)
                 v.setProgressBar(R.id.widget_ring, 1000, if (running) (left * 1000 / total).toInt().coerceIn(0, 1000) else 0, false)
             }
-            if (shape == Shape.TILE) v.setViewVisibility(R.id.widget_ring, if (running) View.VISIBLE else View.GONE)
+            if (tile) v.setViewVisibility(R.id.widget_ring, if (running) View.VISIBLE else View.GONE)
 
             // The number in the middle.
             val countdown = running && shape != Shape.MINI
@@ -117,13 +121,14 @@ class SleepWidget : AppWidgetProvider() {
                 R.id.widget_value,
                 when {
                     shape == Shape.MINI -> (if (running) minutesLeft else minutes).toString()
-                    shape == Shape.TILE -> smallUnit(context.getString(R.string.sleep_widget_minutes, minutes), minutes.toString())
+                    tile -> smallUnit(context.getString(R.string.sleep_widget_minutes, minutes), minutes.toString())
                     else -> context.getString(R.string.sleep_widget_minutes, minutes)
                 },
             )
             v.setTextViewText(
                 R.id.widget_status,
                 when {
+                    shape == Shape.TILE_NARROW -> if (running) "■  $time" else "▶  " + context.getString(R.string.dim_timer_start)
                     running && shape != Shape.MINI -> context.getString(R.string.sleep_widget_until, time)
                     round -> "min"
                     else -> context.getString(R.string.sleep_title)
@@ -143,11 +148,11 @@ class SleepWidget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(R.id.widget_plus, length(context, +1, 27))
             }
 
-            // Start / stop: the whole face on the circle, the ▶ / ■ button on the tile and the bars.
+            // Start / stop: the whole face on the circle and the narrow tile, the ▶ / ■ button elsewhere.
             val main = if (running) service(context, VolumeService.ACTION_SLEEP_CANCEL, 0, 22)
             else service(context, VolumeService.ACTION_SLEEP_START, minutes, 23)
             val mainLabel = context.getString(if (running) R.string.sleep_stop else R.string.dim_timer_start)
-            if (round) {
+            if (faceButton) {
                 v.setOnClickPendingIntent(R.id.widget_face, main)
                 v.setContentDescription(
                     R.id.widget_face,

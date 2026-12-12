@@ -54,7 +54,7 @@ volume100/
     │   ├── VolumeTileService        quick settings tile
     │   ├── SleepTileService         sleep-timer tile (start with last length / stop)
     │   └── BootReceiver             restarts after a reboot or update
-    ├── widget/SleepWidget           sleep-timer widget in 5 shapes by size (circle 1x1, tile 2x2, bar narrow/normal/wide; tile and bars use the phone's corner radius, 48 dp buttons, light and dark theme); Chronometer countdown, ring/bar redrawn every 30 s while running
+    ├── widget/SleepWidget           sleep-timer widget in 6 shapes by size (circle 1x1, tile 2x2 narrow/wide, bar narrow/normal/wide; tiles and bars use the phone's corner radius, 44-48 dp buttons, light and dark theme); Chronometer countdown, ring/bar redrawn every 30 s while running
     ├── overlay/FloatingControl      floating button + bar (volume, dimmer, ⚙) over other apps
     ├── overlay/VerticalSlider       upright slider for the bar next to the volume buttons
     ├── overlay/ScreenDimmer         dimming layer: normal overlay (max 80 %) or via accessibility (95 %)

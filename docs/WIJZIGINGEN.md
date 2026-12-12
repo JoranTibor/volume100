@@ -12,7 +12,9 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
   zijn hele vak, met de hoekradius van je telefoon. Bovenin staat **Slaaptimer** (of de eindtijd),
   in het midden de lengte of de aftelklok, onderaan **−**, **▶ / ■** en **+**.
 - Bij de ronde 2x2-widget vielen − en + half buiten de rand en werden ze afgesneden. Dat kan niet
-  meer: alle knoppen zitten binnen de widget en zijn 48 dp, de minimummaat van Android.
+  meer: alle knoppen zitten binnen de widget en zijn 44 tot 48 dp groot.
+- Geeft je launcher een smal 2x2-vak (zoals Microsoft Launcher, ongeveer 105 dp), dan krijg je een
+  smalle tegel: het midden is één grote knop ("75 min · ▶ Start"), met − en + eronder.
 - De widget volgt nu het lichte of donkere thema van je telefoon.
 - Hersteld: twee keer op het app-icoon tikken opent weer de instellingen. Sinds 8 december ving een
   onzichtbare laag onder de balk die tweede tik op. Opent het app-icoon de balk, dan sluit een tik
