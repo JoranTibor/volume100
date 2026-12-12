@@ -6,13 +6,16 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
-## 12 december 2026 (widget als tegel)
+## 12 december 2026 (widget rond of als tegel)
 
-- De slaaptimer-widget van 2x2 is nu een **tegel** zoals de andere widgets op je startscherm: hij vult
+- Er zijn nu **twee slaaptimer-widgets** in de widgetlijst: **Slaaptimer · rond** en **Slaaptimer ·
+  tegel**. Kies zelf welke je mooier vindt.
+- De **ronde** widget past zich aan het vak aan (klein, middel, groot), zodat − en + nooit meer
+  afgesneden worden. − en + zijn groter om op te tikken dan ze eruitzien.
+- De **tegel** lijkt op de andere widgets op je startscherm: hij vult
   zijn hele vak, met de hoekradius van je telefoon. Bovenin staat **Slaaptimer** (of de eindtijd),
   in het midden de lengte of de aftelklok, onderaan **−**, **▶ / ■** en **+**.
-- Bij de ronde 2x2-widget vielen − en + half buiten de rand en werden ze afgesneden. Dat kan niet
-  meer: alle knoppen zitten binnen de widget en zijn 44 tot 48 dp groot.
+- Alle knoppen zitten binnen de widget en zijn 44 tot 48 dp groot.
 - Geeft je launcher een smal 2x2-vak (zoals Microsoft Launcher, ongeveer 105 dp), dan krijg je een
   smalle tegel: het midden is één grote knop ("75 min · ▶ Start"), met − en + eronder.
 - De widget volgt nu het lichte of donkere thema van je telefoon.

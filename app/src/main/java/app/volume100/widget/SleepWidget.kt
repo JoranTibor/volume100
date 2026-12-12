@@ -35,15 +35,18 @@ import app.volume100.ui.MainActivity
  * the app can talk to them. No periodic updates: the countdown is an Android Chronometer, and the
  * widget is redrawn only when the timer or its length changes.
  */
-class SleepWidget : AppWidgetProvider() {
+open class SleepWidget : AppWidgetProvider() {
+
+    /** True for the round widget ([SleepWidgetRound]); this one is the tile / bar widget. */
+    protected open val roundStyle = false
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        manager.updateAppWidget(ids, views(context))
+        manager.updateAppWidget(ids, views(context, roundStyle))
     }
 
-    // Resized: Android 12+ picks the right layout itself; older versions get the one-row layout.
+    // Resized: Android 12+ picks the right layout itself; older versions get one fixed layout.
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
-        manager.updateAppWidget(id, views(context))
+        manager.updateAppWidget(id, views(context, roundStyle))
     }
 
     companion object {
@@ -51,12 +54,13 @@ class SleepWidget : AppWidgetProvider() {
         const val MAX_MINUTES = 240
         const val STEP_MINUTES = 5
 
-        /** Redraw all sleep-timer widgets (call after the timer or its length changed). */
+        /** Redraw all sleep-timer widgets, tile and round (call after the timer or its length changed). */
         fun update(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
-            val ids = runCatching { manager.getAppWidgetIds(ComponentName(context, SleepWidget::class.java)) }
-                .getOrNull() ?: return
-            if (ids.isNotEmpty()) manager.updateAppWidget(ids, views(context))
+            for ((cls, round) in listOf(SleepWidget::class.java to false, SleepWidgetRound::class.java to true)) {
+                val ids = runCatching { manager.getAppWidgetIds(ComponentName(context, cls)) }.getOrNull() ?: continue
+                if (ids.isNotEmpty()) manager.updateAppWidget(ids, views(context, round))
+            }
         }
 
         /** Next length for − / + : snaps to the 5-minute grid (78 → 75 or 80), within 5..240. */
@@ -67,9 +71,15 @@ class SleepWidget : AppWidgetProvider() {
             return snapped.coerceIn(MIN_MINUTES, MAX_MINUTES)
         }
 
-        /** The shapes, from small to big; Android 12+ picks the biggest one that fits. */
-        private enum class Shape(val layout: Int, val minW: Float, val minH: Float) {
+        /**
+         * The shapes; Android 12+ picks the one that fits the cell best. [face] and [button] are only
+         * for the round 2x2 sizes: the frame is minW, the circle and − / + get these sizes (dp).
+         */
+        private enum class Shape(val layout: Int, val minW: Float, val minH: Float, val face: Float = 0f, val button: Float = 0f) {
             MINI(R.layout.widget_sleep_mini, 40f, 40f),        // 1x1 circle
+            RING_S(R.layout.widget_sleep_round, 100f, 100f, 84f, 40f),  // round 2x2 on narrow cells
+            RING_M(R.layout.widget_sleep_round, 128f, 128f, 108f, 44f),
+            RING_L(R.layout.widget_sleep_round, 156f, 156f, 132f, 48f),
             PILL_SMALL(R.layout.widget_sleep_pill_small, 110f, 40f), // value + start
             PILL(R.layout.widget_sleep, 210f, 40f),            // − value + start
             PILL_WIDE(R.layout.widget_sleep_pill_wide, 280f, 40f), // + icon and title
@@ -77,20 +87,36 @@ class SleepWidget : AppWidgetProvider() {
             TILE(R.layout.widget_sleep_tile, 165f, 110f),      // wide 2x2: title, length, − ▶ +
         }
 
-        private fun views(context: Context): RemoteViews {
-            // Android 9-11 cannot switch by size: the one-row bar fits every size from 3x1.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fill(context, Shape.PILL)
-            return RemoteViews(Shape.entries.associate { SizeF(it.minW, it.minH) to fill(context, it) })
+        private val ROUND_SHAPES = listOf(Shape.MINI, Shape.RING_S, Shape.RING_M, Shape.RING_L)
+        private val TILE_SHAPES = listOf(Shape.MINI, Shape.PILL_SMALL, Shape.PILL, Shape.PILL_WIDE, Shape.TILE_NARROW, Shape.TILE)
+
+        private fun views(context: Context, round: Boolean): RemoteViews {
+            // Android 9-11 cannot switch by size: the small circle, or the one-row bar (fits from 3x1).
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fill(context, if (round) Shape.RING_S else Shape.PILL)
+            val shapes = if (round) ROUND_SHAPES else TILE_SHAPES
+            return RemoteViews(shapes.associate { SizeF(it.minW, it.minH) to fill(context, it) })
         }
 
         private fun fill(context: Context, shape: Shape): RemoteViews {
             val v = RemoteViews(context.packageName, shape.layout)
+            if (shape.face > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Round 2x2: size the frame, circle and buttons to the cell, so nothing is cut off.
+                val dip = android.util.TypedValue.COMPLEX_UNIT_DIP
+                v.setViewLayoutWidth(R.id.widget_frame, shape.minW, dip)
+                v.setViewLayoutHeight(R.id.widget_frame, shape.minH, dip)
+                v.setViewLayoutWidth(R.id.widget_face, shape.face, dip)
+                v.setViewLayoutHeight(R.id.widget_face, shape.face, dip)
+                for (id in intArrayOf(R.id.widget_minus, R.id.widget_plus)) {
+                    v.setViewLayoutWidth(id, shape.button, dip)
+                    v.setViewLayoutHeight(id, shape.button, dip)
+                }
+            }
             val prefs = Prefs(context)
             val now = System.currentTimeMillis()
             val at = prefs.sleepAt
             val running = at > now
             val minutes = prefs.sleepMinutes
-            val round = shape == Shape.MINI
+            val round = shape == Shape.MINI || shape.face > 0f
             val tile = shape == Shape.TILE || shape == Shape.TILE_NARROW
             // The circle and the narrow tile start / stop with their face; the rest has a ▶ / ■ button.
             val faceButton = round || shape == Shape.TILE_NARROW
@@ -205,6 +231,14 @@ class SleepWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
     }
+}
+
+/**
+ * The same sleep-timer widget in its round style: a circle with a ring (2x2, three sizes so it always
+ * fits the cell) or a small circle (1x1). Listed separately in the widget picker, so people can choose.
+ */
+class SleepWidgetRound : SleepWidget() {
+    override val roundStyle = true
 }
 
 /**
