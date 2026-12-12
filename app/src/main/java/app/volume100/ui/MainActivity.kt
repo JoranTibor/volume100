@@ -60,6 +60,7 @@ import app.volume100.Volume100App
 import app.volume100.audio.DeviceCurveReader
 import app.volume100.audio.EngineState
 import app.volume100.audio.TestTone
+import app.volume100.core.HoldRepeat
 import app.volume100.service.VolumeService
 import app.volume100.settings.Prefs
 import kotlin.math.roundToInt
@@ -498,7 +499,7 @@ private fun VolumeScreen(
                 Text(stringResource(R.string.media_volume), style = MaterialTheme.typography.titleSmall)
                 Text("${s.percent}%", fontSize = 72.sp, style = MaterialTheme.typography.displayLarge)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StepButton("−", "−1%") { onStep(-1) }
+                    StepButton("−", "−1%") { size -> onStep(-size) }
                     // No "steps": with 99 steps Material draws 99 tick marks on the track. We round instead.
                     CleanSlider(
                         value = s.percent.toFloat(),
@@ -506,7 +507,7 @@ private fun VolumeScreen(
                         valueRange = 0f..100f,
                         modifier = Modifier.weight(1f),
                     )
-                    StepButton("+", "+1%") { onStep(+1) }
+                    StepButton("+", "+1%") { size -> onStep(+size) }
                 }
                 if (statusLineOn) StatusLine(overlayOn, dim, sleep, keys)
                 androidx.compose.material3.FilledTonalButton(
@@ -655,9 +656,12 @@ private fun KeysConsentDialog(onResult: (Boolean) -> Unit) {
     )
 }
 
-/** Round button with a centred, large symbol. Tap = one step; hold = keeps stepping until released. */
+/**
+ * Round button with a centred, large symbol. Tap = one 1% step; hold = keeps stepping until
+ * released, faster the longer you hold (HoldRepeat in core). [onClick] gets the step size in percent.
+ */
 @Composable
-private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
+private fun StepButton(symbol: String, description: String, onClick: (Int) -> Unit) {
     val current = androidx.compose.runtime.rememberUpdatedState(onClick)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val view = androidx.compose.ui.platform.LocalView.current
@@ -671,14 +675,16 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
             .semantics { contentDescription = description; role = androidx.compose.ui.semantics.Role.Button }
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
-                    current.value()
+                    current.value(1)
                     app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
                     val repeat = scope.launch {
-                        kotlinx.coroutines.delay(400)
+                        kotlinx.coroutines.delay(HoldRepeat.FIRST_DELAY_MS)
+                        var n = 0
                         while (true) {
-                            current.value()
+                            n++
+                            current.value(HoldRepeat.stepSize(1, n))
                             app.volume100.settings.StepHaptics.step(view, stepPrefs, 50) // same Off / Soft / Normal choice as the bar
-                            kotlinx.coroutines.delay(90)
+                            kotlinx.coroutines.delay(HoldRepeat.intervalMs(n))
                         }
                     }
                     tryAwaitRelease()
