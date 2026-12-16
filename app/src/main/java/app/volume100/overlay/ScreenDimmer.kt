@@ -79,7 +79,7 @@ class ScreenDimmer(private val context: Context) {
         val layer = DimFilter.layer(prefs.dimLevel, prefs.warmLevel, maxAlpha)
         val v = view ?: View(ctx).also { view = it }
         v.setBackgroundColor(layer.argb)
-        val params = params(layer.alpha, prefs.dimKeepScreenOn, advanced)
+        val params = params(layer.alpha, false, advanced) // keeping the screen on: see KeepAwake
         val ok = runCatching {
             if (shownWith != null) wm.updateViewLayout(v, params) else wm.addView(v, params)
         }.isSuccess

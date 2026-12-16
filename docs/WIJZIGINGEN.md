@@ -19,6 +19,8 @@ nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die
 - Geeft je launcher een smal 2x2-vak (zoals Microsoft Launcher, ongeveer 105 dp), dan krijg je een
   smalle tegel: het midden is één grote knop ("75 min · ▶ Start"), met − en + eronder.
 - De widget volgt nu het lichte of donkere thema van je telefoon.
+- **Scherm aan houden** staat nu los van de dimmer, in de kaart **Bediening op het scherm**: het
+  scherm blijft aan, ook als de dimmer uit staat (zoals afgesproken op 9 december).
 - Hersteld: twee keer op het app-icoon tikken opent weer de instellingen. Sinds 8 december ving een
   onzichtbare laag onder de balk die tweede tik op. Opent het app-icoon de balk, dan sluit een tik
   ernaast de balk en gaat die tik gewoon door naar het startscherm.

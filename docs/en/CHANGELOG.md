@@ -19,6 +19,8 @@ Dutch one. Keep both files in step.
 - If your launcher gives a narrow 2x2 cell (like Microsoft Launcher, about 105 dp), you get a narrow
   tile: the middle is one big button ("75 min · ▶ Start"), with − and + below it.
 - The widget now follows your phone's light or dark theme.
+- **Keep the screen on** no longer depends on the dimmer; it is in the on-screen controls card and
+  keeps the screen on with or without the dimmer.
 - Fixed: tapping the app icon twice opens the settings again. Since 8 December an invisible layer
   under the bar caught that second tap. When the app icon opens the bar, a tap next to it closes the
   bar and still reaches the home screen.

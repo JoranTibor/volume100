@@ -33,11 +33,9 @@ data class DimmerUi(
     val level: Int,
     val maxLevel: Int,
     val warm: Int,
-    val keepOn: Boolean,
     val onSwitch: (Boolean) -> Unit,
     val onLevel: (Int) -> Unit,
     val onWarm: (Int) -> Unit,
-    val onKeepOn: (Boolean) -> Unit,
     val openExtraDim: (() -> Unit)?,
     val advanced: Boolean,
     val advancedActive: Boolean,
@@ -81,8 +79,6 @@ fun DimmerCard(d: DimmerUi) {
                 onValueChange = { d.onWarm(it.roundToInt()) },
                 valueRange = 0f..100f,
             )
-            HorizontalDivider()
-            SettingSwitch(stringResource(R.string.dim_keep_on), stringResource(R.string.dim_keep_on_help), d.keepOn, d.onKeepOn)
             HorizontalDivider()
             SettingSwitch(stringResource(R.string.dim_advanced), stringResource(R.string.dim_advanced_help), d.advanced, d.onAdvanced)
             if (d.advanced) {

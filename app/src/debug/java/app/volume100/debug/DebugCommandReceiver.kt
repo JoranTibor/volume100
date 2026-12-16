@@ -23,6 +23,7 @@ import app.volume100.settings.Prefs
  *   ... --es cmd schedule --es value on|off --ei start 1380 --ei end 300   (minutes after midnight)
  *   ... --es cmd timer --ei minutes 2 --es value off|on|cancel   (dimmer off/on after N minutes)
  *   ... --es cmd sleep --ei seconds 90 --ei fade 30   (sleep timer; --es value cancel to stop)
+ *   ... --es cmd keepon --es value on|off      (keep the screen on, with or without the dimmer)
  *   ... --es cmd state
  * Results are written to logcat with tag Volume100Debug.
  */
@@ -64,7 +65,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
             "dim" -> {
                 if (intent.hasExtra("level")) prefs.dimLevel = intent.getIntExtra("level", prefs.dimLevel)
                 if (intent.hasExtra("warm")) prefs.warmLevel = intent.getIntExtra("warm", prefs.warmLevel)
-                intent.getStringExtra("keepOn")?.let { prefs.dimKeepScreenOn = it == "true" }
+                intent.getStringExtra("keepOn")?.let { prefs.keepScreenOn = it == "true" }
                 when (value) {
                     "on" -> VolumeService.start(context, VolumeService.ACTION_DIM_ON)
                     "off" -> VolumeService.start(context, VolumeService.ACTION_DIM_OFF)
@@ -97,6 +98,10 @@ class DebugCommandReceiver : BroadcastReceiver() {
                     Intent(context, VolumeService::class.java).setAction(VolumeService.ACTION_SLEEP_EXTEND)
                         .putExtra(VolumeService.EXTRA_MINUTES, 0),
                 )
+            }
+            "keepon" -> {
+                prefs.keepScreenOn = value == "on"
+                VolumeService.start(context, VolumeService.ACTION_KEEP_AWAKE)
             }
             "state" -> Unit
             else -> Log.w(TAG, "unknown cmd")

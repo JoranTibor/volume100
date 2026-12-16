@@ -68,8 +68,11 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_WARM, 0)
         set(v) = sp.edit().putInt(KEY_WARM, v).apply()
 
-    /** Keep the screen on while dimming is on. */
-    var dimKeepScreenOn: Boolean
+    /**
+     * Keep the screen on (it does not switch off by itself), with or without the dimmer. Same stored
+     * key as the old dimmer-only option, so a choice made there carries over.
+     */
+    var keepScreenOn: Boolean
         get() = sp.getBoolean(KEY_KEEP_ON, false)
         set(v) = sp.edit().putBoolean(KEY_KEEP_ON, v).apply()
 
