@@ -164,7 +164,18 @@ class FloatingControl(
             setColor(panelFill) // opaque: home-screen icons must not show through
             setStroke(dp(1), 0x26FFFFFF) // faint outline so the bar stands out on dark apps too
         }
+        // Bar opened from the app icon (no scrim): a tap anywhere else closes it and still reaches the
+        // home screen, so a second tap on the app icon opens the settings (see QuickLaunchActivity).
+        setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE && passThrough) {
+                outsideClosedAt = android.os.SystemClock.uptimeMillis()
+                closePanel()
+            }
+            false
+        }
     }
+    /** True while the bar was opened from the app icon: no scrim, outside taps pass through. */
+    private var passThrough = false
     private fun row() = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -429,16 +440,22 @@ class FloatingControl(
     /**
      * Opens the bar. [fromKeys]: opened by a hardware volume button; with that option on, the
      * upright bar appears at the screen edge next to the buttons instead.
+     * [fromLauncher]: opened by the app icon. Then there is no scrim: the scrim would swallow the
+     * second tap on the app icon, and that tap must open the settings. Outside taps close the bar and
+     * go on to the home screen as usual.
      */
-    fun showPanel(fromKeys: Boolean = false) {
+    fun showPanel(fromKeys: Boolean = false, fromLauncher: Boolean = false) {
         // Never on the lock screen: the touch-catching layer would block the unlock swipe.
         if (keyguard?.isKeyguardLocked == true) return
         if (!panelAdded) {
             val side = fromKeys && prefs.keyBarSide != Prefs.KEYBAR_NORMAL
             if (side) placeSidePanel() else prepareFullBar()
             shown = if (side) sidePanel else panel
+            passThrough = fromLauncher && !side
+            panelParams.flags = if (passThrough) panelParams.flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+            else panelParams.flags and WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH.inv()
             // Scrim first, so the bar lies on top of it. The bubble stays visible; tapping it closes the bar.
-            if (!scrimAdded) scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
+            if (!passThrough && !scrimAdded) scrimAdded = runCatching { wm.addView(scrim, scrimParams) }.isSuccess
             panelAdded = runCatching { wm.addView(shown, if (side) sideParams else panelParams) }.isSuccess
             panelVisible = panelAdded
             // Never leave the touch-catching layer behind without the bar on top of it.
@@ -766,9 +783,20 @@ class FloatingControl(
         @Volatile var panelVisible = false
             private set
 
+        /** When a tap outside closed a bar that the app icon had opened (uptime ms). */
+        @Volatile private var outsideClosedAt = 0L
+
+        /**
+         * True just after a tap outside closed the bar that the app icon opened. That tap may have
+         * been the second tap on the app icon itself, which then opens the settings.
+         */
+        fun justClosedByOutsideTap(): Boolean =
+            android.os.SystemClock.uptimeMillis() - outsideClosedAt < OUTSIDE_TAP_WINDOW_MS
+
         /** Long enough to read and set both sliders; any touch on the bar restarts it. */
         private const val HIDE_AFTER_MS = 8_000L
         private const val LONG_PRESS_MS = 500L
         private const val SIDE_SLIDER_DP = 200
+        private const val OUTSIDE_TAP_WINDOW_MS = 1_500L
     }
 }

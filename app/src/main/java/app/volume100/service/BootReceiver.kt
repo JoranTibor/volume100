@@ -21,6 +21,8 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED -> VolumeService.REASON_UPDATE
             else -> return
         }
+        // Redraw the sleep-timer widget, so an update shows its new layout right away.
+        runCatching { app.volume100.widget.SleepWidget.update(context) }
         val prefs = Prefs(context)
         // Also restart for the dimmer schedule or a running dimmer timer.
         if (!prefs.serviceWanted && !prefs.dimScheduleOn && prefs.dimTimerAt == 0L) return

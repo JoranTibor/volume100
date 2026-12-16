@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <!-- Home-screen widget; Android 12+ uses the phone's own colours (values-v31). -->
-    <color name="widget_bg">#F21C1B1F</color>
-    <color name="widget_button">#FF52443A</color>
-    <color name="widget_text">#FFFFFFFF</color>
-    <color name="widget_text_dim">#B3FFFFFF</color>
-    <color name="widget_accent">#FFFFB870</color>
-    <color name="widget_on_accent">#FF4A2800</color>
-    <color name="widget_track">#33FFFFFF</color>
+    <!-- Home-screen widget, light theme; dark theme in values-night. Android 12+ uses the phone's
+         own colours (values-v31 / values-night-v31). -->
+    <color name="widget_bg">#F2FFF8F4</color>
+    <color name="widget_button">#FFF2DFD1</color>
+    <color name="widget_text">#FF221A14</color>
+    <color name="widget_text_dim">#FF52443A</color>
+    <color name="widget_accent">#FF8A5100</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+    <color name="widget_track">#22000000</color>
 </resources>

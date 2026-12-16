@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Round sleep-timer widget. Same behaviour as the tile (sleep_widget_info.xml): no periodic
+     updates; the app redraws it when the timer or its length changes. Starts as a 2x2 circle; the
+     circle grows or shrinks with the cell (Android 12+); 1x1 gives the small circle. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/sleep_widget_round_description"
+    android:initialLayout="@layout/widget_sleep_round"
+    android:minWidth="100dp"
+    android:minHeight="100dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:previewLayout="@layout/widget_sleep_round"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />
