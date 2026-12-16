@@ -131,7 +131,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 "advanced=${Prefs(context).dimAdvanced}/${(context.applicationContext as Volume100App).dimmer.advancedActive} " +
                 "schedule=${Prefs(context).dimScheduleOn}:${Prefs(context).dimScheduleStart}-${Prefs(context).dimScheduleEnd} " +
                 "timerAt=${Prefs(context).dimTimerAt} timerOn=${Prefs(context).dimTimerTurnsOn} " +
-                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds}",
+                "sleepAt=${Prefs(context).sleepAt} fade=${Prefs(context).sleepFadeSeconds} keepOn=${Prefs(context).keepScreenOn}",
         )
     }
 
