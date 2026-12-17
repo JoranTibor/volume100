@@ -10,18 +10,18 @@ package app.volume100.core
  * The first press always moves one step. While held, the repeats start at the old pace (so small
  * corrections stay easy), then come faster and take bigger steps.
  *
- * With 2% steps a hold goes from 0 to 100% in about 2 seconds (was 3.3 s); with the on-screen
- * 1% buttons in about 2.8 seconds (was 9.3 s).
+ * With 2% steps a hold goes from 0 to 100% in about 1.6 seconds; with the on-screen 1% buttons in
+ * about 2.4 seconds. (December 12: 2.0 s and 2.8 s; before that 3.3 s and 9.3 s.)
  */
 object HoldRepeat {
     /** Wait before the first repeat: a normal tap is shorter than this, so it stays one step. */
-    const val FIRST_DELAY_MS = 350L
+    const val FIRST_DELAY_MS = 300L
 
-    private const val START_INTERVAL_MS = 90L
-    private const val MIN_INTERVAL_MS = 50L
+    private const val START_INTERVAL_MS = 80L
+    private const val MIN_INTERVAL_MS = 45L
     private const val INTERVAL_DROP_MS = 4L
-    private const val DOUBLE_AFTER = 12
-    private const val TRIPLE_AFTER = 24
+    private const val DOUBLE_AFTER = 10
+    private const val TRIPLE_AFTER = 20
     private const val MAX_STEP = 10
 
     /** Pause after repeat number [repeat] (1 = first repeat) before the next one. */
