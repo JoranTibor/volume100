@@ -6,6 +6,14 @@
 De bovenste sectie komt automatisch in de notities van elke nieuwe testversie op GitHub. Zet een
 nieuwe sectie ook in de Engelse versie ([en/CHANGELOG.md](en/CHANGELOG.md)); die komt er ook in.
 
+## 17 december 2026 (vasthouden nog iets sneller)
+
+- **Knop vasthouden gaat nog iets sneller**: het volume begint eerder door te lopen, de stappen
+  komen sneller achter elkaar en worden eerder groter. De eerste stappen blijven rustig genoeg om
+  precies bij te stellen. Met stap 2% ga je nu in ongeveer 1,6 seconde van 0 naar 100% (was 2 s);
+  met − / + op het scherm in ongeveer 2,4 seconden (was bijna 3 s). Geldt voor de echte
+  volumeknoppen, de zwevende balk en de app zelf.
+
 ## 10 december 2026, avond (sneller bij vasthouden)
 
 - **Knop vasthouden gaat sneller**: hoe langer je een volumeknop vasthoudt, hoe sneller het volume

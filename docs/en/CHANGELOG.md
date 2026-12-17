@@ -6,6 +6,13 @@
 The top section is added automatically to the notes of every new test version on GitHub, below the
 Dutch one. Keep both files in step.
 
+## 17 December 2026 (holding a bit faster still)
+
+- **Holding a button is a bit faster still**: the volume starts moving sooner, the steps come
+  quicker and grow bigger sooner. The first steps stay calm enough for small corrections. With 2 %
+  steps you now go from 0 to 100 % in about 1.6 seconds (was 2 s); with − / + on screen in about
+  2.4 seconds (was almost 3 s). This works for the real volume buttons, the floating bar and the app.
+
 ## 10 December 2026, evening (faster when held)
 
 - **Holding a button is faster**: the longer you hold a volume button, the faster the volume
